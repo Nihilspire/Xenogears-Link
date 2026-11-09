@@ -29,7 +29,13 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .endhd{display:flex;gap:10rem;align-items:center;flex-wrap:wrap}.endlogo{height:44rem;image-rendering:auto;flex:none}
 .endbig .t{transform:scale(1.5);transform-origin:left center;margin-bottom:5rem}
 .endg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem}.endt .col{gap:2rem}
-.endp{display:grid;grid-template-columns:repeat(auto-fit,minmax(100rem,1fr));gap:3rem}.endc .pt.sm{width:30rem;height:30rem}.endc .col{gap:0}
+.endp{display:grid;grid-template-columns:repeat(auto-fit,minmax(100rem,1fr));gap:3rem}
+#sigw{display:flex;flex-direction:column;align-items:center;gap:3rem;padding:2rem 0}
+#sigbox{display:block;width:100%;max-width:360rem;height:auto;background:#0d0d24;border:1rem solid #8c7352;touch-action:none;cursor:crosshair}
+#sigw.done #sigbox{border-color:#4f8a4f}
+#sigbtn{width:100%;max-width:360rem;height:auto;min-height:16rem;gap:6rem}#sigmsg{height:auto;min-height:9rem}
+.hall{display:flex;flex-direction:column;gap:3rem;max-height:calc(100vh - 60rem);overflow-y:auto}
+.hsig{display:block;width:100%;max-width:300rem;height:auto;background:#0d0d24;border:1rem solid #524a31;margin-bottom:4rem}.endc .pt.sm{width:30rem;height:30rem}.endc .col{gap:0}
 .card .col{gap:0}
 .jr .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100rem,1fr));gap:4rem;padding:2rem 0}.jr .bcell{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:3rem 0;border:1rem solid #312918;background:rgba(16,8,8,.5)}.jr .bpic{height:40rem;display:flex;align-items:flex-end;justify-content:center}.jr .bcell.unk img{filter:brightness(0);opacity:.75}
 .jr .tl{position:relative;display:block;width:100%;height:5rem;border:1rem solid #8c7352;background:#100808}.jr .tl b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#9f6,#283)}.jr .tl .tk{position:absolute;top:-1rem;bottom:-1rem;width:1rem;background:#efe0b0;z-index:1}.jr .tl .dz{position:absolute;top:-2rem;bottom:-2rem;width:1rem;background:#7fd8ff;z-index:2}
@@ -565,13 +571,25 @@ function inMovie(){return u32(A.SIG)===8}   /* program 6, the movie player: over
    (steps 330-340, Grahf's sacrifice to Zeboim) is in room 41. The field program stays loaded (word 4), so the live bank is read. */
 var ENDSTEP=350,ENDROOM=41;
 function endingOpen(){var s=u16(A.STORY),f=u16(A.FIELD);return u32(A.SIG)===4&&f!=null&&(f&0x7FF)===ENDROOM&&s!=null&&s>=ENDSTEP&&s<1000}
-function endingView(){return endScreen(0)}
+/* THE END's card (2.0.0.23, with a finger signature as the other Dual apps' end reports): END holds the numbers as the ending began, so
+   they don't move while the credits run and a redraw doesn't change the card, plus where the signature is. The card shows while the
+   ending plays and, once a signature is started, after it too, until CLOSE (saved or not), so it can't vanish under a finger or before
+   SAVE has said it saved. 15 seconds after the ending, with no signature started or once closed, a new ending gets a new card. */
+var END=null;
+function endTrack(live){if(live){if(!END){END={d:endData(0),ink:false,saved:false,closed:false,off:0,msg:''};sigClear()}else END.off=0}
+ else if(END&&(!END.ink||END.closed)){if(!END.off)END.off=Date.now();else if(Date.now()-END.off>15000)END=null}}
+function endingView(){return END?endHtml(END.d,0):endScreen(0)}
+/* is THE END's card on screen (live: the ending is playing)? */
+function endShown(live){endTrack(live);return !!END&&!END.closed&&(live||END.ink)}
 /* DISC 1 COMPLETE (the save before changing disc, room 612) and THE END (room 41, step 350), v2.0.0.8: the logo and the play time
    (THE END also splits it by disc), a tile each for treasure, missables, the bestiary, deathblows and gold with a bar, and the party
    as portrait cards. Counts cover disc 1's rooms (below 612) on the disc 1 screen and every room at the end. */
-function endScreen(d1){var pt=u32(A.PTIME),g=u32(A.GOLD),av=u16(A.PARTY-4)||0,sec=pt==null?null:Math.floor(pt/60),lim=d1?612:720;
+function endScreen(d1){return endHtml(endData(d1),d1)}
+/* the card's numbers: play time (seconds) and disc 1's, gold, done / total for treasure, missables, the bestiary and deathblows, the
+   party as [id, level] */
+function endData(d1){var pt=u32(A.PTIME),g=u32(A.GOLD),av=u16(A.PARTY-4)||0,sec=pt==null?null:Math.floor(pt/60),lim=d1?612:720;
  if(d1&&sec)LS.set('d1time',String(sec));   /* kept for THE END's disc 1 / disc 2 times */
- var ft=function(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)+':'+p2(x%60)},tt=0,tg=0,mt=0,mg=0,db=0,dbt=0;
+ var tt=0,tg=0,mt=0,mg=0,db=0,dbt=0;
  function flag(v,b){return treGot(v,b)===true}
  if(window.TREASURE)for(var f in TREASURE){if(+f>=lim)continue;TREASURE[f].forEach(function(t){tt++;if(flag(t[0],t[1]))tg++})}
  if(window.MISS){for(var key in MISS.tag){var q=key.split(':');if(+q[0]>=lim)continue;mt++;if(flag(+q[1],+q[2]))mg++}
@@ -579,17 +597,51 @@ function endScreen(d1){var pt=u32(A.PTIME),g=u32(A.GOLD),av=u16(A.PARTY-4)||0,se
  jload();var all=bestAll(),bm=0;all.forEach(function(e){if(BEST[e.n])bm++});
  var ids=[],seenN={};for(var id=10;id>=0;id--){if(!((av>>id)&1)||seenN[cname(id)])continue;var c=readChar(A.CHAR+id*REC);if(!c)continue;seenN[cname(id)]=1;ids.unshift([id,c])}   /* the game keeps two Citan records: the later one is listed */
  ids.forEach(function(q){var m=u16(A.SKILL+q[0]*0x20+4)||0,n=0;for(var k=0;k<16;k++)if(m>>k&1)n++;var tot=window.DBLOW&&DBLOW[q[0]]&&DBLOW[q[0]].n?DBLOW[q[0]].n.length:0;db+=Math.min(n,tot||n);dbt+=tot});
+ return {sec:sec,d1t:+LS.get('d1time','0')||0,g:g,tre:[tg,tt],miss:[mg,mt],best:[bm,all.length],db:[db,dbt],party:ids.map(function(q){return [q[0],q[1].lv]})}}
+function endTime(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)+':'+p2(x%60)}
+/* the card from endData's numbers; THE END leaves a place for the signature (sigslot) */
+function endHtml(D,d1){var sec=D.sec,d1t=D.d1t;
  var h='<div class="endhd"><img class="endlogo" src="img/title.png"><div class="col"><div class="row endbig">'+T(d1?'DISC 1 COMPLETE':'THE END','y')+'</div>';
- h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(sec==null?'-':ft(sec),'w')+'</div>';
- var d1t=+LS.get('d1time','0')||0;if(!d1&&d1t&&sec!=null&&sec>d1t)h+='<div class="row">'+T('DISC 1','g')+'<span class="sp"></span>'+T(ft(d1t),'g')+'</div><div class="row">'+T('DISC 2','g')+'<span class="sp"></span>'+T(ft(sec-d1t),'g')+'</div>';
- h+='<div class="row">'+T('GOLD','c')+'<span class="sp"></span>'+T(cm(g),'w')+T(' G','y')+'</div></div></div>';
- function tile(lab,v,m,note){var full=m&&v>=m;return win('<div class="col"><div class="row">'+T(lab,'c')+'<span class="sp"></span>'+T(v+'/'+m,full?'n':'w')+'</div><div class="row">'+bar(full?'hp':'ep',v,m,'f')+T(pad(Math.round(v*100/m),3)+'%',full?'n':'g')+'</div></div>','card endt')}
- var tl=tile('TREASURE',tg,tt)+tile('MISSABLE',mg,mt)+tile('BESTIARY',bm,all.length)+(dbt?tile('DEATHBLOW',db,dbt):'');
+ h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(sec==null?'-':endTime(sec),'w')+'</div>';
+ if(!d1&&d1t&&sec!=null&&sec>d1t)h+='<div class="row">'+T('DISC 1','g')+'<span class="sp"></span>'+T(endTime(d1t),'g')+'</div><div class="row">'+T('DISC 2','g')+'<span class="sp"></span>'+T(endTime(sec-d1t),'g')+'</div>';
+ h+='<div class="row">'+T('GOLD','c')+'<span class="sp"></span>'+T(cm(D.g),'w')+T(' G','y')+'</div></div></div>';
+ function tile(lab,q){var v=q[0],m=q[1],full=m&&v>=m;return win('<div class="col"><div class="row">'+T(lab,'c')+'<span class="sp"></span>'+T(v+'/'+m,full?'n':'w')+'</div><div class="row">'+bar(full?'hp':'ep',v,m,'f')+T(pad(Math.round(v*100/m),3)+'%',full?'n':'g')+'</div></div>','card endt')}
+ var tl=tile('TREASURE',D.tre)+tile('MISSABLE',D.miss)+tile('BESTIARY',D.best)+(D.db[1]?tile('DEATHBLOW',D.db):'');
  h+='<div class="endg">'+tl+'</div>';
  h+='<div class="row">'+T('PARTY','y')+'</div><div class="endp">';
- ids.forEach(function(q){h+=win(portrait(q[0],'sm')+'<div class="col"><div class="row">'+T(cname(q[0]),'y')+'</div><div class="row">'+T('LV ','c')+T(String(q[1].lv),'w')+'</div></div>','card endc')});
- h+='</div><div class="row">'+T(d1?'Change to disc 2 when the game asks.':'Thank you for playing.','g')+'</div>';
+ D.party.forEach(function(q){h+=win(portrait(q[0],'sm')+'<div class="col"><div class="row">'+T(cname(q[0]),'y')+'</div><div class="row">'+T('LV ','c')+T(String(q[1]),'w')+'</div></div>','card endc')});
+ h+='</div>'+(d1?'':'<div id="sigslot"></div>')+'<div class="row">'+T(d1?'Change to disc 2 when the game asks.':'Thank you for playing.','g')+'</div>';
  return '<div class="endw">'+h+'</div>'}
+/* the signature: one canvas for the page's whole life, moved into the card's slot after each redraw, so a redraw never clears it. It is
+   900 x 300 inside, drawn at whatever width the card has (height follows), so a resize or SAVE can't clear it either. */
+var SIGW=null,sigPen=null;
+function sigEl(){if(SIGW)return SIGW;var w=document.createElement('div');w.id='sigw';
+ w.innerHTML='<div class="row">'+T('SIGN YOUR NAME','c')+'</div><canvas id="sigbox" width="900" height="300"></canvas><div class="row" id="sigbtn"></div><div class="row" id="sigmsg"></div>';
+ var c=w.querySelector('canvas');
+ function at(e){var b=c.getBoundingClientRect();return [(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]}
+ function line(a,b){var x=c.getContext('2d');x.strokeStyle='#f0e6c8';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]+.01,b[1]);x.stroke();
+  if(END&&!END.ink){END.ink=true;END.msg='';sigState()}}
+ c.addEventListener('pointerdown',function(e){if(!END||END.saved)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}sigPen=at(e);line(sigPen,sigPen)});
+ c.addEventListener('pointermove',function(e){if(!sigPen)return;e.preventDefault();var p=at(e);line(sigPen,p);sigPen=p});
+ function up(){sigPen=null}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ SIGW=w;return w}
+function sigAttach(){var s=document.getElementById('sigslot');if(!s)return;var w=sigEl();if(w.parentNode!==s)s.appendChild(w);sigState()}
+function sigState(){if(!SIGW)return;var s=!!(END&&END.saved);SIGW.className=s?'done':'';
+ var bt=s?'<span class="sp"></span>'+chip('CLOSE',false,'endClose()'):chip('CLEAR',false,'sigClear()')+'<span class="sp"></span>'+chip('CLOSE',false,'endClose()')+chip('SAVE',true,'sigSave()'),
+  m=END&&END.msg?T(END.msg,s?'n':'r'):'',b=SIGW.querySelector('#sigbtn'),g=SIGW.querySelector('#sigmsg');
+ if(b._h!==bt){b._h=bt;b.innerHTML=bt}if(g._h!==m){g._h=m;g.innerHTML=m}}
+function sigClear(){if(SIGW){var c=SIGW.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}if(END){END.ink=false;END.msg=''}sigState()}
+function hallRead(){try{var h=JSON.parse(LS.get('hall','[]'));return Array.isArray(h)?h:[]}catch(e){return []}}
+/* SAVE: the card's numbers and the signature, kept with the last 20 (LS 'hall'), listed in settings as SIGNED RUNS */
+function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';sigState();return}
+ var d=new Date(),h=hallRead();h.push({date:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),clock:p2(d.getHours())+':'+p2(d.getMinutes()),d:END.d,sig:SIGW.querySelector('canvas').toDataURL('image/png')});h=h.slice(-20);
+ var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt){END.msg='Could not save.';sigState();return}
+ END.saved=true;END.msg='Saved. SIGNED RUNS in settings.';sigState()}
+function endClose(){if(END)END.closed=true;sigPen=null;last={};render()}
+/* SIGNED RUNS (settings): each saved THE END, newest first, with its play time and signature */
+function hallShow(){var L=hallRead().slice().reverse(),o='<div class="row">'+T('SIGNED RUNS','y')+'<span class="sp"></span>'+T(L.length+' SAVED','g')+'</div><div class="sep"></div><div class="hall">';
+ L.forEach(function(r){var D=r.d||{};o+='<div class="row">'+T(String(r.date)+' '+String(r.clock),'c')+'<span class="sp"></span>'+T(D.sec==null?'-':endTime(D.sec),'w')+'</div><img class="hsig" alt="" src="'+String(r.sig).replace(/"/g,'')+'">'});
+ popup(o+'</div>',240)}
 /* choose what to read this poll. A light poll (map moving) reads only position and camera; a full poll reads everything the current screen shows */
 function plan(set){tick++;var key=u32(A.SIG)+'/'+u16(A.FIELD);
  if(CFG.fast&&mapLive()&&moving()&&tick%5&&key===fullKey&&!setOpen()){   /* light poll: only what moves on the map */
@@ -1975,7 +2027,7 @@ var STG='';function hwStage(s){STG=s;if(HAS_NATIVE&&window.Native.beat)try{windo
 var hangShown=false;function hangReport(){if(hangShown||!HAS_NATIVE||!window.Native.lastHang)return;hangShown=true;var h='';try{h=window.Native.lastHang()}catch(e){}if(!h)return;
  var q=h.split('|'),at=+q[1],wh=at?new Date(at):null;setTimeout(function(){popup('<div class="row">'+T('THE APP FROZE LAST TIME','r')+'</div><div class="sep"></div>'+wrap('It stopped while: '+q[0]+(wh?' ('+wh.toLocaleString()+')':'')+'. Send a photo of this to Claude.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join(''),260)},1500)}
 function render(){renderInner();if(RAIL)railDraw();if(STG!=='idle')hwStage('idle')}
-function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=linked&&!bt&&endingOpen(),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
+function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
  var lo=document.getElementById('lost'),lsec=Date.now()-lastOk;if(booted&&!TEST&&lsec>3000&&!setOpen()){lo.style.display='flex';var lh=win(linkHelp('LINK LOST',lsec),'card');if(lo._h!==lh){lo._h=lh;lo.innerHTML=lh}}else if(lo.style.display!=='none'){lo.style.display='none';lo._h=''}
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
@@ -1991,6 +2043,7 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  var shs=sh&&document.querySelector('.shop'),shy=shs?shs.scrollTop:0;   /* the shop list and the deathblow list keep their scroll place across a redraw */
  var dbs=document.querySelector('#dbl>.in'),dby=dbs?dbs.scrollTop:0,dbw=dbSel;
  put('main',ed?endingView():bl?battlerView():sh?shopView(sh):pk?partyPickView(pk):de?discEndView():dl?(rpsView()||speedView()||'<div class="ttlwrap"><img class="ttl" src="img/title.png" onclick="openSet()"></div>'):bt?battleView():(speedView()||fieldView()));
+ if(ed)sigAttach();
  if(bt&&dby&&dbw===dbSel){dbs=document.querySelector('#dbl>.in');if(dbs)dbs.scrollTop=dby}if(shy){shs=document.querySelector('.shop');if(shs)shs.scrollTop=shy}
  if(!ed&&!dl&&!bt&&!bl&&!sh&&tab==='map')drawMap();encDraw();moreHint();
  /* bottom bar: nothing in dialogue, the shop's name in a shop, the rewards in a fight, otherwise the four tabs; FF is always there */
@@ -2067,6 +2120,7 @@ function drawSet(){var h='<div class="opt">'+T('SETTINGS','y')+'<span class="sp"
  h+=setHd('GENERAL');
  h+='<div class="opt">'+T('SIZE','c')+[70,80,90,100,110,120].map(function(s){return chip(String(s),CFG.scale===s,"sv('scale',"+s+")")}).join('')+'</div>';
  h+='<div class="opt">'+(DIRECT?'':sw('START SCREEN','intro'))+chip('APP TOUR',false,'closeSet();tourGo(0)')+chip('RESET ALL',false,'setReset()')+'</div>';
+ if(hallRead().length)h+='<div class="opt">'+T('THE END','c')+chip('SIGNED RUNS',false,'closeSet();hallShow()')+'</div>';   /* the runs signed on THE END's card */
  h+=setHd('BATTLE');
  h+='<div class="opt">'+sw('COUNTDOWN','enc')+sw('BOSS CARDS','boss')+sw('TURN ORDER','turns')+'</div>';
  h+='<div class="opt">'+sw('COMBO KEYS','seq')+sw('LOCKED DEATHBLOWS','dball')+sw('SHOP ADVISOR','advise')+'</div>';

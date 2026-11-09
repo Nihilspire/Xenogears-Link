@@ -143,4 +143,10 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   36-letter lines, wider than the battle screen's boxes, so they ran past both edges: the enemies box in every layout, the
   deathblows box in Xenogears Dual's single-screen panel. The text now wraps to its box, and where a box is short its icon gets
   smaller. The other "nothing here yet" cards look as before. Found by Jack in Xenogears Dual's 4:3 panel.
+- **THE END: SIGN YOUR NAME**, as on the other Dual apps' end reports. Under the party, a box to sign in with a finger, with CLEAR, CLOSE and
+  SAVE. The card's numbers are taken as the ending begins, so they stay put through the credits, and the signature survives the
+  card being redrawn and the screen turning. Once you start signing, the card stays after the ending too, until CLOSE. SAVE needs a
+  signature and keeps the run (date, play time, numbers, party, signature), the last 20, under SIGNED RUNS in settings. Tried on the
+  Link screens of the Surface Duo (both ways round), the AYN Thor's lower screen and the Retroid Pocket Duo's lower screen, with the
+  game's real ending and touch input, in a browser.
 - Not yet seen live.
