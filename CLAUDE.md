@@ -74,7 +74,9 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
 - 2.0.0.23 (9 Nov) shipped hint 114's sewer order, the tour wording, the page shared with Xenogears Dual, the way-out guide line and
   15 doors, the battle text wrap, THE END's timestamped signature and the new cutscene dimming. Not yet seen live.
 - Building on Jack's PC (WSL): build from a copy of the working `app/` with any file Jack left uncommitted swapped for its committed
-  version (the built files, `font.js`, `maps/` and so on, aren't in git, so a plain `git archive` can't build). The keystore is
+  version. The built files (`font.js`, `bundled.js`, `img/`, `maps/`, `plan/`, `spr/`, `world/`) aren't in git and aren't in this PC's
+  clone either: take them from Xenogears Dual's `app/assets/link` (byte-identical to what 2.0.0.22 shipped). Without them the build
+  still succeeds but ships no font or maps (2.0.0.23's first try: a 0.5 MB APK); check `app/www` has about 1750 files. The keystore is
   `Xenogears\Xenogears Link signing key.jks`; Jack types its password at the build's own prompt.
 - The start screen says "USE RETROARCH NIGHTLY". Stable works too, but its Network Commands setting doesn't stick on restart for
   Jack, so Nightly stays the advice.
