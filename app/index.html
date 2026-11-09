@@ -340,7 +340,7 @@ var A={
  MODE:0x592C0,SIG:0x6FAF0,CLK_S:0x59418,CLK_M:0x59420,CLK_H:0x59484,PTIME:0x59488,RIDE:0x6F8E5,GOLD:0x6EF58,PARTY:0x6F368,FIELD:0x6F94E,
  NAMES:0x6D634,STORY:0x6EF64,MARG:0x59171,INV:0x6F36C,CHAR:0x6D8A0,GEAR:0x6DFAC,SKILL:0x6ECF0,IQTY:0x6F5C4,IID:0x6F65A,FORM:0x658DC,
  /* room program */
- ACTORS:0xAFB10,NACT:0xAFB0C,BTLP:0x987E0,BTLE:0x970C4,BTLIX:0x92700,WALKB:0xAFB18,ROOMCHG:0xAFD04,PIDX:0xB226C,CAMEYE:0xAF880,CAMAT:0xAF890,CAMDIR:0xAF98C,TBOX:0xC2698,EVT:0xB21D0,MENU:0xADB64,EVT2:0xB2176,SCENEFL:0xAF9D8,SVAR:0xC3A68,ENC:0xB2294,
+ ACTORS:0xAFB10,NACT:0xAFB0C,BTLP:0x987E0,BTLE:0x970C4,BTLIX:0x92700,WALKB:0xAFB18,ROOMCHG:0xAFD04,PIDX:0xB226C,CAMEYE:0xAF880,CAMAT:0xAF890,CAMDIR:0xAF98C,CAMMODE:0xAF934,TBOX:0xC2698,EVT:0xB21D0,MENU:0xADB64,EVT2:0xB2176,SCENEFL:0xAF9D8,SVAR:0xC3A68,ENC:0xB2294,
  /* world map program */
  WPOS:0x9D55C,BFORM:0x6F9DC,WSTART:0x9C5AC,WLOC:0x9BD00,WCHUNK:0x9C184,WANG:0x9C584,WMODE:0x9BE10,WSAVE:0x6EE54,WENCW:0x9BE40,WENCN:0x9BCC4,WENCC:0x9D64C,WENCS:0x9C854,WENCON:0x9D554,
  /* battle program */
@@ -497,17 +497,27 @@ var dlgSeen=0,lastMd='';
 /* scripted scenes. Room scripts bracket an event with two commands (0xFE54 / 0xFE53) that lock and free the player:
    0x800B21D0 = 1 while the menu is locked (the triangle check at 0x80078A5C refuses to open it), 0x800B2176 = -1,
    and scene flag 0x8000 at 0x800AF9D8 stops L1/R1 turning the camera. The app treats "menu locked" as "in a scene".
-   Rooms also lock for a moment while they load, so the flag has to hold for 0.6 s before the screen is hidden. */
-var evtSince=0;
-/* is the scripted-scene lock set right now? */
-function rawEvent(){return u32(A.SIG)===4&&u8(A.EVT)===1}
-/* in a scripted scene (lock held for 0.6 s, and hiding is switched on)? */
-function inEvent(){if(!CFG.cut||!rawEvent()){evtSince=0;return false}var now=Date.now();if(!evtSince)evtSince=now;return now-evtSince>=600}
+   Rooms also lock for a moment while they load, so the flag has to hold for 0.6 s before the screen is hidden.
+   v2.0.0.23 (from the Weltall port's cutscene test, checked on 497 RAM dumps): the menu lock misses scenes that take the party with
+   opcode 0x15 (59 rooms do it only that way) and scenes with nobody to walk (a memory, a view of somewhere else). So a scene is also:
+   the player lock 0x800B2176 = -1 with the camera on the scripts' paths (camera mode 0x800AF934 = 1) or a text box open (walk-away
+   talk never sets it: 19 of 19), or the player's actor without the pad's flag (0x4000 in its block's first word) while the camera is
+   not following (mode not 0). A door walk locks too, with the camera following and no box, so it stays out. And a scene ends only
+   once these have been off for 0.5 s, so a scene told in pieces doesn't flash the party screen between them. */
+var evtSince=0,evtFree=0,evtOn=false;
+/* is a scripted scene on right now? */
+function rawEvent(){if(u32(A.SIG)!==4)return false;if(u8(A.EVT)===1)return true;
+ var cam=u16(A.CAMMODE),lk=u16(A.EVT2)===0xFFFF;if(lk&&(cam===1||boxOpen()))return true;
+ if(cam){var d=playerData(),f=d!=null?u32(d):null;if(f!=null&&!(f&0x4000))return true}return false}
+/* in a scripted scene (on for 0.6 s, off again after 0.5 s free, and hiding switched on)? */
+function inEvent(){if(!CFG.cut){evtSince=evtFree=0;return evtOn=false}var now=Date.now();
+ if(rawEvent()){evtFree=0;if(!evtSince)evtSince=now;if(now-evtSince>=600)evtOn=true;return evtOn}
+ evtSince=0;if(!evtOn)return false;if(!evtFree)evtFree=now;if(now-evtFree>=500){evtOn=false;evtFree=0}return evtOn}
 /* should the screen go quiet: scene, text box open, or within the return delay after one */
 /* v2.0.0.7: only text shown while the player is locked (a cutscene, or a story talk that runs FE54) goes quiet. Walk-away talk
    (townsfolk, shopkeepers: a box with the menu still unlocked, which closes when its speaker goes off screen) keeps the screen
    as it is; see "Dialogue: walk-away talk vs cutscenes" in the RAM map. */
-function inDialogue(){if(u32(A.SIG)!==4)return false;if(inEvent())return true;if(!CFG.dlg)return false;var now=Date.now();if(rawDialogue()&&rawEvent()){dlgSeen=now;return true}return now-dlgSeen<CFG.grace}
+function inDialogue(){if(u32(A.SIG)!==4){evtOn=false;evtSince=evtFree=0;return false}if(inEvent())return true;if(!CFG.dlg)return false;var now=Date.now();if(rawDialogue()&&rawEvent()){dlgSeen=now;return true}return now-dlgSeen<CFG.grace}
 /* is a text box open right now (the box records, or most of the taught bytes)? */
 function rawDialogue(){return boxOpen()}
 /* ================= game state ================= */
@@ -533,7 +543,7 @@ function livePeople(){var l=ptr(u32(A.ACTORS)),me=u32(A.PIDX),out=[];if(l==null)
   out.push({i:i,x:x>>16,y:y>>16,z:z>>16,rot:(r|0)&0xFFF,show:!(st&0x20)})});return out}
 /* the live script variables as the room scripts see them (byte offsets into 0x800C3A68), for working out what each actor wears */
 function liveVars(){var b=rd(A.SVAR,0x400);if(!b)return null;var v={};for(var k=0;k+1<0x400;k++)v[k]=b[k]|b[k+1]<<8;return v}
-function wantPlayer(set){want(set,A.ACTORS,4);want(set,A.PIDX,4);want(set,A.CAMDIR,2);var l=ptr(u32(A.ACTORS)),i=u32(A.PIDX);if(l==null||i==null||i>255)return;want(set,l+i*AREC+0x4C,4);var d=playerData();if(d!=null){want(set,d+0x10,2);want(set,d+0x20,12);want(set,d+0x104,8)}}
+function wantPlayer(set){want(set,A.ACTORS,4);want(set,A.PIDX,4);want(set,A.CAMDIR,2);var l=ptr(u32(A.ACTORS)),i=u32(A.PIDX);if(l==null||i==null||i>255)return;want(set,l+i*AREC+0x4C,4);var d=playerData();if(d!=null){want(set,d,4);want(set,d+0x10,2);want(set,d+0x20,12);want(set,d+0x104,8)}}
 /* position is 16.16 fixed point; whole units are the top half */
 /* the walkmesh layer the player stands on (actor data +0x10; 0 = the main floor, 1-3 = a bridge, a second level...), or null */
 function playerLayer(){var d=playerData();if(d==null)return null;var v=u16(d+0x10);return v!=null&&v<4?v:null}
@@ -674,7 +684,7 @@ function plan(set){tick++;var key=u32(A.SIG)+'/'+u16(A.FIELD);
   if(CFG.tre&&room){var trf=u16(A.FIELD),trl=trf==null?null:window.TREASURE&&TREASURE[trf&0x7FF];if(trl)for(var tri=0;tri<trl.length;tri++)want(set,A.SVAR+trl[tri][0],2);var trx=trf==null?null:window.MISS&&MISS.extra[trf&0x7FF];if(trx)trx.forEach(function(e){if(e[0]<0){want(set,A.IQTY,150);want(set,A.IID,150)}else want(set,A.SVAR+e[0],2)})}
   if(room&&CFG.speed&&(u16(A.FIELD)&0x7FF)===321){want(set,A.SVAR+2,2);want(set,A.SVAR+0x194,2);want(set,A.SVAR+0x412,0x18);want(set,A.SVAR+0x4B6,0x6C)}
   if(room&&CFG.rps&&(u16(A.FIELD)&0x7FF)===7){want(set,A.SVAR+0x408,12);want(set,A.SVAR+0x2CE,2);want(set,A.SVAR+0x2DE,2)}
-  if(room){want(set,A.EVT,1);want(set,A.MENU,4);want(set,A.MARG,1);if(shopOpen())want(set,A.INV,0x578);if(discEndOpen()){want(set,A.SVAR,0x400);for(var dj=0;dj<=10;dj++)want(set,A.CHAR+dj*REC,REC)}var ppk=partyPickOpen();if(ppk)ppk.forEach(function(id){want(set,A.CHAR+id*REC,REC);want(set,A.SKILL+id*0x20,0x20);var g=u8(A.CHAR+id*REC+0xA0);if(g!=null&&g<20)want(set,A.GEAR+g*REC,REC)});if(setOpen()){want(set,A.EVT2,2);want(set,A.SCENEFL,4)}if(snapOn()){want(set,A.SVAR,0x400);want(set,A.WALKB,4)}
+  if(room){want(set,A.EVT,1);want(set,A.EVT2,2);want(set,A.CAMMODE,2);want(set,A.MENU,4);want(set,A.MARG,1);if(shopOpen())want(set,A.INV,0x578);if(discEndOpen()){want(set,A.SVAR,0x400);for(var dj=0;dj<=10;dj++)want(set,A.CHAR+dj*REC,REC)}var ppk=partyPickOpen();if(ppk)ppk.forEach(function(id){want(set,A.CHAR+id*REC,REC);want(set,A.SKILL+id*0x20,0x20);var g=u8(A.CHAR+id*REC+0xA0);if(g!=null&&g<20)want(set,A.GEAR+g*REC,REC)});if(setOpen()){want(set,A.EVT2,2);want(set,A.SCENEFL,4)}if(snapOn()){want(set,A.SVAR,0x400);want(set,A.WALKB,4)}
    for(i=0;i<4;i++)want(set,A.TBOX+i*TBREC+0x40E,4);wantPlayer(set);want(set,A.CAMEYE,32);if(tab==='map'){livePlan(set);wantPeople(set,true)}}}}
 /* one letter of a name in the game's own letter codes (two encodings: one byte, and 16-bit 'wide') */
 function gch(c,wide){return c>=0x20&&c<=0x39?String.fromCharCode(65+c-0x20):c>=0x3D&&c<=0x56?String.fromCharCode(97+c-0x3D):wide&&c===0x1A?'-':wide&&c>=0x10&&c<=0x19?String(c-0x10):!wide&&c>=0x16&&c<=0x1F?String(c-0x16):!wide&&c===0x13?'-':!wide&&c===0x10?' ':'?'}
