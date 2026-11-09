@@ -616,7 +616,8 @@ function endHtml(D,d1){var sec=D.sec,d1t=D.d1t;
    900 x 300 inside, drawn at whatever width the card has (height follows), so a resize or SAVE can't clear it either. */
 var SIGW=null,sigPen=null;
 function sigEl(){if(SIGW)return SIGW;var w=document.createElement('div');w.id='sigw';
- w.innerHTML='<div class="row">'+T('SIGN YOUR NAME','c')+'</div><canvas id="sigbox" width="900" height="300"></canvas><div class="row" id="sigbtn"></div><div class="row" id="sigmsg"></div>';
+ w.innerHTML='<div class="row">'+T('SIGN YOUR NAME','c')+'</div><div class="row" id="sigts"></div><canvas id="sigbox" width="900" height="300"></canvas><div class="row" id="sigbtn"></div><div class="row" id="sigmsg"></div>';
+ setInterval(function(){if(SIGW&&SIGW.parentNode&&END&&!END.saved)sigState()},1000);   /* the date and time tick until SAVE */
  var c=w.querySelector('canvas');
  function at(e){var b=c.getBoundingClientRect();return [(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]}
  function line(a,b){var x=c.getContext('2d');x.strokeStyle='#f0e6c8';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]+.01,b[1]);x.stroke();
@@ -628,15 +629,21 @@ function sigEl(){if(SIGW)return SIGW;var w=document.createElement('div');w.id='s
 function sigAttach(){var s=document.getElementById('sigslot');if(!s)return;var w=sigEl();if(w.parentNode!==s)s.appendChild(w);sigState()}
 function sigState(){if(!SIGW)return;var s=!!(END&&END.saved);SIGW.className=s?'done':'';
  var bt=s?'<span class="sp"></span>'+chip('CLOSE',false,'endClose()'):chip('CLEAR',false,'sigClear()')+'<span class="sp"></span>'+chip('CLOSE',false,'endClose()')+chip('SAVE',true,'sigSave()'),
-  m=END&&END.msg?T(END.msg,s?'n':'r'):'',b=SIGW.querySelector('#sigbtn'),g=SIGW.querySelector('#sigmsg');
- if(b._h!==bt){b._h=bt;b.innerHTML=bt}if(g._h!==m){g._h=m;g.innerHTML=m}}
+  m=END&&END.msg?T(END.msg,s?'n':'r'):'',b=SIGW.querySelector('#sigbtn'),g=SIGW.querySelector('#sigmsg'),
+  tv=T((END&&END.ts)||stampOf(new Date()),s?'n':'w'),t=SIGW.querySelector('#sigts');
+ if(b._h!==bt){b._h=bt;b.innerHTML=bt}if(g._h!==m){g._h=m;g.innerHTML=m}if(t._h!==tv){t._h=tv;t.innerHTML=tv}}
+/* the signature's timestamp: the device's own date and time, to the second */
+function stampOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
 function sigClear(){if(SIGW){var c=SIGW.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}if(END){END.ink=false;END.msg=''}sigState()}
 function hallRead(){try{var h=JSON.parse(LS.get('hall','[]'));return Array.isArray(h)?h:[]}catch(e){return []}}
 /* SAVE: the card's numbers and the signature, kept with the last 20 (LS 'hall'), listed in settings as SIGNED RUNS */
 function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';sigState();return}
- var d=new Date(),h=hallRead();h.push({date:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),clock:p2(d.getHours())+':'+p2(d.getMinutes()),d:END.d,sig:SIGW.querySelector('canvas').toDataURL('image/png')});h=h.slice(-20);
+ /* the saved picture carries the timestamp too, written under the signature, so it stays with it wherever the picture goes */
+ var d=new Date(),ts=stampOf(d),h=hallRead(),c=SIGW.querySelector('canvas'),e=document.createElement('canvas');e.width=c.width;e.height=c.height;
+ var x=e.getContext('2d');x.drawImage(c,0,0);x.font='bold 30px monospace';x.fillStyle='#c8bfa0';x.textAlign='right';x.textBaseline='bottom';x.fillText(ts,e.width-16,e.height-10);
+ h.push({date:ts.slice(0,10),clock:ts.slice(11),ts:ts,d:END.d,sig:e.toDataURL('image/png')});h=h.slice(-20);
  var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt){END.msg='Could not save.';sigState();return}
- END.saved=true;END.msg='Saved. SIGNED RUNS in settings.';sigState()}
+ END.saved=true;END.ts=ts;END.msg='Saved. SIGNED RUNS in settings.';sigState()}
 function endClose(){if(END)END.closed=true;sigPen=null;last={};render()}
 /* SIGNED RUNS (settings): each saved THE END, newest first, with its play time and signature */
 function hallShow(){var L=hallRead().slice().reverse(),o='<div class="row">'+T('SIGNED RUNS','y')+'<span class="sp"></span>'+T(L.length+' SAVED','g')+'</div><div class="sep"></div><div class="hall">';
