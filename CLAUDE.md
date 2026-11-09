@@ -30,7 +30,7 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
 - Windows: `windows/build.sh 2.0.0.N`
   - Gives `windows/dist/Xenogears Link 2.0.0.N (folder).zip`, the unpacked app zipped.
   - Hand Jack the folder zip, not the portable exe: Windows Defender flags the exe.
-- Versions have four parts and keep rising (latest shipped: 2.0.0.22). Version code = A·1e6 + B·1e4 + C·100 + D (`build.sh` works it out).
+- Versions have four parts and keep rising (latest shipped: 2.0.0.23). Version code = A·1e6 + B·1e4 + C·100 + D (`build.sh` works it out).
 - Every build:
   - add an entry to `docs/Release notes 2.0.md`;
   - commit with a clear message and push to `origin main` (github.com/Nihilspire/Xenogears-Link);
@@ -71,10 +71,11 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
 - Android "not responding" when used with XenogearsRecomp during the first Lahan Gear fight:
   - 2.0.0.18+ records a freeze report;
   - still waiting on a photo of the "THE APP FROZE LAST TIME" card or a save state.
-- Hint 114's sewer part was reordered to the walkthrough order after 2.0.0.22. It's committed and in the room viewer, but not in an APK yet.
-- App tour wording tidied (2 Nov: CHAPTER, SETTINGS, STATUS, JOURNAL, and BY ITSELF renamed ON ITS OWN). Committed, not in an APK yet.
-- The page shared with Xenogears Dual (8 Nov), which brings two fixes from Dual 0.26: the 3D map's error loop (a disc it can't read
-  froze the page) and wrapped map messages. Committed, not in an APK yet (see the release notes' "Next build").
+- 2.0.0.23 (9 Nov) shipped hint 114's sewer order, the tour wording, the page shared with Xenogears Dual, the way-out guide line and
+  15 doors, the battle text wrap, THE END's timestamped signature and the new cutscene dimming. Not yet seen live.
+- Building on Jack's PC (WSL): build from a copy of the working `app/` with any file Jack left uncommitted swapped for its committed
+  version (the built files, `font.js`, `maps/` and so on, aren't in git, so a plain `git archive` can't build). The keystore is
+  `Xenogears\Xenogears Link signing key.jks`; Jack types its password at the build's own prompt.
 - The start screen says "USE RETROARCH NIGHTLY". Stable works too, but its Network Commands setting doesn't stick on restart for
   Jack, so Nightly stays the advice.
 - 34 hint page breaks with no way through doors. Run the gap check in `docs/SETUP.md` to list them.
