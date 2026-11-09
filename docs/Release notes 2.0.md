@@ -152,4 +152,11 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - **THE END: the signature is timestamped.** The device's date and time, to the second, sit between SIGN YOUR NAME and the box and
   tick until SAVE, then stop at the moment saved (green). The saved run keeps that timestamp, and the saved signature picture has it
   written under the name, so it goes wherever the picture goes. SIGNED RUNS lists runs by it.
+- **Cutscenes dim more reliably.** The screen used to dim only when a scene locked the menu, and some mid-game scenes don't: they take
+  the party another way (59 rooms do it only that way), or have nobody to walk at all (a memory, a view of somewhere else). Now it also
+  dims when the game's player lock is on with the camera on the scene's paths or a text box up, and when the party leader isn't on the
+  map while the camera isn't following. Walk-away talk, door walks and walkable rooms with a fixed camera still keep the party screen.
+  A scene now has to be over for half a second before the party screen comes back, so a scene told in pieces no longer flashes it
+  between parts. Found with the Weltall port's own cutscene test and checked against 497 RAM dumps; the scene and talk cases are in
+  Dual's `link_cut_test.py`.
 - Not yet seen live.
