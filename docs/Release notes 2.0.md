@@ -149,4 +149,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   signature and keeps the run (date, play time, numbers, party, signature), the last 20, under SIGNED RUNS in settings. Tried on the
   Link screens of the Surface Duo (both ways round), the AYN Thor's lower screen and the Retroid Pocket Duo's lower screen, with the
   game's real ending and touch input, in a browser.
+- **THE END: the signature is timestamped.** The device's date and time, to the second, sit between SIGN YOUR NAME and the box and
+  tick until SAVE, then stop at the moment saved (green). The saved run keeps that timestamp, and the saved signature picture has it
+  written under the name, so it goes wherever the picture goes. SIGNED RUNS lists runs by it.
 - Not yet seen live.
