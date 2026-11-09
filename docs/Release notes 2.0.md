@@ -119,7 +119,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - **Rooms in separate parts**: in a room made of parts that do not join (340 Refugee Rooms, 341 Clergy Rooms, the Ethos stairwells, Latina's Bar, the Battle Arena reception and about 20 more), the map fits the part the party is in instead of the whole room. A part only counts when it stands clear of the others and is more than a small ledge, so ordinary rooms with a roof or ledge piece are unchanged. The 3D map fits the same way.
 - **Doors**: Jack's edits for the Goliath Factory (260, 261, 264, 268), the Yggdrasil Gun Hall (282) and Samson's Pod (522).
 
-## Next build (not built yet)
+## 2.0.0.23 (9 Nov 2026)
 - **3D map: a disc it can't read no longer freezes the app.** With 3D on, a Disc 1 image the 3D map can't read (a .cue or .m3u
   instead of the .bin or .chd behind it, Disc 2, a .pbp) made the map start reading again straight after every error, so the page
   froze with no message. The error now stays on the map until you change room, or turn 3D off and on to try again. Found in Xenogears
@@ -159,4 +159,8 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   A scene now has to be over for half a second before the party screen comes back, so a scene told in pieces no longer flashes it
   between parts. Found with the Weltall port's own cutscene test and checked against 497 RAM dumps; the scene and talk cases are in
   Dual's `link_cut_test.py`.
+- **Hint 114 (Kislev sewers)**: the sewer part is in the walkthrough's order.
+- **App tour wording tidied**: CHAPTER, SETTINGS, STATUS and JOURNAL cards; BY ITSELF is now ON ITS OWN.
+- Checked before the build: Xenogears Dual's `link_compare.py` drew the 228 saved states in Link's own hosts and Dual's, the same as
+  before with no page errors; THE END and cutscene tests pass.
 - Not yet seen live.
