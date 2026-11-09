@@ -13,7 +13,7 @@ IFS=. read -r VA VB VC VD <<< "$VER"; CODE=$(( 10#${VA:-0}*1000000 + 10#${VB:-0}
 OUT="Xenogears Link $VER.apk"
 sed -i "s/var VERSION='[^']*'/var VERSION='$VER'/" ../app/index.html   # the start screen shows the version
 cp ../app/index.html ../app/www/index.html
-rm -rf assets/www && cp -r ../app/www assets/www
+mkdir -p assets && rm -rf assets/www && cp -r ../app/www assets/www   # assets/ isn't in git (empty), so a fresh clone has none
 # The room maps and pictures come from the player's own disc (discbuild.js). Test builds still carry a built set (plan/, maps/,
 # bundled.js); SHIP=1 ./build.sh X.X leaves them out for a build to share.
 if [ "$SHIP" = "1" ]; then rm -rf assets/www/plan assets/www/maps assets/www/bundled.js; fi
