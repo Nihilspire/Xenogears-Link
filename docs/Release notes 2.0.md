@@ -139,4 +139,8 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   control room (410). Hint lines there now lead somewhere. Worth a look in the room viewer. Left out: the Shevat palace lift shaft
   (472) back to the exterior. It made the palace rooms point back outside at step 178 instead of on to the throne room, because
   the line aims for the hint's first room it can reach.
+- **Battle screen text that ran out of its box.** "Enemies show here in a moment" and the NO DEATHBLOWS YET advice were cut into
+  36-letter lines, wider than the battle screen's boxes, so they ran past both edges: the enemies box in every layout, the
+  deathblows box in Xenogears Dual's single-screen panel. The text now wraps to its box, and where a box is short its icon gets
+  smaller. The other "nothing here yet" cards look as before. Found by Jack in Xenogears Dual's 4:3 panel.
 - Not yet seen live.

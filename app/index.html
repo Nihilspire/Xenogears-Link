@@ -62,7 +62,7 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .btn.on{filter:brightness(1.5)}
 .btn.nar{flex:none;width:40rem}
 #app.quiet #top{visibility:hidden}
-#app.stale #main,#app.stale #bot{opacity:.4}.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:10rem 4rem;flex:1;text-align:center}.emp svg{width:30rem;height:30rem;margin-bottom:3rem}.emp .row{justify-content:center}#lost{position:absolute;left:8rem;right:8rem;top:30rem;display:none;z-index:5;justify-content:center}#lost .win{max-width:330rem;width:100%}.lh{display:flex;flex-direction:column;padding:2rem 4rem;width:100%;box-sizing:border-box}.lhb{height:16rem;margin-top:3rem}#bootin .lh{width:310rem}#app.stale #enc{visibility:hidden}
+#app.stale #main,#app.stale #bot{opacity:.4}.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:10rem 4rem;flex:1;min-height:0;max-height:100%;text-align:center}.emp svg{width:30rem;height:30rem;margin-bottom:3rem;min-height:0;flex-shrink:1}.emp .row{justify-content:center}.emp .row.wr{flex-wrap:wrap;height:auto;min-height:9rem;padding:.5rem 0;max-width:288rem;flex-shrink:0;align-content:center;column-gap:8rem;row-gap:3rem}#lost{position:absolute;left:8rem;right:8rem;top:30rem;display:none;z-index:5;justify-content:center}#lost .win{max-width:330rem;width:100%}.lh{display:flex;flex-direction:column;padding:2rem 4rem;width:100%;box-sizing:border-box}.lhb{height:16rem;margin-top:3rem}#bootin .lh{width:310rem}#app.stale #enc{visibility:hidden}
 .sep{height:1rem;margin:1rem 0;background:#524a31}
 #more{position:absolute;left:50%;bottom:27rem;margin-left:-5rem;width:0;height:0;border:5rem solid transparent;border-top-color:#ffd866;border-bottom:0;display:none;z-index:2;filter:drop-shadow(0 0 1rem #000)}
 #app.movie #top,#app.movie #bot{display:none}
@@ -757,8 +757,13 @@ var EMPTY_ICON={
  sword:'<path d="M5 19l9-9M14 10l4-5 1 1-5 4M7 14l3 3M4 20l2-2"/>',
  wait:'<path d="M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8"/>',
  fist:'<path d="M7 11V8a1.5 1.5 0 0 1 3 0v2M10 10V7a1.5 1.5 0 0 1 3 0v3M13 10V8a1.5 1.5 0 0 1 3 0v3M16 11v-1a1.5 1.5 0 0 1 3 0v3c0 4-3 7-6.5 7S7 17 7 14v-3"/>'};
-function empty(ic,title,line){var h='<div class="emp"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+EMPTY_ICON[ic]+'</svg>'+'<div class="row">'+T(title,'c')+'</div>';
- wrap(line,36).forEach(function(l){h+='<div class="row">'+T(l,'g')+'</div>'});return h+'</div>'}
+/* 2.0.0.23: the text wraps at its spaces to the box it is in, at most 36 letters a line as before (it was cut into 36-letter lines).
+   The battle screen's left box holds 17 letters and the single-screen panel's right box about 19, so "Enemies show here in a moment"
+   and the NO DEATHBLOWS YET advice ran past both edges of their boxes (Jack's screenshot of Lahan's Gear fight in Dual's 4:3 panel). */
+function empty(ic,title,line){return '<div class="emp"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+EMPTY_ICON[ic]+'</svg>'
+ +wrapRow(title,'c')+wrapRow(line,'g')+'</div>'}
+/* a row of words that wraps at its spaces to fit its box (.emp .row.wr: one letter between words, at most 36 letters a line) */
+function wrapRow(s,col){return '<div class="row wr">'+String(s).split(' ').map(function(w){return T(w,col)}).join('')+'</div>'}
 /* the main area outside battle: the card or list for the chosen tab */
 /* The party the game's own menu shows: the three party bytes, less anyone whose bit is clear in (members u16 at PARTY-4 AND
    shown-mask u16 at PARTY-2). Scenes put a member in the party before they join on screen (Elly at the start of Blackmoon Forest);
