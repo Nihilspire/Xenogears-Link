@@ -50,8 +50,12 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
 
 ## Data files Jack edits
 - **Hints:**
-  - `app/www/hints.js` (HNOTE text, HPATH rooms and green spots per story step; a "?" in front means not yet checked in game);
+  - `app/www/hints.js` (HNOTE text, HPATH rooms and green spots per story step; a "?" in front means not yet checked in game;
+    HWAY waypoints, step -> {room: [[x, z]...]}, points the guide line passes through in that room, in 2D and 3D);
   - `app/www/hsplit.js` (later parts of a hint, started by game switches, e.g. 114 Kislev sewers).
+  - **Story Hint Editor** (`tools/hint_editor`, README there): the hints' text, pages, spots and waypoints, with each room drawn from the
+    disc and Link's own line. Its export goes in with `import_hints.js`. Rebuild it (`node tools/hint_editor/mk.js`) after changing the
+    data files or the route code in `index.html` (it copies `route2d`, the waypoint functions and `routeBest` .. `routeOut` from there).
 - **Doors, treasure, marks:** `app/www/exits.js`, `treasure.js`, `marks.js`.
 - **Door conditions (generated, not edited by hand):** `app/www/doorif.js`, the room scripts' tests on each door (story step,
   switches), so the guide line picks the version of a room the story is in (Nisan 93/474, Bledavik 102/103, Kislev 194/198...).
@@ -59,7 +63,7 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
   The dumps are Weltall's room-script text (on Jack's PC in WSL: `~/xgtmp/weltall_dump/all`). A door with no entry is always open.
 - **Importers:**
   - `tools/app/import_exits.js <viewer exit edits.json>`;
-  - `tools/app/import_hints.js <viewer hint edits.json>`;
+  - `tools/app/import_hints.js <hint edits.json>` (from the Story Hint Editor or the room viewer; `--dry` shows the changes);
   - `tools/sheets/import_edit_sheet.py <story hints edit sheet.xlsx>`; `tools/sheets/mk_edit_sheet.py` makes the sheet.
 - After importing, rebuild the room viewer and refresh its derived data:
   - `node tools/app/exit_check.js` (arrival spots, door pairs);

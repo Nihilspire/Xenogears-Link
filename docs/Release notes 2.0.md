@@ -177,4 +177,9 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   - **Yamoto Sword on Duneman Isle** (room 52, the sword in the skeleton) is on the map and in the treasure lists. The treasure scan
     found the give without its flag (`var[180]` bit 2); `tools/field/mktre.py` now adds it.
   - **Hint 280** says to choose Release lock at the panel beside Address A after the four codes; without it the relic stays locked.
+- **Guide line waypoints.** A hint can give the line points to pass through in a room (`HWAY` in `hints.js`), on the flat map and the 3D
+  one: the line heads for each in turn until the party is within 100 units of it, then goes on to the door or spot. They mend lines the
+  floor route can't find (separate floor pieces, lifts, walkways). None are set yet: they come from the new Story Hint Editor.
+- **Story Hint Editor** (`tools/hint_editor`): a page for editing the hints' text, pages, green spots and waypoints, with each room drawn
+  from the player's disc and the guide line drawn by Link's own code. Its export goes in with `tools/app/import_hints.js`.
 - Not yet seen live.
