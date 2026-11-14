@@ -299,16 +299,28 @@ function routeObjs(){if(RT.mesh&&RT.mesh.parent===routeG)return;var geo=new T.Bu
  RT.mesh=new T.Mesh(geo,mt);RT.mesh.renderOrder=1;RT.mesh.frustumCulled=false;routeG.add(RT.mesh);
  RT.beam=new T.Mesh(new T.CylinderGeometry(6,6,80,8,1,true),mt);RT.beam.renderOrder=5;RT.beam.visible=false;routeG.add(RT.beam)}
 M3.routeWarm=function(){if(routeG&&M3.ready){routeObjs();RT.beam.visible=false;RT.mesh.geometry.setDrawRange(0,0);routeG.visible=true}};
-/* to = {x, y (or null), z} or null to hide */
-M3.setRoute=function(from,to){if(!routeG)return;if(!to||!from||!M3.ready){routeHide();RT.key='';return}
- if(!RM){prepRoute();M3.routeWarm();return}var M=RM;
- var key=Math.round(to.x)+','+Math.round(to.z)+','+(to.y==null?'-':Math.round(to.y)),now=Date.now(),dx=from.x-RT.fx,dz=from.z-RT.fz,mv=Math.sqrt(dx*dx+dz*dz);
+/* waypoints (index.html wayChain, Nov 2026): one leg to each point and then to `to`, on the floor where a way is found, else straight
+   (laid on whatever floor is under it near the line's height) */
+function viaRoute(M,from,to,via){var P=via.map(function(q){return {x:q[0],y:null,z:q[1]}}).concat([to]),at=from,out=[];
+ function yAt(x,z,y){var L=triAt(M,x,z),b=null;for(var q=0;q<L.length;q+=2)if(b==null||y!=null&&Math.abs(L[q+1]-y)<Math.abs(b-y))b=L[q+1];return b}
+ for(var i=0;i<P.length&&out.length<RMAX-1;i++){var q=P[i],seg=null,s=pickTri(M,at.x,at.z,at.y),g=pickTri(M,q.x,q.z,q.y!=null?q.y:at.y);
+  if(s!=null&&g!=null){var R=aStar(M,s,g);if(R){var e=onTri(M,g,q.x,q.z);seg=funnel(M,R,0,at,{x:e[0],y:e[1],z:e[2]})}}
+  if(!seg){var y0=at.y!=null?at.y:yAt(at.x,at.z,null),y1=q.y!=null?q.y:yAt(q.x,q.z,y0);if(y0==null)y0=y1!=null?y1:0;if(y1==null)y1=y0;seg=[[at.x,y0,at.z],[q.x,y1,q.z]]}
+  seg=layRoute(M,seg);if(out.length)seg.shift();out=out.concat(seg);var last=out[out.length-1];at={x:last[0],y:last[1],z:last[2]}}
+ return out.length>=2?out.slice(0,RMAX):null}
+/* to = {x, y (or null), z} or null to hide; via = [[x, z]...] points to pass on the way (hint waypoints), or null */
+M3.setRoute=function(from,to,via){if(!routeG)return;if(!to||!from||!M3.ready){routeHide();RT.key='';return}
+ if(!RM){prepRoute();M3.routeWarm();return}var M=RM;via=via&&via.length?via:null;
+ var key=Math.round(to.x)+','+Math.round(to.z)+','+(to.y==null?'-':Math.round(to.y))+(via?'|'+via.map(function(q){return Math.round(q[0])+','+Math.round(q[1])}).join(';'):''),now=Date.now(),dx=from.x-RT.fx,dz=from.z-RT.fz,mv=Math.sqrt(dx*dx+dz*dz);
  if(key===RT.key&&mv<(MOBILE?20:12)&&now-RT.t<3000)return;RT.t=now;RT.fx=from.x;RT.fz=from.z;
+ var pts;
+ if(via){RT.key=key;RT.corr=null;pts=viaRoute(M,from,to,via);if(!pts){routeHide();return}}
+ else{
  var s=pickTri(M,from.x,from.z,from.y),k=-1;if(s==null){routeHide();return}
  if(key===RT.key&&RT.corr){var ix=RT.idx.get(s);if(ix!=null)k=ix}
  if(k<0){var g=pickTri(M,to.x,to.z,to.y!=null?to.y:from.y),R=g==null?null:aStar(M,s,g);RT.key=key;if(!R){RT.corr=null;routeHide();return}
   RT.corr=R;RT.idx=new Map();R.corr.forEach(function(t,i){RT.idx.set(t,i)});var e0=onTri(M,g,to.x,to.z);RT.to={x:e0[0],y:e0[1],z:e0[2]};k=0}
- var pts=layRoute(M,funnel(M,RT.corr,k,from,RT.to));if(pts.length<2){routeHide();return}
+ pts=layRoute(M,funnel(M,RT.corr,k,from,RT.to));if(pts.length<2){routeHide();return}}
  routeObjs();
  var arr=RT.mesh.geometry.attributes.position.array,W2=FP?6:11,n=Math.min(pts.length,RMAX);
  for(var j=0;j<n;j++){var a=pts[Math.max(0,j-1)],b=pts[Math.min(n-1,j+1)],ex=b[0]-a[0],ez=b[2]-a[2],l=Math.sqrt(ex*ex+ez*ez)||1,nx=-ez/l*W2,nz=ex/l*W2,p=pts[j],o2=6*j;

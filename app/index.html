@@ -1567,7 +1567,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  /* icon places: flat map, or with 3D on the room drawn in 3D and each spot put on the floor under it nearest the party's height */
  var py3=pr?pr.y:0,PJ={};
  if(on3){if(M3.fitKey!==f+'/'+lvis+'/'+fc){M3.fitKey=f+'/'+lvis+'/'+fc;var fxs=[],fzs=[];for(i=0;i<m.nv;i++)if(m.wk[i]&&(fc<0||m.cv[i]===fc)){fxs.push(m.vx[i]);fzs.push(m.vz[i])}M3.fit(fxs,fzs)}
-  hwStage('map 3D');M3.follow(f);M3.firstPerson(map3eye);M3.smooth=CFG.smooth;M3.sky=CFG.sky;hwStage('route 3D');var rtg=CFG.route&&p?routeTo(f,p):null;hwStage('map 3D draw');if(CFG.route&&!rtg)M3.routeWarm();else M3.setRoute(CFG.route&&p&&pr?{x:p.x,y:pr.y,z:p.z}:null,rtg);if(map3eye){var lv3=liveVars();if(lv3)M3.peopleSetup(u16(A.STORY)|0,lv3);M3.people(livePeople())}M3.draw(W,H,p&&pr?{x:p.x,y:pr.y,z:p.z}:null,[fx,fz]);
+  hwStage('map 3D');M3.follow(f);M3.firstPerson(map3eye);M3.smooth=CFG.smooth;M3.sky=CFG.sky;hwStage('route 3D');var rtg=CFG.route&&p?routeTo(f,p):null,wy3=CFG.route&&p?routeWay(f,p,rtg):null,wl3=wy3&&wy3[wy3.length-1];hwStage('map 3D draw');if(CFG.route&&!rtg&&!wy3)M3.routeWarm();else M3.setRoute(CFG.route&&p&&pr?{x:p.x,y:pr.y,z:p.z}:null,wy3?{x:wl3[0],z:wl3[1],y:rtg?rtg.y:null}:rtg,wy3?wy3.slice(0,-1):null);if(map3eye){var lv3=liveVars();if(lv3)M3.peopleSetup(u16(A.STORY)|0,lv3);M3.people(livePeople())}M3.draw(W,H,p&&pr?{x:p.x,y:pr.y,z:p.z}:null,[fx,fz]);
   /* the map's own outline, each edge on its triangle's walk layer; edges on a floor above the cut are left out */
   var OY={};g.beginPath();if(!M3.isFP())for(i=0;i<m.nt;i++){var e3=(m.fl[i]>>2)&7;if(!e3||!shown(i))continue;var ly=(m.fl[i]>>5)&3;
    for(var k3=0;k3<3;k3++)if(e3>>k3&1){var q3=m.tr[i*3+k3],r3=m.tr[i*3+(k3+1)%3],A3=OY[q3+'/'+ly]||(OY[q3+'/'+ly]=oyP(m.vx[q3],m.vz[q3],ly)),B3=OY[r3+'/'+ly]||(OY[r3+'/'+ly]=oyP(m.vx[r3],m.vz[r3],ly));
@@ -1612,7 +1612,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  if(!on3&&CFG.exits&&entry&&entry.f===f&&entry.d){var ax=SX(entry.x,entry.z),ay=SY(entry.x,entry.z),ed=DIR(entry.x,entry.z,entry.d[0],entry.d[1]),dx=ed[0],dy=ed[1],l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;var L=7*dpr,Wd=4.5*dpr;
    g.beginPath();g.moveTo(ax+dx*L,ay+dy*L);g.lineTo(ax-dy*Wd,ay+dx*Wd);g.lineTo(ax-dx*L*.3,ay-dy*L*.3);g.lineTo(ax+dy*Wd,ay-dx*Wd);g.closePath();g.fillStyle='#e33';g.fill();g.strokeStyle='#fff';g.lineWidth=dpr;g.stroke()}
  /* v1.99.0.15: the guide line on the flat map too, walked over this map's own triangles (route2d) */
- if(!on3&&CFG.route&&p){var rt2=routeTo(f,p),L2=rt2?route2d(m,f,lvis,shown,p,rt2):null;if(L2&&L2.length>1){g.beginPath();L2.forEach(function(q,j){var sq=PP(q[0],q[1]);if(j)g.lineTo(sq[0],sq[1]);else g.moveTo(sq[0],sq[1])});
+ if(!on3&&CFG.route&&p){var rt2=routeTo(f,p),wy2=routeWay(f,p,rt2),L2=wy2?routeVia(m,f,lvis,shown,p,wy2):rt2?route2d(m,f,lvis,shown,p,rt2):null;if(L2&&L2.length>1){g.beginPath();L2.forEach(function(q,j){var sq=PP(q[0],q[1]);if(j)g.lineTo(sq[0],sq[1]);else g.moveTo(sq[0],sq[1])});
    g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(16,8,8,.55)';g.lineWidth=5*dpr;g.stroke();g.strokeStyle='rgba(85,255,102,.85)';g.lineWidth=2.6*dpr;g.stroke();
    var le=PP(L2[L2.length-1][0],L2[L2.length-1][1]);g.beginPath();g.arc(le[0],le[1],2.6*dpr,0,6.2832);g.fillStyle='#5f5';g.fill()}}
  /* the story hint's spot, when this is the room the next step is set in: a green ring */
@@ -1622,7 +1622,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
    walk layer (a way can pass over or under a layer the map is not showing), joined where two share an edge (by its corners' x/z, so steps between walk layers join too), A* between centroids,
    then the funnel to pull the line tight through the shared edges. Start: the triangle under the party on its own layer if possible. */
 var R2={key:'',G:null};
-function route2d(m,f,lvis,shown,p,to){hwStage('route 2D');var key=f+'/'+lvis+'/'+m.nt;if(R2.key!==key){R2.key=key;R2.G=null}
+function route2d(m,f,lvis,shown,p,to,lay){hwStage('route 2D');var key=f+'/'+lvis+'/'+m.nt;if(R2.key!==key){R2.key=key;R2.G=null}
  if(!R2.G){var n=m.nt,ok=new Uint8Array(n),cx=new Float32Array(n),cz=new Float32Array(n),adj=[],E={},i,k;
   for(i=0;i<n;i++){adj.push([]);ok[i]=(m.fl[i]&3)!==2?1:0;var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2];cx[i]=(m.vx[a]+m.vx[b]+m.vx[c])/3;cz[i]=(m.vz[a]+m.vz[b]+m.vz[c])/3;
    if(!ok[i])continue;for(k=0;k<3;k++){var u=m.tr[i*3+k],v=m.tr[i*3+(k+1)%3],ku=Math.round(m.vx[u])+','+Math.round(m.vz[u]),kv=Math.round(m.vx[v])+','+Math.round(m.vz[v]),ek=ku<kv?ku+'|'+kv:kv+'|'+ku;
@@ -1640,7 +1640,7 @@ function route2d(m,f,lvis,shown,p,to){hwStage('route 2D');var key=f+'/'+lvis+'/'
      if(Math.abs(ex0*fz-ez0*fx)/(el*fl2)>0.05)continue;if(Math.abs((mx-m.vx[p0])*fz-(mz-m.vz[p0])*fx)/fl2<4)hit=true}
     if(!hit)return;linked[t0+'/'+t]=linked[t+'/'+t0]=1;adj[t0].push(t,u0,v0);adj[t].push(t0,u0,v0)})}
   R2.G={ok:ok,cx:cx,cz:cz,adj:adj}}
- var G=R2.G,pl=playerLayer();
+ var G=R2.G,pl=lay!==undefined?lay:playerLayer();   /* lay: the start's walk layer (a waypoint's leg starts on any: null) */
  function inTri(i,x,z){var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2],ax=m.vx[a],az=m.vz[a],bx=m.vx[b],bz=m.vz[b],qx=m.vx[c],qz=m.vz[c],d=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);if(!d)return false;
   var A=((bz-qz)*(x-qx)+(qx-bx)*(z-qz))/d,B=((qz-az)*(x-qx)+(ax-qx)*(z-qz))/d;return A>=-0.02&&B>=-0.02&&1-A-B>=-0.02}
  function pick(x,z,lay){var best=-1,i;for(i=0;i<m.nt;i++){if(!G.ok[i]||!inTri(i,x,z))continue;if(best<0||lay!=null&&((m.fl[i]>>5)&3)===lay)best=i}if(best>=0)return best;
@@ -1668,6 +1668,22 @@ function route2d(m,f,lvis,shown,p,to){hwStage('route 2D');var key=f+'/'+lvis+'/'
   if(ar(apex,right,r)<=0){if(eq(apex,right)||ar(apex,left,r)>0){right=r;ri=i2}else{out.push(left);apex=left;ai=li;left=right=apex;li=ri=ai;i2=ai;continue}}
   if(ar(apex,left,l)>=0){if(eq(apex,left)||ar(apex,right,l)<0){left=l;li=i2}else{out.push(right);apex=right;ai=ri;left=right=apex;li=ri=ai;i2=ai;continue}}}
  out.push(ex);return out}
+/* WAYPOINTS (Nov 2026, the Story Hint Editor, tools/hint_editor): HWAY[step][room] = [[x, z]...] in hints.js, points the hint's line
+   passes through in that room, in order, before the door or spot it heads for (with nowhere to head, it ends at the last one). They
+   mend lines the floor route can't find (separate floor pieces, lifts, walkways) and steer round what the floor route goes the wrong
+   side of. The line heads for the next point until the party comes within WAYR of it (or of a later one), then on to the one after;
+   st = {i: points passed}, kept per hint and room (WAYST) and started again on coming into the room. The editor starts from i = 0. */
+var WAYR=100,WAYST={key:'',i:0};
+function wayChain(W,p,to,st){st=st||{i:0};for(var j=W.length-1;j>=st.i;j--)if(Math.hypot(W[j][0]-p.x,W[j][1]-p.z)<WAYR){st.i=j+1;break}
+ var P=W.slice(st.i);if(to)P.push([to.x,to.z]);return P}
+/* the line through a chain of points: a floor route for each leg (the first from the party's own layer), straight where none is found,
+   and on to the point itself where the floor route ends short of it (a point just off the floor) */
+function routeVia(m,f,lvis,shown,p,chain){var out=[[p.x,p.z]],at=p;
+ chain.forEach(function(q,i){var to={x:q[0],z:q[1]},L=route2d(m,f,lvis,shown,at,to,i?null:undefined);
+  if(L&&L.length>1)for(var j=1;j<L.length;j++)out.push(L[j]);var e=out[out.length-1];if(Math.abs(e[0]-q[0])>1||Math.abs(e[1]-q[1])>1)out.push([q[0],q[1]]);at=to});return out}
+/* the waypoint chain for the line in room f, or null: none set, or a door tapped by hand */
+function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hintNext(),W=hn&&window.HWAY&&HWAY[hn.step]&&HWAY[hn.step][f];if(!W||!W.length){if(WAYST.key.split('/')[1]!==String(f))WAYST.key='';return null}
+ var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
 /* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
    chapter began, logged by the app as it sees them) and BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops). The log and the bestiary are kept

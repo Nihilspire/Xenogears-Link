@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xenogears Story Hint Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Story Hint Editor: hints on the left, the room map with the guide line in the middle, the hint's text, pages, story step and
+   switches on the right. Same look as the Room Viewer. Built by mk.js (editor.js, Link's data and route code inlined). */
+:root{
+ --ground:#0e1116;--panel:#151a21;--line:#263040;--ink:#d9dee6;--dim:#8792a3;--brass:#d7a54a;--teal:#5fb7b0;--rust:#c8674f;
+ --hint:#86d08c;--warn:#e9a23b;--deep:#10151c;--way:#f1e05a;
+ --display:"Saira Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+ color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:13px/1.45 var(--body);overflow:hidden}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) 370px;grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font:700 22px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 8px 0 0}
+h1 span{color:var(--brass)}
+.grow{flex:1}
+.note{color:var(--dim);font-size:12px}
+.mono{font-family:var(--mono)}
+button,.filebtn{font:500 12px var(--body);color:var(--ink);background:#1d2430;border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;position:relative;white-space:nowrap}
+button:hover:not(:disabled),.filebtn:hover{border-color:var(--brass)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,.filebtn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+button.on{background:var(--brass);color:#14100a;border-color:var(--brass)}
+button.sm{padding:3px 7px;font-size:11px}
+button.ghost{background:transparent}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0}
+input,select,textarea{font:12px var(--body);background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
+textarea{width:100%;resize:vertical;font-size:13px;line-height:1.45}
+.lab{font:600 11px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* list */
+.list{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.lhead{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.lhead input{width:100%}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{padding:3px 8px;font-size:11px;border-radius:12px}
+.hl{overflow:auto;flex:1;padding:4px 0 20px}
+.ch{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--brass);padding:12px 12px 4px}
+.hi{display:grid;grid-template-columns:34px 1fr auto;gap:6px;padding:5px 12px;cursor:pointer;border-left:3px solid transparent;align-items:start}
+.hi:hover{background:#1a212b}
+.hi.sel{background:#202a36;border-left-color:var(--brass)}
+.hi .k{font:500 12px var(--mono);color:var(--dim)}
+.hi .t{font-size:12px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hi .t.q{color:#a9b1bd}
+.bd{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.b{font:600 10px/1 var(--mono);padding:2px 4px;border-radius:3px;border:1px solid var(--line)}
+.b.q{color:var(--warn);border-color:#5a4520}.b.ok{color:var(--hint);border-color:#2f5a33}.b.ed{color:var(--brass);border-color:#6a5222}
+.b.w{color:var(--way);border-color:#5d5622}.b.x{color:var(--rust);border-color:#5d2c22}
+/* middle */
+.mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px 10px 0;flex-wrap:wrap;align-items:flex-end;background:var(--ground)}
+.tab{border-radius:6px 6px 0 0;border-bottom:none;padding:6px 10px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.tab.sel{background:#202a36;border-color:var(--brass)}
+.tab .n{font:600 11px var(--mono);color:var(--brass);margin-right:5px}
+.route{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#121820;min-height:36px}
+.route .rc{padding:3px 8px;font-size:11px;border-radius:12px}
+.route .rc.sel{border-color:var(--teal);color:var(--teal)}
+.route .rc.gap{border-color:var(--rust);color:var(--rust)}
+.route .ar{color:var(--dim)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#0b0e13}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.tools .grp{display:flex;gap:4px;background:rgba(21,26,33,.92);border:1px solid var(--line);border-radius:6px;padding:4px}
+.tools kbd{font:500 10px var(--mono);color:var(--dim);margin-left:4px;border:none;background:none;padding:0}
+button.on kbd{color:#3a2c10}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:460px;color:var(--dim);background:rgba(14,17,22,.86);border:1px solid var(--line);border-radius:8px;padding:16px 18px;z-index:1}
+.msg h2{font:700 20px/1 var(--display);text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+.status{position:absolute;left:10px;bottom:10px;right:10px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:2;flex-wrap:wrap}
+.status>*{background:rgba(21,26,33,.92);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12px}
+.status>*:empty{display:none}
+.status .lstate.bad{color:var(--rust);border-color:#5d2c22}
+.status .lstate.good{color:var(--hint)}
+.legend{position:absolute;right:10px;top:10px;z-index:2;background:rgba(21,26,33,.92);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;color:var(--dim);display:grid;grid-template-columns:auto auto;gap:3px 8px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.pop{position:absolute;z-index:3;background:var(--panel);border:1px solid var(--brass);border-radius:6px;padding:8px 10px;min-width:220px;max-width:320px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.pop .t{font-weight:600;margin-top:4px}
+.pop .row{margin-top:6px}
+/* side */
+.side{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px 14px 30px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec:empty{display:none}
+.sec h3{font:700 16px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0;display:flex;gap:8px;align-items:center}
+.sec h3 .k{color:var(--brass);font-family:var(--mono);font-size:14px}
+.card{background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pv{display:flex;flex-direction:column;gap:4px}
+.pv .p{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:4px 6px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+.pv .p:hover{border-color:var(--line)}
+.pv .p.sel{border-color:var(--brass)}
+.pv .p .n{font:600 11px var(--mono);color:var(--brass)}
+.pv .p .r{font-size:11px;color:var(--teal)}
+.pv .p .s{font-size:12px}
+.pv .p .s.none{color:var(--dim);font-style:italic}
+.pg{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;padding:3px 0}
+.pg .n{font:600 11px var(--mono);color:var(--brass)}
+.pg.sel .n{color:var(--ink);background:var(--brass);border-radius:3px;text-align:center}
+.pg input{width:100%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.kv .k{color:var(--dim)}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.sw .v{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw label{display:inline-flex;gap:3px;align-items:center}
+.ok{color:var(--hint)}.bad{color:var(--rust)}.wr{color:var(--warn)}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:12px}
+.chk .i{flex:none;width:16px;text-align:center}
+label.chk{align-items:center}
+.say{color:#c7ccd4;font-style:italic}
+details summary{cursor:pointer;color:var(--dim);font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202a36;border:1px solid var(--brass);border-radius:6px;padding:8px 14px;z-index:20;max-width:80vw;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:flex;align-items:center;justify-content:center}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:8px;max-width:660px;max-height:86vh;overflow:auto;padding:18px 22px}
+.modal h2{font:700 22px/1 var(--display);text-transform:uppercase;margin:0 0 10px}
+.modal li{margin:5px 0}
+kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--deep)}
+@media (max-width:1100px){.app{grid-template-columns:240px minmax(0,1fr) 320px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <h1>Story Hint <span>Editor</span></h1>
+  <label class="filebtn" title="Your own Xenogears disc 1 (US): .chd, .bin or .iso. It is read in this browser; nothing is uploaded.">Open disc<input type="file" id="discFile" accept=".chd,.bin,.iso,.img"></label>
+  <span class="note" id="discNote">No disc open: text and pages still work</span>
+  <span class="grow"></span>
+  <button id="bUndo" title="Undo (Ctrl+Z)" disabled>&#8630; Undo</button>
+  <button id="bRedo" title="Redo (Ctrl+Y)" disabled>&#8631; Redo</button>
+  <span class="note" id="saveNote"></span>
+  <label class="filebtn" title="Load an edits file exported before (from here or the Room Viewer)">Import<input type="file" id="impFile" accept=".json"></label>
+  <button id="bExport" class="on" title="Save every changed hint as a file for tools/app/import_hints.js">Export</button>
+  <button id="bHelp" title="How to use it (?)">Help</button>
+ </header>
+
+ <aside class="list" aria-label="Hints">
+  <div class="lhead">
+   <input type="search" id="q" placeholder="Search text, step or room" aria-label="Search hints">
+   <div class="chips" id="filters"></div>
+  </div>
+  <div class="hl" id="hl" role="listbox" aria-label="Hints in story order"></div>
+ </aside>
+
+ <main class="mid">
+  <div class="tabs" id="tabs"></div>
+  <div class="route" id="routeBar"></div>
+  <div class="stage" id="stage">
+   <canvas id="cv"></canvas>
+   <div class="tools">
+    <div class="grp" role="toolbar" aria-label="Map tool">
+     <button id="tSpot" title="Green spot: click the floor of the page's room to put a spot there (S)">Spot<kbd>S</kbd></button>
+     <button id="tWay" title="Waypoint: click to add a point the line must pass through in this room (W)">Waypoint<kbd>W</kbd></button>
+     <button id="tParty" title="Party: click or drag to move where the line starts (P)">Party<kbd>P</kbd></button>
+    </div>
+    <div class="grp"><button id="bClearWay" title="Remove this room's waypoints for this hint">Clear waypoints</button></div>
+    <div class="grp">
+     <button id="bFit" title="Whole room (F)">Fit</button>
+     <button id="bRot" title="Turn the map a quarter (R)">Turn</button>
+     <button id="bPic" class="on" title="The room picture under the floor outline">Picture</button>
+     <button id="bLabels" class="on" title="Door names">Names</button>
+    </div>
+   </div>
+   <div class="legend">
+    <i style="background:var(--hint)"></i><span>green spot (the page's goal)</span>
+    <i style="background:var(--way);border-radius:2px;transform:rotate(45deg) scale(.8)"></i><span>waypoint</span>
+    <i style="background:#ff9a3c"></i><span>party (the line starts here)</span>
+    <i style="background:#e8d8a8;border-radius:2px"></i><span>door (red: shut now)</span>
+   </div>
+   <div class="msg" id="msg" hidden></div>
+   <div class="status"><span class="mono" id="xz"></span><span class="lstate" id="lstate"></span><span class="note" id="busy"></span></div>
+   <div class="pop" id="pop" hidden></div>
+  </div>
+ </main>
+
+ <aside class="side" id="side" aria-label="Hint details">
+  <section class="sec" id="sText"></section>
+  <section class="sec" id="sPages"></section>
+  <section class="sec" id="sStory"></section>
+  <section class="sec" id="sChecks"></section>
+ </aside>
+</div>
+<datalist id="roomList"></datalist>
+
+<div class="modal" id="help" hidden><div class="box">
+ <h2>How to use it</h2>
+ <ol>
+  <li><b>Open your disc</b> (top left, or drop the file on the page) to see each room's picture and floor. Without it you can still edit the text and the pages.</li>
+  <li><b>Pick a hint</b> on the left. <kbd>J</kbd> / <kbd>K</kbd> or the arrow keys move through them; the filters find the ones still to check, the changed ones, and the ones with no way through doors.</li>
+  <li><b>Edit the text</b> on the right. Tick <i>Checked in the game</i> once you have played it (unchecked hints show grey in Link). Link splits the text into pages at each full stop, one room a page: the preview under the text shows how.</li>
+  <li><b>Pages</b> are the rooms the hint points to, in order. Use the tabs over the map to switch, and the Pages list to add, move, change or remove them. Clicking a door on the map offers to add the room behind it.</li>
+  <li><b>Spots</b> (tool <kbd>S</kbd>): click the floor of the page's room to put the green spot where the player should go. Two spots on one page are alternatives ("either grate"). Drag a spot to move it; right-click it (or pick it and press <kbd>Del</kbd>) to remove it.</li>
+  <li><b>The green line</b> is drawn as Link draws it: from the party (the orange dot; drag it, or use <kbd>P</kbd>) to the page's spot, or to the door toward the page's room. The bar over the map shows the way through doors: click a room there to see the line in it.</li>
+  <li><b>Waypoints</b> (tool <kbd>W</kbd>): where the line fails ("No line") or goes the wrong way, click points it has to pass through in that room. They belong to this hint and this room and are numbered in order; a new one goes where it adds least to the line. Drag to move, right-click to remove.</li>
+  <li><b>Story step and switches</b> (right): which room sets the step, and the switches the hint's later parts and the doors depend on. Set a switch, or the story step, to see the doors and the line change.</li>
+  <li><b>Export</b> saves a file with every hint you changed. Put it into Link with <span class="mono">node tools/app/import_hints.js "the file"</span> in the xenogears-link folder. Your edits are also kept in this browser as you go.</li>
+ </ol>
+ <p class="note">Keys: <kbd>S</kbd> <kbd>W</kbd> <kbd>P</kbd> tools, <kbd>1</kbd>-<kbd>9</kbd> pages, <kbd>F</kbd> fit, <kbd>R</kbd> turn, <kbd>Del</kbd> remove the picked point, <kbd>Esc</kbd> let go, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo / redo, <kbd>?</kbd> this help. Drag empty floor to move the map, scroll to zoom, double-click a door to go through it.</p>
+ <div class="row"><button id="helpClose" class="on">Got it</button><span class="grow"></span><button id="bWipe" title="Forget every edit kept in this browser">Clear all edits</button></div>
+</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+/*INLINE_LIBS*/
+<script>
+/*EDITOR_JS*/
+</script>
+</body>
+</html>
