@@ -165,7 +165,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   before with no page errors; THE END and cutscene tests pass.
 - Not yet seen live.
 
-## Next (not released yet)
+## 2.0.0.24 (14 Nov 2026)
 
 - **Guide line follows the doors the game keeps open** (694e516). Places with two versions of a room by story step (Nisan, Bledavik,
   Kislev and others) have a door to each at the same spot; the line now takes the version the room scripts use, and avoids ways they
@@ -182,4 +182,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   floor route can't find (separate floor pieces, lifts, walkways). None are set yet: they come from the new Story Hint Editor.
 - **Story Hint Editor** (`tools/hint_editor`): a page for editing the hints' text, pages, green spots and waypoints, with each room drawn
   from the player's disc and the guide line drawn by Link's own code. Its export goes in with `tools/app/import_hints.js`.
+- Checked before the build: Xenogears Dual's `link_compare.py` drew the 228 saved states in Link's own hosts and Dual's (run in batches):
+  the door conditions change three states as the scripts say (Krelian's Lab 560 and 571, Guard's Tower 512); the guide fixes and the
+  waypoint code change none, with no page errors. Waypoints were checked on 11 saved states (flat map) and 4 rooms (3D route).
 - Not yet seen live.
