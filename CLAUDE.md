@@ -53,6 +53,10 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
   - `app/www/hints.js` (HNOTE text, HPATH rooms and green spots per story step; a "?" in front means not yet checked in game);
   - `app/www/hsplit.js` (later parts of a hint, started by game switches, e.g. 114 Kislev sewers).
 - **Doors, treasure, marks:** `app/www/exits.js`, `treasure.js`, `marks.js`.
+- **Door conditions (generated, not edited by hand):** `app/www/doorif.js`, the room scripts' tests on each door (story step,
+  switches), so the guide line picks the version of a room the story is in (Nisan 93/474, Bledavik 102/103, Kislev 194/198...).
+  `python3 tools/field/mkdoorif.py <WeltallMapText dump dir>` writes it from `exits.js`; run it again after doors are added or moved.
+  The dumps are Weltall's room-script text (on Jack's PC in WSL: `~/xgtmp/weltall_dump/all`). A door with no entry is always open.
 - **Importers:**
   - `tools/app/import_exits.js <viewer exit edits.json>`;
   - `tools/app/import_hints.js <viewer hint edits.json>`;
