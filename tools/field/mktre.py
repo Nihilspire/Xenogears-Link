@@ -52,6 +52,12 @@ for f in range(730):
         row=[flag[0],flag[1],g['items'],g['gold']]+(g['pos'] if g['pos'] else [])+([1] if src=='actor' and g['pos'] else [])
         rows.append(row); st[src+(' pos' if g['pos'] else ' nopos')]+=1
     if rows: OUT[f]=rows
+# Gives that chest.room() finds without a "taken" flag although the script sets one beside the give, checked by hand in the room
+# scripts (Weltall dump). Rows as above. The other flagless gives are scenes, trades, games or counters, and have no flag to watch.
+EXTRA={52:[[0x180,2,[297],0,-50,140,1]]}   # Duneman Isle: "Draw the sword?" Yes sets var[180] bit 2 and gives the Yamoto Sword (weapon 41); room 48 tests the bit
+for f,rows in EXTRA.items():
+    if f not in OUT: OUT[f]=rows; st['added by hand']+=len(rows)
+OUT=dict(sorted(OUT.items()))
 print(dict(st),'rooms',len(OUT),'entries',sum(len(v) for v in OUT.values()))
 js='/* treasure and one-time pickups per room, read off the room scripts on the disc (see "Room scripts" in the RAM map).\n   room -> [flag variable, bit, [item codes], gold, x, z, gift]; item code = inventory x 256 + id (0 items, 1 weapons, 2 equipment, 3 gear weapons, 4 gear parts);\n   taken when bit `bit` of the 16-bit script variable at 0x800C3A68 + variable is set; x, z are missing when the script gives no position;\n   a seventh entry of 1 marks a gift (handed over by a person or an event at that spot, not a chest). */\nwindow.TREASURE='+json.dumps(OUT,separators=(',',':'))+';\n'
 open('/home/claude/xg/v/www/treasure.js','w').write(js); print(len(js))

@@ -240,11 +240,16 @@ File 2594 is a pack of 56 LZSS sub-files. String tables in it (u32 count, u16 of
 | 14 | Item descriptions | 264 |
 | 40 | Equipment (accessory) descriptions | 149 |
 | 39 | Weapon descriptions | 99 |
-| 51 | Gear part descriptions | 104 |
+| 51 | Gear part descriptions | 104 (+1, see below) |
 | 50 | Gear weapon descriptions | 99 |
 | 44–49 | Gear frame / engine / armor names and descriptions | — |
 
 Battle ether descriptions are in files 3091 (on foot), 3097 (gear) and 3098 (specials), two lines per ether.
+
+The gear part tables hold one entry more than their count says. The u16 offset slot after the last counted one (slot 104) points at a real
+string: name "Z Charger" (file 2609 section 50) and "'Charge' restores 500 Fuel" (file 2594 sub-file 51). The game reads by index, and
+the Lighthouse subway chest (room 397) gives gear part 104, so `tables.js` and `desc.js` carry it. Slots after 104 point back into the offset
+list itself (not strings).
 
 Extra text codes: `0x11` +, `0x12` comma, `0x13` -, `0x14` ., `0x15` /, `0x57` !, `0x5A` %, `0x5B` &, `0x5C` ', `0x5D` (, `0x5E` ), `0x60` ?, `0x01` = empty entry.
 

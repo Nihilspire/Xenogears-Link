@@ -893,9 +893,10 @@ var blog=[],blast={},bstart=0;
 function blogNote(s,name,hp,mhp,st,out){var k=hp+'/'+st+'/'+out,q=blast[s];if(q&&q.k===k)return;var t=((Date.now()-bstart)/1000)|0;
  var tail=' st'+(st||0).toString(16)+(out==null?'':' rm'+out.toString(16));
  blog.push(q?p2((t/60)|0)+':'+p2(t%60)+' '+s+' '+name+' '+q.hp+'>'+hp+tail:'start '+s+' '+name+' '+hp+'/'+mhp+tail);if(blog.length>60)blog.shift();blast[s]={k:k,hp:hp}}
-var DROPTBL=[null,'equipment','items','gear_weapons','gear_parts'];
+var DROPTBL=['weapons','equipment','items','gear_weapons','gear_parts'];
 /* what an enemy slot gives: experience, gold and its two drops. The reward block is at battle slot +0x148 (exp u32 +0x14C, drop chances
-   +0x150/+0x151, drop IDs +0x152/+0x153, which bag each drop goes to +0x154/+0x155, gold u16 +0x156) */
+   +0x150/+0x151, drop IDs +0x152/+0x153, which bag each drop goes to +0x154/+0x155, gold u16 +0x156). Bag 0 is weapons: Abandon's
+   B&J M10A/M10S Ammo and two Dragons' swords are the only drops in it (an ID of 0 is no drop). */
 function reward(s){var b=A.BSLOT+s*BREC,x=u32(b+0x14C),g=u16(b+0x156);if(x==null||g==null)return null;var d=[];
  for(var k=0;k<2;k++){var ch=u8(b+0x150+k),id=u8(b+0x152+k),li=u8(b+0x154+k),t=DROPTBL[li];if(!t||!id)continue;var n=(TABLES[t]||[])[id];if(n&&n!=='/')d.push({n:n,p:ch,t:t,id:id})}
  return{exp:x,gold:g,drops:d}}

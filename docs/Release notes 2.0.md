@@ -164,3 +164,17 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - Checked before the build: Xenogears Dual's `link_compare.py` drew the 228 saved states in Link's own hosts and Dual's, the same as
   before with no page errors; THE END and cutscene tests pass.
 - Not yet seen live.
+
+## Next (not released yet)
+
+- **Guide line follows the doors the game keeps open** (694e516). Places with two versions of a room by story step (Nisan, Bledavik,
+  Kislev and others) have a door to each at the same spot; the line now takes the version the room scripts use, and avoids ways they
+  keep shut (`doorif.js`, from `tools/field/mkdoorif.py`).
+- **Fixes found by checking a strategy guide against the disc** (14 Nov 2026):
+  - **Weapon drops show in battle.** The drop's bag 0 is weapons; Link skipped it. Abandon's B&J M10A and M10S Ammo and two Dragons'
+    swords (Mumyo Sword, Death Adder) now show.
+  - **Z Charger has a name.** The game's gear part table holds one entry past its count; the Lighthouse subway chest (room 397) gives it.
+  - **Yamoto Sword on Duneman Isle** (room 52, the sword in the skeleton) is on the map and in the treasure lists. The treasure scan
+    found the give without its flag (`var[180]` bit 2); `tools/field/mktre.py` now adds it.
+  - **Hint 280** says to choose Release lock at the panel beside Address A after the four codes; without it the relic stays locked.
+- Not yet seen live.
