@@ -186,3 +186,13 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   the door conditions change three states as the scripts say (Krelian's Lab 560 and 571, Guard's Tower 512); the guide fixes and the
   waypoint code change none, with no page errors. Waypoints were checked on 11 saved states (flat map) and 4 rooms (3D route).
 - Not yet seen live.
+
+## Next (not released yet)
+
+- **A boss that changes form shows once.** In the desert Gear fight the Gigafoot showed twice on the battle screen, in the timeline and in
+  the rewards (Jack's Retroid, 15 Nov). The fight's line-up puts the Gigafoot's second record in a slot flagged "not on the field at the
+  start"; the game fights in the first slot alone and copies each form's numbers into it, and the other slot stays a full-HP copy all
+  fight. A flagged slot that holds a different record of the same name as another enemy in the line-up is now left off. Across every
+  room line-up on the disc that is only the Gigafoot (both of its line-ups); flagged copies of the same record (the Lahan Mushas, which
+  come in later) stay listed. Checked with the RAM of the device's save states, before and after the form change (Dual's
+  `link_form_test.py`).

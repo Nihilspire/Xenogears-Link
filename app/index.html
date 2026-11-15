@@ -861,11 +861,18 @@ function bestRec(e,i,s,named){var bv=0,bk=-1;for(var k=0;k<8;k++){if(named&&!okN
    +16 a flag per slot. That gives every enemy's exact record, so its exact name. A slot flagged 0x80 whose record has no name is not
    a real enemy: the Aveh soldier fights (rooms 57, 58) carry one such unnamed record, which sits in the slot list with full HP for
    the whole fight and is still there when the fight is won; it is marked hide. The copy is only trusted when every enemy it lists
-   has the max HP its record says, and no other slot is marked as in the fight. Returns the eight names or null. */
+   has the max HP its record says, and no other slot is marked as in the fight. Returns the eight names or null.
+   Nov 2026 (Jack's Retroid, the Gigafoot in the desert): a flagged slot whose record is a different record of the same name as another
+   enemy of the line-up is that enemy's other form, also marked hide. The Gigafoot's line-up is record 0 (500 HP) in slot 3 and record 1
+   (440 HP, flagged) in slot 4; the game fights in slot 3 alone, copying each form's numbers into it as the Gigafoot changes, and slot 4
+   stays a full-HP copy of record 1 for the whole fight (it has a turn timer, but is never drawn). In every room line-up on the disc that
+   is the only such slot: flagged copies of the same record are reinforcements (the Lahan Mushas) and stay listed. */
 function lineup(sl){var b=rd(A.BFORM,0x20);if(!b||!window.ENEMIES)return null;var k=b[0],e=k===52||k===68?null:ENEMIES[k-(k>52?1:0)-(k>68?1:0)];if(!e)return null;var out=[],n=0,late=[];
+ /* another enemy of the line-up with this name and a different record: slot i holds another form of it */
+ function otherForm(i,r,nm){for(var j=0;j<8;j++){var w=b[8+j];if(j!==i&&w!==255&&(w&127)!==r&&(w&127)<8&&okName(e.n[w&127])===nm)return true}return false}
  for(var i=0;i<8;i++){var v=b[8+i],s=sl[i],has=s&&(s.m||s.g);
   if(v!==255&&has){var r=v&127,h=r<8&&e.h[r];
-   if(h&&((h[0]&&s.m===h[0])||(h[1]&&s.g===h[1]))){var nm=okName(e.n[r]);n++;out.push({n:nm,st:s.g>0?e.l[r][1]:e.l[r][0],p:e.p&&e.p[r]||0,hide:!nm&&(b[16+i]&0x80)!==0,sure:true});continue}}
+   if(h&&((h[0]&&s.m===h[0])||(h[1]&&s.g===h[1]))){var nm=okName(e.n[r]);n++;out.push({n:nm,st:s.g>0?e.l[r][1]:e.l[r][0],p:e.p&&e.p[r]||0,hide:(b[16+i]&0x80)!==0&&(!nm||otherForm(i,r,nm)),sure:true});continue}}
   if(has&&s.on){late.push(i);out.push(null);continue}   /* an enemy that joined after the start, or took a fallen enemy's slot */
   out.push({n:'',st:0,p:0})}
  if(!n)return null;   /* nothing in the copy matches this fight: it is stale */
