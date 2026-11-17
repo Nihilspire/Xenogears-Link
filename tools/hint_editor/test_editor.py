@@ -1,7 +1,8 @@
 """Story Hint Editor, headless (Playwright Chromium): the built page with the real disc.
 Checks: every hint listed; a hint's pages; the disc opens and a room's floor and picture are drawn from it; Link's line to a green spot;
 a page whose line fails (Babel's walkway) gets one with waypoints; spot and waypoint edits undo and redo; text edits keep the cursor;
-the export goes through tools/app/import_hints.js --dry; no page errors.
+the 3D view (Link's map3d.js): the room builds, the 3D line reaches the spot and goes through the waypoints, clicks land on the floor
+where it's drawn, a drag turns the view; the export goes through tools/app/import_hints.js --dry; no page errors.
    python3 tools/hint_editor/test_editor.py [shots dir]     (disc: XG_DISC, else ~/xgtmp/retail.bin)"""
 import os, sys, json, subprocess
 from playwright.sync_api import sync_playwright
@@ -17,7 +18,8 @@ def room_ready(pg, timeout=90000):
 def pic_ready(pg, timeout=120000):
     pg.wait_for_function("(()=>{var r=HE.RC()[HE.S.view];return r&&(r.pic||r.pic===false)})()", timeout=timeout)
 with sync_playwright() as p:
-    br = p.chromium.launch(args=['--disable-gpu'])
+    # WebGL in headless Chromium (software), for the 3D view: the same flags as Xenogears Dual's maps3d_test.py
+    br = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'])
     ctx = br.new_context(viewport={'width': 1500, 'height': 900}, accept_downloads=True)
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -79,6 +81,53 @@ with sync_playwright() as p:
         L1 = pg.evaluate("(()=>{var L=HE.line();return L&&{ok:L.ok,ways:L.ways,straight:L.straight,n:L.pts&&L.pts.length}})()")
         check('waypoints in room 406 give a line', W and len(W) == 2 and L1 and L1['ok'] and L1['ways'] == 2, (W, L1))
         pic_ready(pg); pg.screenshot(path=OUT + '/he_3_waypoints.png')
+    # 3D: Link's own map3d.js in the editor
+    pg.evaluate("HE.pick(8)"); room_ready(pg)
+    pg.evaluate("HE.set3d(true)")
+    pg.wait_for_function("HE.on3(HE.S.view)", timeout=180000)
+    check('the room is built in 3D from the disc', True)
+    pg.wait_for_function("M3.routeReady()&&M3.routeOn()", timeout=90000)
+    st = pg.evaluate("document.getElementById('lstate').textContent")
+    check("Link's 3D line runs to the green spot", '3D line: to the green spot' in st, st)
+    pg.wait_for_timeout(300); pg.screenshot(path=OUT + '/he_5_3d.png')
+    # the green spot's place on screen picks back the same place on the floor
+    rt = pg.evaluate("""(()=>{var f=HE.S.view,z=HE.size(),sp=HE.cur(8).path[0][1][0],PY=HE.py3(f),y=M3.yAt(sp[0],sp[1],PY),q=M3.project(sp[0],y,sp[1],z[0],z[1]),w=HE.pickXY(q[0],q[1]);
+        return {sp:sp,q:q,w:w}})()""")
+    w = rt['w']
+    check('a click on the 3D floor lands where it is drawn', w and abs(w[0] - rt['sp'][0]) < 25 and abs(w[1] - rt['sp'][1]) < 25, rt)
+    # a real click with the spot tool adds a spot on the floor there (half way from the party to the spot), then undo
+    cl = pg.evaluate("""(()=>{var f=HE.S.view,z=HE.size(),p=HE.S.party[f],sp=HE.cur(8).path[0][1][0],PY=HE.py3(f),mx=(p.x+sp[0])/2,mz=(p.z+sp[1])/2,y=M3.yAt(mx,mz,PY),q=M3.project(mx,y,mz,z[0],z[1]),
+        r=document.getElementById('cv').getBoundingClientRect();return {cx:r.left+q[0]/z[2],cy:r.top+q[1]/z[2],mx:mx,mz:mz}})()""")
+    n0 = pg.evaluate("HE.setTool('spot');HE.cur(8).path[0][1].length")
+    pg.mouse.click(cl['cx'], cl['cy']); pg.wait_for_timeout(200)
+    L1 = pg.evaluate("HE.cur(8).path[0][1]")
+    nw = L1[-1] if len(L1) == n0 + 1 else None
+    check('the spot tool works in 3D', nw and abs(nw[0] - cl['mx']) < 25 and abs(nw[1] - cl['mz']) < 25, (n0, L1, cl))
+    if nw: pg.evaluate("HE.undo()")
+    # turning the view: drag on empty ground, away from every icon
+    pt = pg.evaluate("""(()=>{var z=HE.size(),P=HE.pts(),r=document.getElementById('cv').getBoundingClientRect();
+        for(var fy=0.55;fy<0.95;fy+=0.05)for(var fx=0.3;fx<0.8;fx+=0.05){var X=z[0]*fx,Y=z[1]*fy;if(P.every(q=>Math.hypot(q.sx-X,q.sy-Y)>60*z[2]))return {x:r.left+X/z[2],y:r.top+Y/z[2]}}return null})()""")
+    q0 = pg.evaluate("(()=>{var f=HE.S.view,p=HE.S.party[f],z=HE.size();return M3.project(p.x,HE.py3(f),p.z,z[0],z[1])})()")
+    if pt:
+        pg.mouse.move(pt['x'], pt['y']); pg.mouse.down(); pg.mouse.move(pt['x'] + 60, pt['y'], steps=4); pg.mouse.move(pt['x'] + 160, pt['y'] + 20, steps=6); pg.mouse.up()
+        pg.wait_for_timeout(300)
+    q1 = pg.evaluate("(()=>{var f=HE.S.view,p=HE.S.party[f],z=HE.size();return M3.project(p.x,HE.py3(f),p.z,z[0],z[1])})()")
+    same = pg.evaluate("HE.cur(8).path[0][1].length") == n0
+    check('a drag turns the 3D view and moves no point', pt and same and abs(q1[0] - q0[0]) + abs(q1[1] - q0[1]) > 20 and pg.evaluate("M3.routeOn()"), (pt, q0[:2], q1[:2], same))
+    pg.screenshot(path=OUT + '/he_6_3d_turned.png')
+    # the waypoints from room 406 in 3D: the 3D line goes through them
+    if i406 >= 0:
+        pg.evaluate("HE.pick(174);HE.selPage(%d)" % i406); room_ready(pg)
+        pg.wait_for_function("HE.on3(406)", timeout=180000)
+        pg.wait_for_function("M3.routeReady()&&M3.routeOn()", timeout=90000)
+        st = pg.evaluate("document.getElementById('lstate').textContent")
+        check('room 406 in 3D: the line runs through its 2 waypoints', 'through 2 waypoints' in st, st)
+        nw3 = pg.evaluate("HE.pts().filter(p=>p.t==='way').length")
+        check('room 406 in 3D: both waypoints are drawn', nw3 == 2, nw3)
+        pg.wait_for_timeout(300); pg.screenshot(path=OUT + '/he_7_3d_waypoints.png')
+        pg.evaluate("HE.set3d(false)")
+        L2 = pg.evaluate("(()=>{var L=HE.line();return L&&{ok:L.ok,ways:L.ways}})()")
+        check('back to the flat map', not pg.evaluate("HE.on3(406)") and L2 and L2['ok'] and pg.evaluate("document.getElementById('lstate').textContent").startswith('Line'), L2)
     # export, then import_hints.js --dry on it
     with pg.expect_download() as dl:
         pg.click('#bExport')

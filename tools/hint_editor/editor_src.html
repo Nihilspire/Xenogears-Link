@@ -67,7 +67,8 @@ textarea{width:100%;resize:vertical;font-size:13px;line-height:1.45}
 .route .rc.gap{border-color:var(--rust);color:var(--rust)}
 .route .ar{color:var(--dim)}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#0b0e13}
-canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+/* the 3D view (map3d.js's canvas) sits under the map canvas, which draws the icons over it */
 .tools{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .tools .grp{display:flex;gap:4px;background:rgba(21,26,33,.92);border:1px solid var(--line);border-radius:6px;padding:4px}
 .tools kbd{font:500 10px var(--mono);color:var(--dim);margin-left:4px;border:none;background:none;padding:0}
@@ -159,6 +160,7 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:3px;pad
     </div>
     <div class="grp"><button id="bClearWay" title="Remove this room's waypoints for this hint">Clear waypoints</button></div>
     <div class="grp">
+     <button id="b3d" title="See the room in 3D, drawn from your disc as Link's 3D map draws it, with the line as the app draws it in 3D (D). Drag to turn, right-drag or Shift+drag to move, scroll to zoom">3D<kbd>D</kbd></button>
      <button id="bFit" title="Whole room (F)">Fit</button>
      <button id="bRot" title="Turn the map a quarter (R)">Turn</button>
      <button id="bPic" class="on" title="The room picture under the floor outline">Picture</button>
@@ -196,10 +198,11 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:3px;pad
   <li><b>Spots</b> (tool <kbd>S</kbd>): click the floor of the page's room to put the green spot where the player should go. Two spots on one page are alternatives ("either grate"). Drag a spot to move it; right-click it (or pick it and press <kbd>Del</kbd>) to remove it.</li>
   <li><b>The green line</b> is drawn as Link draws it: from the party (the orange dot; drag it, or use <kbd>P</kbd>) to the page's spot, or to the door toward the page's room. The bar over the map shows the way through doors: click a room there to see the line in it.</li>
   <li><b>Waypoints</b> (tool <kbd>W</kbd>): where the line fails ("No line") or goes the wrong way, click points it has to pass through in that room. They belong to this hint and this room and are numbered in order; a new one goes where it adds least to the line. Drag to move, right-click to remove.</li>
+  <li><b>3D</b> (<kbd>D</kbd>, needs the disc): the room as Link's 3D map draws it, with the green line on the floor as the app works it out in 3D (its own floor route, through the same waypoints). Drag to turn the view, right-drag or <kbd>Shift</kbd>+drag to move it, scroll to zoom, <kbd>F</kbd> to start again. The tools work the same: clicks land on the floor under the pointer. Points are drawn on the floor nearest the party's height; one whose floor is well above the party is drawn faded (the app leaves those out).</li>
   <li><b>Story step and switches</b> (right): which room sets the step, and the switches the hint's later parts and the doors depend on. Set a switch, or the story step, to see the doors and the line change.</li>
   <li><b>Export</b> saves a file with every hint you changed. Put it into Link with <span class="mono">node tools/app/import_hints.js "the file"</span> in the xenogears-link folder. Your edits are also kept in this browser as you go.</li>
  </ol>
- <p class="note">Keys: <kbd>S</kbd> <kbd>W</kbd> <kbd>P</kbd> tools, <kbd>1</kbd>-<kbd>9</kbd> pages, <kbd>F</kbd> fit, <kbd>R</kbd> turn, <kbd>Del</kbd> remove the picked point, <kbd>Esc</kbd> let go, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo / redo, <kbd>?</kbd> this help. Drag empty floor to move the map, scroll to zoom, double-click a door to go through it.</p>
+ <p class="note">Keys: <kbd>S</kbd> <kbd>W</kbd> <kbd>P</kbd> tools, <kbd>1</kbd>-<kbd>9</kbd> pages, <kbd>D</kbd> 3D, <kbd>F</kbd> fit, <kbd>R</kbd> turn, <kbd>Del</kbd> remove the picked point, <kbd>Esc</kbd> let go, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo / redo, <kbd>?</kbd> this help. Drag empty floor to move the map, scroll to zoom, double-click a door to go through it.</p>
  <div class="row"><button id="helpClose" class="on">Got it</button><span class="grow"></span><button id="bWipe" title="Forget every edit kept in this browser">Clear all edits</button></div>
 </div></div>
 <div class="toast" id="toast" hidden role="status"></div>

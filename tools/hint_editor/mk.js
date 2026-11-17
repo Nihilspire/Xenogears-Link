@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Builds the Story Hint Editor: tools/hint_editor/xenogears-hint-editor.html, one file that runs from disk.
    Inlined: Link's data files (app/www: rooms, areas, chapters, hints, hsplit, exits, doorif, plan, mapfix), the disc reader (chd.js,
-   discbuild.js), the room viewer's arrival spots, spot check, room names and switch index (tools/room_viewer/data.js: run its mkdata.js
+   discbuild.js), Link's 3D map (three.min.js, map3d.js with map3d_editor.js inside it), the room viewer's arrival spots, spot check, room names and switch index (tools/room_viewer/data.js: run its mkdata.js
    first if exits.js changed), editor.js, and Link's own route code copied out of app/index.html (parseMap, hintParts, route2d and the
    waypoint functions, routeBest .. routeOut), so the editor draws the app's line. Fails if any of those can't be found.
    node tools/hint_editor/mk.js [copy to, e.g. "../Xenogears Story Hint Editor.html"] */
@@ -22,6 +22,12 @@ global.window={};eval(rd(path.join(H,'..','room_viewer','data.js')));const XD=wi
 const HEX={ARR:XD.ARR||{},SPOTCHK:XD.SPOTCHK||[],FAQ:XD.FAQ||{},VIDX:XD.VIDX||{}};
 let libs='';
 for(const f of ['rooms','areas','chapters','hints','hsplit','exits','doorif','plan','mapfix','chd','discbuild']){const t=rd(path.join(W,f+'.js'));if(t.indexOf('</script')>=0)throw new Error(f+'.js has </script');libs+='<script>\n'+t+'\n</script>\n'}
+/* the 3D view: three.js (r147, MIT, as Link ships it) and Link's own map3d.js, with the editor's additions (map3d_editor.js: picking a
+   place on the floor) put inside its closure. Link's map3d.js itself is not changed. */
+const three=rd(path.join(W,'three.min.js'));if(three.indexOf('</script')>=0)throw new Error('three.min.js has </script');
+let m3=rd(path.join(W,'map3d.js'));if(m3.split('G.M3=M3;').length!==2)throw new Error('mk.js: "G.M3=M3;" not found once in map3d.js');
+m3=m3.replace('G.M3=M3;',()=>rd(path.join(H,'map3d_editor.js'))+'G.M3=M3;');if(m3.indexOf('</script')>=0)throw new Error('map3d.js has </script');
+libs+='<script>\n'+three+'\n</script>\n<script>\n'+m3+'\n</script>\n';
 libs+='<script>\nwindow.HEX='+JSON.stringify(HEX)+';\n</script>\n';
 let js=rd(path.join(H,'editor.js'));if(js.indexOf('/*LINK_ROUTE*/')<0)throw new Error('editor.js has no LINK_ROUTE mark');js=js.replace('/*LINK_ROUTE*/',()=>route);
 if(js.indexOf('</script')>=0)throw new Error('editor.js has </script');

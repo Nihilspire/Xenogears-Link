@@ -8,6 +8,11 @@ own disc, as the Room Viewer does, and draws the line with Link's own route code
 - **Middle:** the page's room from the disc (picture and walkable floor), its doors (red inside when the door's script test says it's
   shut), the green spots, the waypoints, the party and the green line. The bar above it shows the way through doors from the page
   before; click a room there to see the line in it.
+- **3D** (button or `D`, needs the disc): the room as Link's 3D map draws it, using Link's own `map3d.js` and `three.min.js`, copied
+  in by `mk.js`, so it matches the app. The green line is the app's 3D line (`M3.setRoute`, its own floor route on the walk mesh,
+  through the same waypoints), which can differ from the flat map's. Drag to turn, right-drag or Shift+drag to move, scroll to zoom,
+  `F` to reset. The tools work on the floor under the pointer. `map3d_editor.js` adds what editing needs (`M3.pick`, `M3.routeOn`)
+  inside the editor's copy of `map3d.js`; Link's own file is unchanged.
 - **Right:** the text and the "checked in the game" tick, with a preview of how Link pages it (one sentence and one room a page); the
   pages; the story step (where it is set, which steps the hint shows for) and the switches its later parts (hsplit.js) and the doors
   on the way (doorif.js) depend on, which can be set to see the doors and the line change; checks, and the spot check from the scripts.
@@ -32,5 +37,6 @@ Edits are also kept in the browser (localStorage) until exported or cleared. The
     python3 tools/hint_editor/test_editor.py [shots dir]                    # headless, with the disc (XG_DISC or ~/xgtmp/retail.bin)
 
 `mk.js` copies `parseMap`, `hintParts`, `route2d` with the waypoint functions, and `routeBest` .. `routeOut` out of `app/index.html`,
-and stops if it can't find them. Rebuild after any change to those, or to the data files. The arrival spots, spot check, FAQ room
+and stops if it can't find them. Rebuild after any change to those, to `map3d.js`, or to the data files. The test needs WebGL in
+headless Chromium; it launches it with SwiftShader, as Xenogears Dual's `maps3d_test.py` does. The arrival spots, spot check, FAQ room
 names and switch index come from the Room Viewer's `data.js`: run its `mkdata.js` first when `exits.js` has changed.
