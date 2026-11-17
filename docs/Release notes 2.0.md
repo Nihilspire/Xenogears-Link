@@ -196,3 +196,18 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   room line-up on the disc that is only the Gigafoot (both of its line-ups); flagged copies of the same record (the Lahan Mushas, which
   come in later) stay listed. Checked with the RAM of the device's save states, before and after the form change (Dual's
   `link_form_test.py`).
+- **Bestiary fixes** (JOURNAL > BESTIARY, 17 Nov):
+  - **Id is listed.** A test for names under three letters, meant for junk names, left him out; those junk names all start in lower
+    case, which the list already skips. 186 enemies now.
+  - **No more mixed cards.** One entry per name, and some names are several enemies (three Hobgobs, two Sand Sharks, the Gigafoot's two
+    forms: 33 names). The card kept the highest HP but the EXP, gold and drops of the latest fight, so it could show HP 60 with 2 EXP. It
+    now keeps the strongest one met, with all its numbers from that fight, and a stronger form later in the same fight takes over (the
+    Gigafoot's 500 HP tank after its 440 HP walker). Entries saved before this are put right from the disc's records where that's
+    certain; EXP or gold boosted by the recomp's switches is left as it is.
+  - **Drop chances as the game rolls them.** From the decomp (battle-result overlay 0x801E42C4): the first drop if a roll of 0-99 is
+    under its chance, else the second, never both. So a chance shows as at most 100% (the Wyrm's Eyeball said 242%), and a second drop
+    after a sure first one is left out (the Wyrm's Gold Bullion, Hecht's EP Drive). Same on the battle screen's enemy card.
+  - **The card's boss tip** is the one for the fight on the card (its story step), not for where the story is now.
+  - Checked with Dual's `link_best_test.py` (16 checks: the Gigafoot's RAM from the device and saved entries) and in the recomp's PC
+    Link window, fed the same RAM; `link_compare.py` shows no change on any of the 228 saved states in the four hosts.
+  - Not yet seen live.
