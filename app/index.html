@@ -904,9 +904,13 @@ var DROPTBL=['weapons','equipment','items','gear_weapons','gear_parts'];
 /* what an enemy slot gives: experience, gold and its two drops. The reward block is at battle slot +0x148 (exp u32 +0x14C, drop chances
    +0x150/+0x151, drop IDs +0x152/+0x153, which bag each drop goes to +0x154/+0x155, gold u16 +0x156). Bag 0 is weapons: Abandon's
    B&J M10A/M10S Ammo and two Dragons' swords are the only drops in it (an ID of 0 is no drop). */
-function reward(s){var b=A.BSLOT+s*BREC,x=u32(b+0x14C),g=u16(b+0x156);if(x==null||g==null)return null;var d=[];
- for(var k=0;k<2;k++){var ch=u8(b+0x150+k),id=u8(b+0x152+k),li=u8(b+0x154+k),t=DROPTBL[li];if(!t||!id)continue;var n=(TABLES[t]||[])[id];if(n&&n!=='/')d.push({n:n,p:ch,t:t,id:id})}
- return{exp:x,gold:g,drops:d}}
+function reward(s){var b=A.BSLOT+s*BREC,x=u32(b+0x14C),g=u16(b+0x156);if(x==null||g==null)return null;var by=[];for(var k=0;k<6;k++)by.push(u8(b+0x150+k));
+ return{exp:x,gold:g,drops:dropsOf(by)}}
+/* the drops named by the six drop bytes (chances, IDs, bags), from a battle slot or a bank record (enemies.js d). The game's roll
+   (battle-result overlay 0x801E42C4): the first drop if rand() % 100 < its chance (an unsigned byte, so 100 and up always drop: the
+   Wyrm's 242), else the second the same way; never both. So a chance shows as at most 100%, and with a sure first drop the second is
+   left out (it can never come). */
+function dropsOf(by){var d=[];for(var k=0;k<2;k++){var ch=by[k],id=by[2+k],t=DROPTBL[by[4+k]];if(!t||!id||k===1&&by[0]>=100)continue;var n=(TABLES[t]||[])[id];if(n&&n!=='/')d.push({n:n,p:Math.min(100,ch),t:t,id:id})}return d}
 /* Elements. An attack carries one of these bits (attack record +0x22); a fighter's weak byte (slot +0x38: low six bits, 0x40 = badly weak)
    and its defended elements (bits 0x0F00 of the two element words: slot +0x8C/+0x8E, or the gear copy +0x128/+0x12A for a gear-sized
    fighter) use the same bits. From the battle program's check at 0x80096500: weak = x1.5 (x1.8 badly weak); defended = -0.3 against ethers,
@@ -1028,7 +1032,7 @@ var BOSSTIP=[
  ['Sundel','The gear it marks must not attack it, or the party takes about 6000. The others keep hitting.'],
  ['Urobolus','Keep HP above 7000. Booster, then Level 1 combos (about 6000 each) or Infinity combos.'],
  ['Vierge','Aerods hit for about 300. 20-fuel attacks hit more often. Combo as soon as you can.']];
-function bossTip(name){var n=String(name||'').toLowerCase(),st=u16(A.STORY)|0;for(var i=0;i<BOSSTIP.length;i++){var b=BOSSTIP[i];if(b[0].toLowerCase()===n&&(b[2]==null||st>=b[2]&&st<=b[3]))return b[1]}return null}
+function bossTip(name,at){var n=String(name||'').toLowerCase(),st=at!=null?at:u16(A.STORY)|0;   /* at: the story step of the fight (the bestiary card); else now */for(var i=0;i<BOSSTIP.length;i++){var b=BOSSTIP[i];if(b[0].toLowerCase()===n&&(b[2]==null||st>=b[2]&&st<=b[3]))return b[1]}return null}
 /* a fight is a boss fight when an enemy has a tip, or is not one of the room's random line-ups (a scripted fight; a room with no random battles has none) with 400 HP or more.
    Worked out once, 1.5 s into the fight (slots left over from the last fight are gone by then); the boss's row shows TIP and tapping any enemy shows its card. */
 var bossDone=false,bossName=null;
@@ -1696,7 +1700,19 @@ function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hint
    chapter began, logged by the app as it sees them) and BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops). The log and the bestiary are kept
    in this device's storage, not in the game's save, so loading an older save does not remove anything. */
 var JSUB=LS.get('jsub','prog')==='best'?'best':'prog',JLOG=null,BEST=null,bestNow={};
-function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}catch(e){JLOG={}}}if(BEST==null){try{BEST=JSON.parse(LS.get('best','{}'))||{}}catch(e){BEST={}}}}
+function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}catch(e){JLOG={}}}if(BEST==null){try{BEST=JSON.parse(LS.get('best','{}'))||{}}catch(e){BEST={}}bestFix()}}
+/* Nov 2026: up to 2.0.0.24 an entry took its HP from the strongest fight but EXP, gold and drops from the latest, so a name that is
+   several enemies (three Hobgobs, two Sand Sharks) could show a mix no enemy has: HP 60 with 2 EXP. Put back the numbers of the record
+   whose HP the entry has, when the EXP and gold are some record's of that name (not the recomp's EXP or gold boosts) and the records
+   with that HP all give the same. */
+function bestFix(){if(!window.ENEMIES||!window.TABLES)return;var ch=false;
+ Object.keys(BEST).forEach(function(k){var o=BEST[k],own=false,real=false,fit={},nf=0;
+  ENEMIES.forEach(function(b){b.n.forEach(function(n,i){if(n!==k)return;var st=b.l[i][1]||b.l[i][0],mx=b.h[i][1]||b.h[i][0];if(!st&&!mx)return;
+   var xg=b.x[i]===o.x&&b.g[i]===o.g,hp=o.h===st||o.h===mx;if(xg)real=true;if(xg&&hp)own=true;
+   if(hp){var key=b.x[i]+'/'+b.g[i]+'/'+b.d[i];if(!fit[key]){fit[key]={x:b.x[i],g:b.g[i],d:b.d[i]};nf++}}})});
+  if(own||!real||nf!==1)return;var f=fit[Object.keys(fit)[0]],by=[];for(var j=0;j<12;j+=2)by.push(parseInt(f.d.substr(j,2),16));
+  o.x=f.x;o.g=f.g;o.d=dropsOf(by).map(function(d){return [d.n,d.p]});ch=true});
+ if(ch)LS.set('best',JSON.stringify(BEST))}
 function jsub(k){JSUB=k;LS.set('jsub',k);last={};render()}
 /* called every render in a room: a chapter not logged yet is logged with the play time and the party's average level */
 function journalTick(){if(u32(A.SIG)!==4||DIRECT&&devIsJumped())return;var v=u16(A.STORY),c=window.CHAPTERS;if(v==null||!c||v>353)return;jload();var ci=-1;for(var i=0;i<c.length&&c[i][0]<=v;i++)ci=i;if(ci<0||JLOG[ci])return;
@@ -1704,8 +1720,12 @@ function journalTick(){if(u32(A.SIG)!==4||DIRECT&&devIsJumped())return;var v=u16
  JLOG[ci]=[Math.floor(pt/60),Math.round(lv/n)];LS.set('jlog',JSON.stringify(JLOG))}
 /* called from the battle screen with the enemies shown: each name once per fight */
 function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();var ch=false,st=u16(A.STORY)|0;
- list.forEach(function(e){if(bestNow[e.name]||!e.name||/^Enemy \d/.test(e.name))return;var q=reward(e.s);if(!q)return;bestNow[e.name]=1;var o=BEST[e.name]||(BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0});
-  o.n++;o.h=Math.max(o.h,e.mhp||0);o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
+ /* one entry per name, and some names are several enemies: the card shows the strongest one met (HP, then the latest of equals), with
+    its EXP, gold, drops and story step (for the boss tip) all from that same fight. A name counts once a fight, but a stronger one of
+    it later in the same fight still takes the card (the Gigafoot's 500 HP form after its 440 HP one, or a bigger Hobgob beside a small) */
+ list.forEach(function(e){if(!e.name||/^Enemy \d/.test(e.name))return;var first=!bestNow[e.name],o=BEST[e.name],hp=e.mhp||0;if(!first&&o&&hp<=o.h)return;
+  var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
+  if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
 function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['best','BESTIARY']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
@@ -1721,15 +1741,19 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
   var L=bestAll(),met=0;L.forEach(function(e){if(BEST[e.n])met++});h+='<div class="row">'+T('MET','c')+T(' '+met+' / '+L.length)+'<span class="sp"></span>'+T('TAP FOR DETAILS','g')+'</div>';
   h+='<div class="bgrid">'+L.map(function(e){var o=BEST[e.n];return '<div class="bcell'+(o?'':' unk')+'"'+(o?' onclick="bestPop(\''+e.n.replace(/'/g,"\\'")+'\')"':'')+'><div class="bpic">'+sprImg(e.p,56,40)+'</div>'+T(o?e.n.slice(0,15):'???',o?'w':'g')+'</div>'}).join('')+'</div>'}
  return win('<div class="col" style="gap:0;padding:0 2rem">'+h+'</div>','card jr')}
-/* every enemy name with a picture, once, in bank order (names that are not enemies, allies and placeholders left out) */
+/* every enemy name with a picture, once, in bank order (names that are not enemies, allies and placeholders left out). Nov 2026: no
+   length test, which left out Id; the junk names of bank 0 ("y", "yP" ...) all start in lower case. */
 var BALL=null;
-function bestAll(){if(BALL)return BALL;BALL=[];var seen={};if(window.ENEMIES)ENEMIES.forEach(function(b){b.n.forEach(function(n,i){if(!n||n.length<3||!/^[A-Z]/.test(n)||!okName(n)||ALLY[n]||seen[n]||!(b.p&&b.p[i]))return;seen[n]=1;BALL.push({n:n,p:b.p[i]})})});return BALL}
+function bestAll(){if(BALL)return BALL;BALL=[];var seen={};if(window.ENEMIES)ENEMIES.forEach(function(b){b.n.forEach(function(n,i){if(!n||!/^[A-Z]/.test(n)||!okName(n)||ALLY[n]||seen[n]||!(b.p&&b.p[i]))return;seen[n]=1;BALL.push({n:n,p:b.p[i]})})});return BALL}
 function bestPop(k){jload();var o=BEST[k];if(!o)return;var h='<div class="row">'+T(k,'r')+'</div>';var pc=null;if(window.ENEMIES)ENEMIES.some(function(b){var i=b.n.indexOf(k);if(i>=0&&b.p&&b.p[i]){pc=b.p[i];return true}return false});
  if(pc)h+='<div class="row" style="height:auto;justify-content:center">'+sprImg(pc,120,60)+'</div>';
  h+='<div class="row">'+T('HP','c')+T(pad(o.h,6))+'<span class="sp"></span>'+T('FIGHTS','c')+T(pad(o.n,4))+'</div>';
  h+='<div class="row">'+T('EXP','c')+T(pad(cm(o.x),8))+'<span class="sp"></span>'+T(pad(cm(o.g),7))+T(' G','y')+'</div>';
- if(o.d&&o.d.length)o.d.forEach(function(d){h+='<div class="row">'+T(padr(d[0],15))+'<span class="sp"></span>'+T(pad(d[1],3)+'%','n')+'</div>'});else h+='<div class="row">'+T('No drops.','g')+'</div>';
- var tip=bossTip(k);if(tip)wrap(tip,30).forEach(function(l){h+='<div class="row">'+T(l,'n')+'</div>'});popup(h,tip?250:200)}
+ /* entries saved before Nov 2026 kept the raw chance byte and the second drop after a sure first one (Hecht's EP Drive, the Wyrm's
+    Gold Bullion), which can never come: show them as dropsOf does now (no record on the disc lists a second drop without its first) */
+ var dd=o.d&&o.d[0]&&o.d[0][1]>=100?o.d.slice(0,1):o.d||[];
+ if(dd.length)dd.forEach(function(d){h+='<div class="row">'+T(padr(d[0],15))+'<span class="sp"></span>'+T(pad(Math.min(100,d[1]),3)+'%','n')+'</div>'});else h+='<div class="row">'+T('No drops.','g')+'</div>';
+ var tip=bossTip(k,o.s);if(tip)wrap(tip,30).forEach(function(l){h+='<div class="row">'+T(l,'n')+'</div>'});popup(h,tip?250:200)}
 /* ================= random battles =================
    Both the room program and the world map decide random battles the same way (room: 0x80079288 / 0x8008E718, world: 0x8007528C).
    There is a window of W frames of movement and N battles per window. When the window counter runs out, each of the N timers is set
