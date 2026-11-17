@@ -28,7 +28,7 @@ function playerLayer(){return null}
 /*LINK_ROUTE*/
 
 /* ---------- state ---------- */
-var S={k:null,pg:0,view:null,from:null,party:{},tool:'spot',step:0,sw:{},rot:{},vt:{},pic:true,labels:true,disc:null,sel:null,sideK:null};
+var S={k:null,pg:0,view:null,from:null,party:{},tool:'spot',step:0,sw:{},rot:{},vt:{},pic:true,labels:true,disc:null,sel:null,sideK:null,d3:false,t3:{}};
 
 /* doors with conditions, as the app's doorOpen, reading the story step and switches the editor is set to; a switch left unknown
    passes (the app counts a test it can't read as open) */
@@ -85,10 +85,10 @@ function problems(k){if(PROB[k])return PROB[k];var P=pages(k),o=[];P.forEach(fun
 /* where the line in room f heads for page i (the app's routeTo for the page last read): the page's spot nearest the party in its own
    room, else the door toward its room */
 function lineTarget(k,i,f,p){var P=pages(k);if(!P.length)return null;var hr=P[Math.min(i,P.length-1)],to=hr[0];
- if(to===f){if(!hr[1].length)return null;var b=null,bd=1e18;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});return {x:b[0],z:b[1],kind:'spot'}}
+ if(to===f){if(!hr[1].length)return null;var b=null,bd=1e18;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});return {x:b[0],z:b[1],y:null,kind:'spot'}}
  var hop=to<0?null:routeHop(f,to);if(hop==null)hop=routeOut(f,[to]);if(hop==null)return null;
  var be=null,bd2=1e18;(EXITS[f]||[]).forEach(function(e){if(e[2]!==hop||e[0]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd2){bd2=d;be=e}});
- return be?{x:be[0],z:be[1],kind:'door',dest:hop}:null}
+ return be?{x:be[0],z:be[1],y:be[3]==null?null:be[3],kind:'door',dest:hop}:null}   /* y: the door's height when exits.js has one (the 3D line ends there) */
 function wayOf(k,f){var w=cur(k).way;return (w&&w[f])||[]}
 function hasWay(k){var w=cur(k).way;return Object.keys(w||{}).some(function(r){return w[r]&&w[r].length})}
 
@@ -112,7 +112,7 @@ function onFloor(m,x,z){for(var i=0;i<m.nt;i++){if((m.fl[i]&3)===2)continue;var 
 function openDisc(file){if(!file)return;$('discNote').textContent='Reading '+file.name+'...';
  var reader=function(o,n){return file.slice(o,o+n).arrayBuffer().then(function(b){return new Uint8Array(b)})};
  XB.EXITS=EXITS;XB.MAPFIX=window.MAPFIX;
- return XB.open(reader,file.size).then(function(d){S.disc=d;RC={};RCO=[];$('discNote').textContent='Disc: '+file.name;toast('Disc open. The rooms are drawn from it here in this browser.');enterView(S.view,true)})
+ return XB.open(reader,file.size).then(function(d){S.disc=d;RC={};RCO=[];if(window.M3)M3.reset();$('discNote').textContent='Disc: '+file.name;toast('Disc open. The rooms are drawn from it here in this browser.');enterView(S.view,true)})
   .catch(function(e){S.disc=null;$('discNote').textContent='No disc open';toast(String(e&&e.message||e),true)})}
 
 /* ---------- the view: which room, where the party is ---------- */
@@ -125,6 +125,32 @@ function curChain(){if(S.k==null)return {rooms:[],gap:false};var P=pages(S.k);if
 function enterView(f,keepParty){S.view=f;S.sel=null;closePop();if(f!=null&&f>=0){var ch=curChain().rooms,ix=ch.indexOf(f);if(ix>0)S.from=ch[ix-1];
   if(!keepParty||!S.party[f])S.party[f]=arrival(f,S.from);loadRoom(f)}
  fitView(f,false);refreshRoute();draw();sidePages();sideStory();sideChecks()}
+
+/* ---------- the 3D view: Link's own map3d.js (inlined by mk.js, with map3d_editor.js for picking) ----------
+   map3d.js reads a room's files through HOST.room3d, which here hands it the open disc's file (a promise of bytes, which b64u8 passes on
+   as it is), and asks for a redraw through window.drawMap. Its canvas sits under the map canvas, which draws the icons over it, placed
+   with M3.project as the app places its own. */
+window.HOST=window.HOST||{};HOST.room3dReady=function(){return !!S.disc};HOST.room3d=function(i){return S.disc?S.disc.file(i):''};
+window.b64u8=function(s){return s};window.drawMap=function(){draw()};
+var C3=null;
+function m3ok(){return !!(window.M3&&window.THREE&&S.disc)}
+function on3(f){return !!(S.d3&&f!=null&&f>=0&&m3ok()&&M3.ready&&M3.room===f&&!M3.err)}
+/* the way the 3D camera looks for each quarter turn (Turn), so the 3D view starts the way the flat map is turned: z up the screen */
+var FW=[[0,1],[-1,0],[0,-1],[1,0]];
+/* the party's height in 3D: its own when it was put down in 3D, else the floor under it nearest the height of a door within 400
+   units that has one in exits.js (the party comes in by a door), else its lowest floor */
+function partyY(f,p){if(p.y!=null)return M3.yAt(p.x,p.z,p.y);var ref=null,bd=400;(EXITS[f]||[]).forEach(function(e){if(e[0]==null||e[3]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd){bd=d;ref=e[3]}});
+ if(ref!=null)return M3.yAt(p.x,p.z,ref);var fl=M3.floors(p.x,p.z);return fl.length?fl[fl.length-1]:0}
+function py3(f){var p=S.party[f];return p?partyY(f,p):0}
+/* what the 3D camera looks at: moved by right-drag, else the middle of the room's walkable floor */
+function target3(f){var t=S.t3[f];if(t)return t;var m=roomMesh(f);if(m&&m.box)return {x:(m.box[0]+m.box[1])/2,z:(m.box[2]+m.box[3])/2};var p=S.party[f];return p?{x:p.x,z:p.z}:{x:0,z:0}}
+/* move what the camera looks at so the floor under it follows the pointer by (dx, dy) canvas pixels */
+function pan3(dx,dy){var f=S.view,PY=py3(f),t=target3(f),y=M3.yAt(t.x,t.z,PY),a=M3.project(t.x,y,t.z,CW,CH),bx=M3.project(t.x+100,y,t.z,CW,CH),bz=M3.project(t.x,y,t.z+100,CW,CH);
+ var ux=bx[0]-a[0],uy=bx[1]-a[1],vx=bz[0]-a[0],vy=bz[1]-a[1],det=ux*vy-vx*uy;if(Math.abs(det)<1e-6)return;
+ S.t3[f]={x:t.x+(-dx*vy+vx*dy)/det*100,z:t.z+(dx*uy-ux*dy)/det*100}}
+function set3d(on){S.d3=!!on;store('xghe.3d',S.d3?'1':'0');$('b3d').classList.toggle('on',S.d3);if(S.d3&&!S.disc)toast('Open your disc to see the rooms in 3D.');draw()}
+/* the place under canvas pixel (X, Y): [x, z, y], y only in 3D (null on the flat map); null where the 3D view has no floor or level there */
+function pickXY(X,Y){var f=S.view;if(on3(f)){var w=M3.pick(X,Y,CW,CH,py3(f));return w?[w.x,w.z,w.y]:null}var w2=S2W(X,Y);return [w2[0],w2[1],null]}
 
 /* ---------- map drawing ---------- */
 var cv=$('cv'),g=cv.getContext('2d'),DPR=1,CW=1,CH=1,LINE=null,DOORS=[],PTS=[];
@@ -154,72 +180,99 @@ function computeLine(){LINE=null;var f=S.view;if(S.k==null||f==null||f<0)return 
  else why=!hr?'This hint has no pages.':hr[0]===f?'This page has no green spot, so Link draws no line in its own room. Add one (S).':'No door in this room leads toward '+roomLabel(hr[0])+', so Link draws no line. Add waypoints (W) to point the way.';
  LINE={pts:pts,tg:tg,ok:!!(pts&&pts.length>1),why:why,straight:straight,ways:W.length,mesh:!!m};return LINE}
 function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=[];var f=S.view,ls=$('lstate');ls.textContent='';ls.className='lstate';
+ if(C3&&!(S.d3&&S.k!=null&&f!=null&&f>=0&&m3ok()))C3.style.display='none';
  if(S.k==null){msg('<h2>Pick a hint</h2>Choose a hint on the left to see its pages and its line.');LINE=null;return}
  if(f==null){msg('<h2>No pages</h2>This hint points to no room yet. Add a page on the right.');LINE=null;return}
  if(f<0){msg('<h2>World map page</h2>On a world map page Link points to the way out of the room the party is in. Click a room in the bar above to see the line there.');LINE=null;return}
- var rc=RC[f],m=rc&&rc.m,t=vtOf(f),r=rotOf(f),i;
+ var rc=RC[f],m=rc&&rc.m,t=vtOf(f),r=rotOf(f),i,d3=false,note3='',PY=0;
  msg(S.disc&&rc&&rc.busy?'Reading the room from the disc...':S.disc&&rc&&rc.none?'This room has no walkable map on the disc.':'');
- if(S.pic&&rc&&rc.pic&&PLAN[f]){var pm=PLAN[f],ps=pm[2]/512,o=W2S(pm[0]-pm[2]/2,pm[1]-pm[2]/2),ei=rotUV(ps,0,r),ej=rotUV(0,-ps,r);
+ /* 3D: the room is built in the background (the flat map shows till then), then drawn round what the camera looks at */
+ if(S.d3){if(!m3ok())note3=S.disc?'3D needs WebGL, which this browser hasn\'t got':'Open your disc to see the room in 3D';
+  else{C3=M3.canvas($('stage'));M3.load(f,C3);d3=on3(f);C3.style.display=d3?'block':'none';if(!d3)note3=M3.err?'3D: '+M3.err:'Building the room in 3D...'}}
+ var L=computeLine(),tgD=L&&L.tg&&L.tg.kind==='door'?L.tg:null;
+ if(d3){var p0=S.party[f],T3=target3(f);PY=py3(f);M3.follow(f);M3.firstPerson(false);
+  /* the line as the app sets it in 3D (index.html drawMap): to the target, through the hint's waypoints in this room */
+  var tg3=p0?lineTarget(S.k,S.pg,f,p0):null,W3=wayOf(S.k,f),ch3=p0&&W3.length?wayChain(W3,p0,tg3):null;if(ch3&&!ch3.length)ch3=null;
+  if(!p0||(!tg3&&!ch3))M3.routeWarm();else{var l3=ch3&&ch3[ch3.length-1];M3.setRoute({x:p0.x,y:PY,z:p0.z},ch3?{x:l3[0],z:l3[1],y:tg3?tg3.y:null}:tg3,ch3?ch3.slice(0,-1):null)}
+  M3.draw(CW,CH,{x:T3.x,y:M3.yAt(T3.x,T3.z,PY),z:T3.z},FW[r])}
+ /* where a point goes on the canvas: the flat map, or in 3D on its own height (y) or the floor under it nearest the party's height;
+    null behind the camera. A point whose floor is more than Fei's height above the party (the app leaves those out) is still drawn
+    here, faded (.up), so it can be edited */
+ function PJ(x,z,y){if(!d3)return W2S(x,z);var up=false;if(y==null){y=M3.yAt(x,z,PY);up=M3.above(y,PY)}var q=M3.project(x,y,z,CW,CH);if(!q[2])return null;q.up=up;return q}
+ if(d3&&m){/* the map's own outline, each edge on its triangle's walk layer, as the app draws it over the 3D room */
+  var OY={},oy=function(v,l){var k=v+'/'+l;if(k in OY)return OY[k];var y=M3.yLayer(m.vx[v],m.vz[v],l,PY),q=M3.above(y,PY)?null:M3.project(m.vx[v],y,m.vz[v],CW,CH);return OY[k]=q&&q[2]?q:null};
+  g.beginPath();for(i=0;i<m.nt;i++){var e3=(m.fl[i]>>2)&7;if(!e3)continue;var ly=(m.fl[i]>>5)&3;for(var k3=0;k3<3;k3++)if(e3>>k3&1){var A3=oy(m.tr[i*3+k3],ly),B3=oy(m.tr[i*3+(k3+1)%3],ly);if(A3&&B3){g.moveTo(A3[0],A3[1]);g.lineTo(B3[0],B3[1])}}}
+  g.strokeStyle='rgba(239,224,176,.75)';g.lineWidth=Math.max(1,DPR);g.stroke()}
+ else if(!d3&&S.pic&&rc&&rc.pic&&PLAN[f]){var pm=PLAN[f],ps=pm[2]/512,o=W2S(pm[0]-pm[2]/2,pm[1]-pm[2]/2),ei=rotUV(ps,0,r),ej=rotUV(0,-ps,r);
   g.save();g.setTransform(ei[0]*t.sc,ei[1]*t.sc,ej[0]*t.sc,ej[1]*t.sc,o[0],o[1]);g.drawImage(rc.pic,0,0);g.restore()}
- if(m){var sx=new Float32Array(m.nv),sy=new Float32Array(m.nv);for(i=0;i<m.nv;i++){var q=W2S(m.vx[i],m.vz[i]);sx[i]=q[0];sy[i]=q[1]}
+ if(m&&!d3){var sx=new Float32Array(m.nv),sy=new Float32Array(m.nv);for(i=0;i<m.nv;i++){var q=W2S(m.vx[i],m.vz[i]);sx[i]=q[0];sy[i]=q[1]}
   if(!(S.pic&&rc.pic)){var tones=['#8c7352','#635a39','#312918'];for(var tn=2;tn>=0;tn--){g.beginPath();for(i=0;i<m.nt;i++){if((m.fl[i]&3)!==tn)continue;var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2];g.moveTo(sx[a],sy[a]);g.lineTo(sx[b],sy[b]);g.lineTo(sx[c],sy[c]);g.closePath()}g.fillStyle=tones[tn];g.fill();g.strokeStyle=tones[tn];g.lineWidth=1;g.stroke()}}
   g.beginPath();for(i=0;i<m.nt;i++){var e=(m.fl[i]>>2)&7;if(!e)continue;for(var k2=0;k2<3;k2++)if(e>>k2&1){var u=m.tr[i*3+k2],v=m.tr[i*3+(k2+1)%3];g.moveTo(sx[u],sy[u]);g.lineTo(sx[v],sy[v])}}
   g.strokeStyle='rgba(239,224,176,.85)';g.lineWidth=Math.max(1,DPR);g.stroke()}
- else{/* no floor: a faint 200-unit grid so the points have a ground */g.strokeStyle='rgba(38,48,64,.7)';g.lineWidth=1;var st=200*t.sc;if(st>8){var o0=W2S(0,0);for(var gx=((o0[0]%st)+st)%st;gx<CW;gx+=st){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,CH);g.stroke()}for(var gy=((o0[1]%st)+st)%st;gy<CH;gy+=st){g.beginPath();g.moveTo(0,gy);g.lineTo(CW,gy);g.stroke()}}}
- var L=computeLine(),tgD=L&&L.tg&&L.tg.kind==='door'?L.tg:null;
- /* doors (one icon for exits within 40 units, as the app joins them); the one the line heads for in yellow, a shut one red inside */
- var ds=7*DPR,seen=[];(EXITS[f]||[]).forEach(function(e){if(e[0]==null)return;var sp=null;for(var j=0;j<seen.length;j++)if(Math.abs(seen[j].x-e[0])<40&&Math.abs(seen[j].z-e[1])<40){sp=seen[j];break}if(!sp){sp={x:e[0],z:e[1],to:[]};seen.push(sp)}if(sp.to.indexOf(e[2])<0)sp.to.push(e[2])});
+ else if(!d3){/* no floor: a faint 200-unit grid so the points have a ground */g.strokeStyle='rgba(38,48,64,.7)';g.lineWidth=1;var st=200*t.sc;if(st>8){var o0=W2S(0,0);for(var gx=((o0[0]%st)+st)%st;gx<CW;gx+=st){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,CH);g.stroke()}for(var gy=((o0[1]%st)+st)%st;gy<CH;gy+=st){g.beginPath();g.moveTo(0,gy);g.lineTo(CW,gy);g.stroke()}}}
+ /* doors (one icon for exits within 40 units, as the app joins them); the one the line heads for in yellow, a shut one red inside.
+    In 3D a door stands at its own height when exits.js has one (as in the app) */
+ var ds=7*DPR,seen=[];(EXITS[f]||[]).forEach(function(e){if(e[0]==null)return;var sp=null;for(var j=0;j<seen.length;j++)if(Math.abs(seen[j].x-e[0])<40&&Math.abs(seen[j].z-e[1])<40){sp=seen[j];break}if(!sp){sp={x:e[0],z:e[1],y:null,to:[]};seen.push(sp)}if(sp.y==null&&e[3]!=null)sp.y=e[3];if(sp.to.indexOf(e[2])<0)sp.to.push(e[2])});
  g.font=(11*DPR)+'px "IBM Plex Sans",sans-serif';g.textAlign='center';
- seen.forEach(function(d){var q=W2S(d.x,d.z),hot=tgD&&Math.abs(tgD.x-d.x)<40&&Math.abs(tgD.z-d.z)<40,shut=d.to.every(function(t2){return doorState(f,t2)==='shut'});
-  g.fillStyle='#100808';g.fillRect(q[0]-ds-DPR,q[1]-ds*1.3-DPR,2*ds+2*DPR,2.6*ds+2*DPR);g.fillStyle=hot?'#ffd23c':'#e8d8a8';g.fillRect(q[0]-ds,q[1]-ds*1.3,2*ds,2.6*ds);
+ seen.forEach(function(d){var q=PJ(d.x,d.z,d.y);if(!q)return;var hot=tgD&&Math.abs(tgD.x-d.x)<40&&Math.abs(tgD.z-d.z)<40,shut=d.to.every(function(t2){return doorState(f,t2)==='shut'});
+  g.globalAlpha=q.up?0.5:1;g.fillStyle='#100808';g.fillRect(q[0]-ds-DPR,q[1]-ds*1.3-DPR,2*ds+2*DPR,2.6*ds+2*DPR);g.fillStyle=hot?'#ffd23c':'#e8d8a8';g.fillRect(q[0]-ds,q[1]-ds*1.3,2*ds,2.6*ds);
   g.fillStyle=shut?'#c8674f':'#8c7352';g.fillRect(q[0]-ds+2*DPR,q[1]-ds*1.3+2*DPR,2*ds-4*DPR,2.6*ds-4*DPR);
   if(S.labels){var lb=d.to.map(function(t2){return t2<0?'World map':roomName(t2)}).join(' / '),tw=g.measureText(lb).width+8*DPR;g.fillStyle='rgba(14,17,22,.85)';g.fillRect(q[0]-tw/2,q[1]-ds*1.3-17*DPR,tw,14*DPR);g.fillStyle=hot?'#ffd23c':'#d9dee6';g.fillText(lb,q[0],q[1]-ds*1.3-6*DPR)}
-  DOORS.push({x:d.x,z:d.z,sx:q[0],sy:q[1],to:d.to})});
- /* the line, in the app's colours */
- if(L&&L.pts&&L.pts.length>1){g.beginPath();L.pts.forEach(function(q,j){var s=W2S(q[0],q[1]);if(j)g.lineTo(s[0],s[1]);else g.moveTo(s[0],s[1])});g.lineJoin='round';g.lineCap='round';
+  g.globalAlpha=1;DOORS.push({x:d.x,z:d.z,sx:q[0],sy:q[1],to:d.to})});
+ /* the line, in the app's colours (in 3D map3d.js lays it on the floor itself) */
+ if(!d3&&L&&L.pts&&L.pts.length>1){g.beginPath();L.pts.forEach(function(q,j){var s=W2S(q[0],q[1]);if(j)g.lineTo(s[0],s[1]);else g.moveTo(s[0],s[1])});g.lineJoin='round';g.lineCap='round';
   g.strokeStyle='rgba(16,8,8,.6)';g.lineWidth=6*DPR;g.stroke();g.strokeStyle=L.mesh?'rgba(85,255,102,.9)':'rgba(85,255,102,.5)';g.lineWidth=3*DPR;if(!L.mesh)g.setLineDash([8*DPR,6*DPR]);g.stroke();g.setLineDash([]);
   var le=W2S(L.pts[L.pts.length-1][0],L.pts[L.pts.length-1][1]);g.beginPath();g.arc(le[0],le[1],3*DPR,0,6.2832);g.fillStyle='#5f5';g.fill()}
  /* green spots: this page's bright, other pages' in this room dim */
- var P=pages(S.k);P.forEach(function(p,pi){if(p[0]!==f)return;p[1].forEach(function(q,si){var s=W2S(q[0],q[1]),me=pi===S.pg,sel=S.sel&&S.sel.t==='spot'&&S.sel.pg===pi&&S.sel.i===si;
-  g.globalAlpha=me?1:0.45;g.beginPath();g.arc(s[0],s[1],7*DPR,0,6.2832);g.strokeStyle=sel?'#ffd23c':'#ffffff';g.lineWidth=3.5*DPR;g.stroke();g.strokeStyle='#5f5';g.lineWidth=2*DPR;g.stroke();
+ var P=pages(S.k);P.forEach(function(p,pi){if(p[0]!==f)return;p[1].forEach(function(q,si){var s=PJ(q[0],q[1]);if(!s)return;var me=pi===S.pg,sel=S.sel&&S.sel.t==='spot'&&S.sel.pg===pi&&S.sel.i===si;
+  g.globalAlpha=(me?1:0.45)*(s.up?0.55:1);g.beginPath();g.arc(s[0],s[1],7*DPR,0,6.2832);g.strokeStyle=sel?'#ffd23c':'#ffffff';g.lineWidth=3.5*DPR;g.stroke();g.strokeStyle='#5f5';g.lineWidth=2*DPR;g.stroke();
   g.beginPath();g.arc(s[0],s[1],2.4*DPR,0,6.2832);g.fillStyle='#5f5';g.fill();
   g.font='600 '+(10*DPR)+'px "IBM Plex Mono",monospace';g.textAlign='left';g.fillStyle=me?'#bfffc4':'#9fb3a0';g.fillText('page '+(pi+1)+(p[1].length>1?String.fromCharCode(97+si):''),s[0]+10*DPR,s[1]+4*DPR);g.globalAlpha=1;
   PTS.push({t:'spot',pg:pi,i:si,sx:s[0],sy:s[1]})})});
  /* waypoints: numbered diamonds joined in order */
- var W=wayOf(S.k,f);if(W.length>1){g.beginPath();W.forEach(function(q,j){var s=W2S(q[0],q[1]);if(j)g.lineTo(s[0],s[1]);else g.moveTo(s[0],s[1])});g.setLineDash([4*DPR,4*DPR]);g.strokeStyle='rgba(241,224,90,.55)';g.lineWidth=1.5*DPR;g.stroke();g.setLineDash([])}
- W.forEach(function(q,j){var s=W2S(q[0],q[1]),r2=7*DPR,sel=S.sel&&S.sel.t==='way'&&S.sel.i===j;g.beginPath();g.moveTo(s[0],s[1]-r2);g.lineTo(s[0]+r2,s[1]);g.lineTo(s[0],s[1]+r2);g.lineTo(s[0]-r2,s[1]);g.closePath();
-  g.fillStyle=sel?'#ffffff':'#f1e05a';g.fill();g.strokeStyle='#100808';g.lineWidth=1.5*DPR;g.stroke();g.fillStyle='#100808';g.font='700 '+(9*DPR)+'px "IBM Plex Mono",monospace';g.textAlign='center';g.fillText(String(j+1),s[0],s[1]+3*DPR);
+ var W=wayOf(S.k,f);if(W.length>1){g.beginPath();var pw=null;W.forEach(function(q){var s=PJ(q[0],q[1]);if(s&&pw)g.lineTo(s[0],s[1]);else if(s)g.moveTo(s[0],s[1]);pw=s});g.setLineDash([4*DPR,4*DPR]);g.strokeStyle='rgba(241,224,90,.55)';g.lineWidth=1.5*DPR;g.stroke();g.setLineDash([])}
+ W.forEach(function(q,j){var s=PJ(q[0],q[1]);if(!s)return;var r2=7*DPR,sel=S.sel&&S.sel.t==='way'&&S.sel.i===j;g.globalAlpha=s.up?0.55:1;g.beginPath();g.moveTo(s[0],s[1]-r2);g.lineTo(s[0]+r2,s[1]);g.lineTo(s[0],s[1]+r2);g.lineTo(s[0]-r2,s[1]);g.closePath();
+  g.fillStyle=sel?'#ffffff':'#f1e05a';g.fill();g.strokeStyle='#100808';g.lineWidth=1.5*DPR;g.stroke();g.fillStyle='#100808';g.font='700 '+(9*DPR)+'px "IBM Plex Mono",monospace';g.textAlign='center';g.fillText(String(j+1),s[0],s[1]+3*DPR);g.globalAlpha=1;
   PTS.push({t:'way',i:j,sx:s[0],sy:s[1]})});
  /* the party */
- var pp=S.party[f];if(pp){var s2=W2S(pp.x,pp.z);g.beginPath();g.arc(s2[0],s2[1],7*DPR,0,6.2832);g.fillStyle='#ff9a3c';g.fill();g.strokeStyle='#100808';g.lineWidth=2*DPR;g.stroke();
+ var pp=S.party[f],s2=pp?PJ(pp.x,pp.z,d3?PY:null):null;if(s2){g.beginPath();g.arc(s2[0],s2[1],7*DPR,0,6.2832);g.fillStyle='#ff9a3c';g.fill();g.strokeStyle='#100808';g.lineWidth=2*DPR;g.stroke();
   g.fillStyle='#100808';g.font='700 '+(9*DPR)+'px "IBM Plex Mono",monospace';g.textAlign='center';g.fillText('P',s2[0],s2[1]+3*DPR);PTS.push({t:'party',sx:s2[0],sy:s2[1]})}
  /* what the line does */
- if(L){if(L.ok){ls.textContent=(L.mesh?'Line: ':'Line (straight: open the disc for the floor route): ')+'to the '+(L.tg?(L.tg.kind==='spot'?'green spot':'door to '+(L.tg.dest<0?'the world map':roomName(L.tg.dest))):'last waypoint')+(L.ways?' through '+L.ways+' waypoint'+(L.ways>1?'s':''):'')+(L.straight.length?' · '+L.straight.length+' leg'+(L.straight.length>1?'s':'')+' straight (no floor route)':'');ls.className='lstate good'}
+ var toWhat=L?'to the '+(L.tg?(L.tg.kind==='spot'?'green spot':'door to '+(L.tg.dest<0?'the world map':roomName(L.tg.dest))):'last waypoint')+(L.ways?' through '+L.ways+' waypoint'+(L.ways>1?'s':''):''):'';
+ /* in 3D the line is the app's 3D one (map3d.js's own floor route), which can differ from the flat map's */
+ if(L&&d3){if(!M3.routeReady()){ls.textContent='3D line: working out the floor...'}else if(M3.routeOn()){ls.textContent='3D line: '+toWhat;ls.className='lstate good'}else{ls.textContent='No line in 3D'+(L.why?': '+L.why:'');ls.className='lstate bad'}}
+ else if(L){if(L.ok){ls.textContent=(L.mesh?'Line: ':'Line (straight: open the disc for the floor route): ')+toWhat+(L.straight.length?' · '+L.straight.length+' leg'+(L.straight.length>1?'s':'')+' straight (no floor route)':'');ls.className='lstate good'}
   else{ls.textContent=L.why||'No line';ls.className='lstate bad'}}
- $('busy').textContent=rc&&rc.picBusy?'Drawing the room picture...':!S.disc?'Open your disc to see the room and its floor':''}
+ $('busy').textContent=note3||(rc&&rc.picBusy&&!d3?'Drawing the room picture...':!S.disc?'Open your disc to see the room and its floor':'')}
 
 /* ---------- map input ---------- */
 var drag=null;
 function hit(X,Y){var b=null,bd=12*DPR;for(var i=PTS.length-1;i>=0;i--){var p=PTS[i],d=Math.hypot(p.sx-X,p.sy-Y);if(d<bd){bd=d;b=p}}return b}
 function hitDoor(X,Y){for(var i=0;i<DOORS.length;i++)if(Math.abs(DOORS[i].sx-X)<10*DPR&&Math.abs(DOORS[i].sy-Y)<13*DPR)return DOORS[i];return null}
 function evXY(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR]}
-cv.addEventListener('pointerdown',function(e){if(S.view==null||S.view<0||S.k==null)return;closePop();var xy=evXY(e),h=hit(xy[0],xy[1]);
- if(e.button===2){if(h&&h.t!=='party'){S.sel={t:h.t,pg:h.pg,i:h.i};delPicked()}return}
- if(e.button!==0)return;try{cv.setPointerCapture(e.pointerId)}catch(err){}
- drag={x0:xy[0],y0:xy[1],h:h,moved:false,door:h?null:hitDoor(xy[0],xy[1]),vt:clone(vtOf(S.view))};if(h){S.sel=h.t==='party'?null:{t:h.t,pg:h.pg,i:h.i};draw()}});
-cv.addEventListener('pointermove',function(e){var xy=evXY(e);if(S.view!=null&&S.view>=0){var w=S2W(xy[0],xy[1]),m=roomMesh(S.view);$('xz').textContent='x '+Math.round(w[0])+', z '+Math.round(w[1])+(m?(onFloor(m,w[0],w[1])?' · floor':' · off the floor'):'')}
+/* In 3D a drag on empty ground turns the view (right-drag or Shift+drag moves it) and the wheel zooms; points and clicks land on the
+   floor under the pointer (pickXY) */
+cv.addEventListener('pointerdown',function(e){if(S.view==null||S.view<0||S.k==null)return;closePop();var xy=evXY(e),h=hit(xy[0],xy[1]),d3=on3(S.view);
+ if(e.button===2){if(h&&h.t!=='party'){S.sel={t:h.t,pg:h.pg,i:h.i};delPicked();return}if(!d3)return;h=null}
+ else if(e.button!==0)return;try{cv.setPointerCapture(e.pointerId)}catch(err){}
+ drag={x0:xy[0],y0:xy[1],lx:xy[0],ly:xy[1],h:h,moved:false,door:h||e.button===2?null:hitDoor(xy[0],xy[1]),vt:clone(vtOf(S.view)),d3:d3,pan:e.button===2||e.shiftKey,right:e.button===2};
+ if(h){S.sel=h.t==='party'?null:{t:h.t,pg:h.pg,i:h.i};draw()}});
+cv.addEventListener('pointermove',function(e){var xy=evXY(e);if(S.view!=null&&S.view>=0&&!(drag&&drag.d3&&!drag.h)){var w=pickXY(xy[0],xy[1]),m=roomMesh(S.view);
+  $('xz').textContent=w?'x '+Math.round(w[0])+', z '+Math.round(w[1])+(w[2]!=null?', y '+Math.round(w[2]):'')+(m?(onFloor(m,w[0],w[1])?' · floor':' · off the floor'):''):''}
  if(!drag)return;var dx=xy[0]-drag.x0,dy=xy[1]-drag.y0;if(!drag.moved&&Math.hypot(dx,dy)<4*DPR)return;
  if(!drag.moved&&drag.h&&drag.h.t!=='party')UNDO.push({k:S.k,before:ED.steps[S.k]?clone(ED.steps[S.k]):null}),REDO=[];
- drag.moved=true;var w2=S2W(xy[0],xy[1]),X=Math.round(w2[0]),Z=Math.round(w2[1]);
- if(drag.h){if(drag.h.t==='party'){S.party[S.view]={x:X,z:Z};draw();return}moveRaw(drag.h,X,Z);return}
+ drag.moved=true;var sx=xy[0]-drag.lx,sy=xy[1]-drag.ly;drag.lx=xy[0];drag.ly=xy[1];
+ if(drag.h){var w2=pickXY(xy[0],xy[1]);if(!w2)return;var X=Math.round(w2[0]),Z=Math.round(w2[1]);
+  if(drag.h.t==='party'){S.party[S.view]=w2[2]!=null?{x:X,z:Z,y:Math.round(w2[2])}:{x:X,z:Z};draw();return}moveRaw(drag.h,X,Z);return}
+ if(drag.d3){if(!on3(S.view))return;if(drag.pan)pan3(sx,sy);else M3.orbit(sx/DPR,sy/DPR);draw();return}
  var t=vtOf(S.view),a=rotUV(dx/t.sc,dy/t.sc,(4-rotOf(S.view))&3);t.cx=drag.vt.cx-a[0];t.cz=drag.vt.cz+a[1];draw()});
 cv.addEventListener('pointerup',function(e){if(!drag)return;var d=drag;drag=null;var xy=evXY(e);
  if(d.moved){if(d.h&&d.h.t!=='party'){PROB={};save();undoBtns();quietRefresh();sidePages()}else if(d.h)sideChecks();return}
- if(d.h)return;if(d.door){doorPop(d.door,xy);return}
- var w=S2W(xy[0],xy[1]);toolClick(Math.round(w[0]),Math.round(w[1]))});
+ if(d.h||d.right)return;if(d.door){doorPop(d.door,xy);return}
+ var w=pickXY(xy[0],xy[1]);if(!w){toast('No floor there in this view.',true);return}toolClick(Math.round(w[0]),Math.round(w[1]),w[2]==null?null:Math.round(w[2]))});
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
 cv.addEventListener('dblclick',function(e){var xy=evXY(e),d=hitDoor(xy[0],xy[1]);if(d&&d.to.length)goThrough(d.to[0])});
-cv.addEventListener('wheel',function(e){if(S.view==null||S.view<0)return;e.preventDefault();var xy=evXY(e),w=S2W(xy[0],xy[1]),t=vtOf(S.view);t.sc=Math.max(0.003,Math.min(20,t.sc*Math.exp(-e.deltaY*0.0015)));
+cv.addEventListener('wheel',function(e){if(S.view==null||S.view<0)return;e.preventDefault();if(on3(S.view)){M3.zoom(Math.exp(e.deltaY*0.0015));draw();return}var xy=evXY(e),w=S2W(xy[0],xy[1]),t=vtOf(S.view);t.sc=Math.max(0.003,Math.min(20,t.sc*Math.exp(-e.deltaY*0.0015)));
  var w2=S2W(xy[0],xy[1]);t.cx+=w[0]-w2[0];t.cz+=w[1]-w2[1];draw()},{passive:false});
 cv.addEventListener('pointerleave',function(){if(!drag)$('xz').textContent=''});
 /* a dragged point moves in the edits straight away (its undo step was taken when the drag began) */
@@ -227,8 +280,8 @@ function moveRaw(h,X,Z){var k=S.k,c=cur(k);
  if(h.t==='spot'){var p=c.path[h.pg];if(!p||!p[1][h.i])return;p[1][h.i]=[X,Z];setState(k,c,true)}
  else if(h.t==='way'){var W=(c.way[S.view]||[]).slice();if(!W[h.i])return;W[h.i]=[X,Z];c.way[S.view]=W;setState(k,c,false)}
  draw()}
-function toolClick(X,Z){var f=S.view,k=S.k;
- if(S.tool==='party'){S.party[f]={x:X,z:Z};draw();sideChecks();return}
+function toolClick(X,Z,Y){var f=S.view,k=S.k;
+ if(S.tool==='party'){S.party[f]=Y!=null?{x:X,z:Z,y:Y}:{x:X,z:Z};draw();sideChecks();return}   /* y: put down in 3D, on that floor */
  if(S.tool==='spot'){var P=pages(k),i=Math.min(S.pg,P.length-1);if(!P.length){toast('Add a page first (right).',true);return}
   if(P[i][0]!==f){toast('Green spots go in the page\'s own room ('+roomLabel(P[i][0])+'). In this room, use Waypoint (W) to steer the line.',true);return}
   edit(k,function(c){c.path[i][1].push([X,Z])});S.sel={t:'spot',pg:i,i:pages(k)[i][1].length-1};draw();return}
@@ -252,7 +305,8 @@ $('pop').addEventListener('click',function(e){var b=e.target.closest('button');i
 function setTool(t){S.tool=t;store('xghe.tool',t);[['tSpot','spot'],['tWay','way'],['tParty','party']].forEach(function(x){$(x[0]).classList.toggle('on',x[1]===t)});cv.style.cursor=t==='party'?'move':'crosshair'}
 $('tSpot').onclick=function(){setTool('spot')};$('tWay').onclick=function(){setTool('way')};$('tParty').onclick=function(){setTool('party')};
 $('bClearWay').onclick=function(){var f=S.view;if(S.k==null||f==null||!wayOf(S.k,f).length){toast('No waypoints in this room for this hint.');return}edit(S.k,function(c){delete c.way[f]})};
-$('bFit').onclick=function(){fitView(S.view,true);draw()};
+$('bFit').onclick=function(){if(on3(S.view)){delete S.t3[S.view];M3.follow(null);M3.follow(S.view);M3.recentre();draw();return}fitView(S.view,true);draw()};
+$('b3d').onclick=function(){set3d(!S.d3)};
 $('bRot').onclick=function(){if(S.view==null||S.view<0)return;S.rot[S.view]=(rotOf(S.view)+1)&3;store('xghe.rot',JSON.stringify(S.rot));fitView(S.view,true);draw()};
 $('bPic').onclick=function(){S.pic=!S.pic;this.classList.toggle('on',S.pic);if(S.pic&&S.view!=null)picFor(S.view);draw()};
 $('bLabels').onclick=function(){S.labels=!S.labels;this.classList.toggle('on',S.labels);draw()};
@@ -269,7 +323,7 @@ document.addEventListener('keydown',function(e){var tg=e.target,typing=tg&&(tg.t
  if(k==='?'){$('help').hidden=!$('help').hidden;return}if(k==='Escape'){$('help').hidden=true;closePop();S.sel=null;draw();return}
  if(k==='j'||k==='ArrowDown'){e.preventDefault();step(1);return}if(k==='k'||k==='ArrowUp'){e.preventDefault();step(-1);return}
  if(k==='s'||k==='S')setTool('spot');else if(k==='w'||k==='W')setTool('way');else if(k==='p'||k==='P')setTool('party');
- else if(k==='f'||k==='F')$('bFit').click();else if(k==='r'||k==='R')$('bRot').click();
+ else if(k==='f'||k==='F')$('bFit').click();else if(k==='r'||k==='R')$('bRot').click();else if(k==='d'||k==='D')set3d(!S.d3);
  else if(k==='Delete'||k==='Backspace'){if(S.sel){e.preventDefault();delPicked()}}
  else if(/^[1-9]$/.test(k)){var n=+k-1;if(S.k!=null&&n<pages(S.k).length)selPage(n)}});
 function step(d){var L=visibleKeys(),i=L.indexOf(S.k),n=L[Math.max(0,Math.min(L.length-1,i<0?0:i+d))];if(n!=null&&n!==S.k)pick(n)}
@@ -402,11 +456,13 @@ function parseRoom(s){s=String(s||'').trim();if(!s)return null;if(/^-?\d+$/.test
 
 /* ---------- start ---------- */
 try{S.rot=JSON.parse(store('xghe.rot')||'{}')||{}}catch(e){S.rot={}}
+S.d3=store('xghe.3d')==='1';$('b3d').classList.toggle('on',S.d3);
 $('roomList').innerHTML=Object.keys(ROOMS).map(function(r){return '<option value="'+esc(roomLabel(+r))+'">'}).join('');
 setTool(store('xghe.tool')||'spot');renderFilters();save();undoBtns();resize();
 var k0=+store('xghe.k');pick(KEYS.indexOf(k0)>=0?k0:KEYS[0]);
 if(!store('xghe.seenHelp')){$('help').hidden=false;store('xghe.seenHelp','1')}
 /* for the tests (tests/he_test.py) */
 window.HE={S:S,ED:function(){return ED},cur:cur,pages:pages,pick:pick,selPage:selPage,lineTarget:lineTarget,chain:chain,line:function(){return LINE},toolClick:toolClick,setTool:setTool,
- openDisc:openDisc,exportEdits:exportEdits,importText:importText,enterView:enterView,RC:function(){return RC},problems:problems,changed:changed,undo:undo,redo:redo,W2S:W2S,draw:draw};
+ openDisc:openDisc,exportEdits:exportEdits,importText:importText,enterView:enterView,RC:function(){return RC},problems:problems,changed:changed,undo:undo,redo:redo,W2S:W2S,draw:draw,
+ set3d:set3d,on3:on3,pickXY:pickXY,py3:py3,target3:target3,size:function(){return [CW,CH,DPR]},pts:function(){return PTS.concat(DOORS)}};
 })();
