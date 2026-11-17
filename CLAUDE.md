@@ -55,7 +55,8 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
   - `app/www/hsplit.js` (later parts of a hint, started by game switches, e.g. 114 Kislev sewers).
   - **Story Hint Editor** (`tools/hint_editor`, README there): the hints' text, pages, spots and waypoints, with each room drawn from the
     disc and Link's own line. Its export goes in with `import_hints.js`. Rebuild it (`node tools/hint_editor/mk.js`) after changing the
-    data files or the route code in `index.html` (it copies `route2d`, the waypoint functions and `routeBest` .. `routeOut` from there).
+    data files, the route code in `index.html` (it copies `route2d`, the waypoint functions and `routeBest` .. `routeOut` from there),
+    or `map3d.js` (its 3D view is Link's `map3d.js` and `three.min.js`, with `map3d_editor.js` added inside the editor's copy only).
 - **Doors, treasure, marks:** `app/www/exits.js`, `treasure.js`, `marks.js`.
 - **Door conditions (generated, not edited by hand):** `app/www/doorif.js`, the room scripts' tests on each door (story step,
   switches), so the guide line picks the version of a room the story is in (Nisan 93/474, Bledavik 102/103, Kislev 194/198...).
