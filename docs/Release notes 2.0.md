@@ -187,7 +187,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   waypoint code change none, with no page errors. Waypoints were checked on 11 saved states (flat map) and 4 rooms (3D route).
 - Not yet seen live.
 
-## Next (not released yet)
+## 2.0.0.25 (17 Nov 2026)
 
 - **A boss that changes form shows once.** In the desert Gear fight the Gigafoot showed twice on the battle screen, in the timeline and in
   the rewards (Jack's Retroid, 15 Nov). The fight's line-up puts the Gigafoot's second record in a slot flagged "not on the field at the
@@ -211,3 +211,6 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   - Checked with Dual's `link_best_test.py` (16 checks: the Gigafoot's RAM from the device and saved entries) and in the recomp's PC
     Link window, fed the same RAM; `link_compare.py` shows no change on any of the 228 saved states in the four hosts.
   - Not yet seen live.
+- Checked before the build: Xenogears Dual's `link_compare.py`, 2.0.0.24 (5b81acb) against this build, drew the 228 saved states the
+  same in Link's own hosts and Dual's (run in six batches), with no page errors.
+- Not yet seen live.
