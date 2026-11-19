@@ -1117,7 +1117,7 @@ function offField(s,hp,name){if(!actorHidden(s,name)){seenOut[s]=Date.now();if(D
 /* Names the bank tables get wrong. Bart's unwinnable gear fight with Grahf in the desert uses the 99999-HP record of the Rankar bank
    (bank 11 record 0, the same unwinnable record as Fei's Rankar fight), so with Bart fighting and Fei not, it is Grahf. */
 function fixFoe(nm,e,pty){if(nm.n==='Rankar Dragon'&&e.mhp>=99000&&pty.indexOf(3)>=0&&pty.indexOf(0)<0){nm.n='Grahf';nm.p=['55_0',37,59]}}
-function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],live=rd(A.BLIVE,11),anyLive=false,s;var ptyIds=[];for(s=0;s<3;s++){var pq=u8(A.BPID+s);if(pq!=null&&pq<=10)ptyIds.push(pq)}
+function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[],live=rd(A.BLIVE,11),anyLive=false,s;var ptyIds=[];for(s=0;s<3;s++){var pq=u8(A.BPID+s);if(pq!=null&&pq<=10)ptyIds.push(pq)}
  for(s=3;s<11;s++)if(live&&live[s])anyLive=true;
  for(s=3;s<11;s++){var b=A.BSLOT+s*BREC,hp=u16(b+0x4C),mhp=u16(b+0x4E),ghp=u32(b+REC+0x60),gm=u32(b+REC+0x64);if(hp==null){fp.push(null);continue}
   fp.push({m:mhp,g:gm,x:u32(b+0x14C)||0,gd:u16(b+0x156)||0,d:hx(rd(b+0x150,6)),st:hx(rd(b+0x58,8)),on:!anyLive||!!live[s]});if(gm>0){hp=ghp;mhp=gm}all.push({s:s,hp:hp,mhp:mhp,gear:gm>0,st:u16(b+0x7C),rm:u8(A.BGONE+s)})}
@@ -1157,7 +1157,7 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],live=
  for(s=0;s<3;s++){var pid=u8(A.BPID+s);if(pid!=null&&pid<=10&&rd(A.BSLOT+s*BREC,REC))ids[s]=pid}
  if(ids[dbSel]==null)for(s=2;s>=0;s--)if(ids[s]!=null)dbSel=s;
  for(s=0;s<3;s++){var id=u8(A.BPID+s);if(id==null||id>10)continue;b=A.BSLOT+s*BREC;var c=readChar(b),g=readGear(b+REC),ing=(u8(b+0x15A)&0x80)!==0;if(!c)continue;blogNote(s,cname(id),ing&&g?g.hp:c.hp,ing&&g?g.mhp:c.mhp,u16(b+0x7C),u8(A.BGONE+s));
-  var ko=ing?g&&g.hp===0:c.hp===0,sel=s===dbSel;if(sel)selGear=ing?c.gear:-1;
+  var ko=ing?g&&g.hp===0:c.hp===0,sel=s===dbSel;if(sel)selGear=ing?c.gear:-1;stp.push({s:s,id:id,g:!!(ing&&g),hp:ing&&g?g.hp:c.hp});
   var r='<div class="pm'+(ko?' dim':'')+'" onclick="dbSel='+s+';last={};render()">';
   var stg=ko?'':statusTag(s);
   if(ing&&g){r+='<div class="row">'+T(padr(cname(id),6),sel?'w':'y')+'<span class="sp"></span>'+T('HP','c')+T(pad(g.hp,6),hpCol(g.hp,g.mhp))+'</div>';
@@ -1167,6 +1167,7 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],live=
   pr+=r+'</div>'}
  var right=win(pr||empty('party','READING THE PARTY','Your fighters show here in a moment.'),'','id="bparty"')+win(ids[dbSel]==null?'':selGear>=0?gdbList(selGear,ids[dbSel]):dbList(ids[dbSel]),'','id="dbl"');
  if(RAIL)RAILB={foes:shownE.map(function(e){return{n:e.name,hp:e.hp,m:e.mhp,ko:e.ko,s:e.s,p:names[e.s-3].p,id:enemyId[e.s]}}),rk:rk,names:names,enm:enm,act:act};
+ statBattle(shownE,stp);
  return '<div class="bat"><div class="bl">'+left+'</div><div class="br">'+right+'</div></div>'+timeline(rk,names,enm,tb)}
 /* deathblow list on the battle screen. Every character uses the same button strings, in the order the deathblows are stored:
    T = triangle (weak, 1 AP), S = square (strong, 2 AP), X = cross (fierce, 3 AP); a string's AP cost is the sum.
@@ -1316,7 +1317,7 @@ function track(){var sig=u32(A.SIG);if(sig!==4){if(sig===5&&lastField>=0)xlogRoo
  if(f===lastField)pendF=-1;
  if(f!==lastField){if(f!==pendF){pendF=f;pendN=1;return}if(++pendN<3)return;
   var now=Date.now(),blip=entry&&entry.d==null&&now-entry.t<3000&&prevEntry&&prevEntry.f===f;
-  if(blip)xlogUndo();else if(lastField>=0)xlogRoom(lastField,f);
+  if(blip)xlogUndo();else if(lastField>=0)xlogRoom(lastField,f);statRoom(blip);
   lastField=f;heading=null;mapLast=null;
   if(blip){entry=prevEntry;prevEntry=null}
   else{prevEntry=entry;entry={f:f,x:null,z:null,d:null,t:now,pd:null,ok:0,bx:null,bz:null}}
@@ -1697,9 +1698,10 @@ function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hint
  var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
 /* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
-   chapter began, logged by the app as it sees them) and BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops). The log and the bestiary are kept
+   chapter began, logged by the app as it sees them), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
+   and STATS (Nov 2026: fights, kills, damage, gold, rooms, counted by the app while linked). The log, the bestiary and the stats are kept
    in this device's storage, not in the game's save, so loading an older save does not remove anything. */
-var JSUB=LS.get('jsub','prog')==='best'?'best':'prog',JLOG=null,BEST=null,bestNow={};
+var JSUB=(function(v){return v==='best'||v==='stat'?v:'prog'})(LS.get('jsub','prog')),JLOG=null,BEST=null,bestNow={};
 function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}catch(e){JLOG={}}}if(BEST==null){try{BEST=JSON.parse(LS.get('best','{}'))||{}}catch(e){BEST={}}bestFix()}}
 /* Nov 2026: up to 2.0.0.24 an entry took its HP from the strongest fight but EXP, gold and drops from the latest, so a name that is
    several enemies (three Hobgobs, two Sand Sharks) could show a mix no enemy has: HP 60 with 2 EXP. Put back the numbers of the record
@@ -1727,7 +1729,7 @@ function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();v
   var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
   if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
-function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['best','BESTIARY']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
+function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
  if(JSUB==='prog'){var pct=v==null?0:Math.min(100,Math.round(v*100/350)),ci=-1;for(var i=0;i<c.length&&v!=null&&c[i][0]<=v;i++)ci=i;var pt=u32(A.PTIME);
   h+='<div class="row">'+T(v!=null&&v>=249?'DISC 2':'DISC 1','c')+T('  '+(ci>=0?c[ci][1]:'-'))+'<span class="sp"></span>'+T(pct+'%','n')+'</div>';
@@ -1736,11 +1738,91 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
   h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(pt==null?'-':fmtT(Math.floor(pt/60)))+'</div><div class="sep"></div>';
   for(var k2=ci;k2>=0;k2--){var lg=JLOG[k2];h+='<div class="row">'+T(padr(c[k2][1],22),k2===ci?'y':'w')+'<span class="sp"></span>'+(lg?T(fmtT(lg[0]),'g')+T('  LV','c')+T(pad(lg[1],3)):T('-','g'))+'</div>'}
   for(var k3=ci+1;k3<Math.min(c.length,ci+4);k3++)h+='<div class="row">'+T('???','g')+'</div>'}
+ else if(JSUB==='stat')h+=statRows();
  else{/* v2.0.1: a grid of every enemy in the game with its battle sprite, in the order the game's banks hold them; one not met yet is a
      black silhouette named ??? */
   var L=bestAll(),met=0;L.forEach(function(e){if(BEST[e.n])met++});h+='<div class="row">'+T('MET','c')+T(' '+met+' / '+L.length)+'<span class="sp"></span>'+T('TAP FOR DETAILS','g')+'</div>';
   h+='<div class="bgrid">'+L.map(function(e){var o=BEST[e.n];return '<div class="bcell'+(o?'':' unk')+'"'+(o?' onclick="bestPop(\''+e.n.replace(/'/g,"\\'")+'\')"':'')+'><div class="bpic">'+sprImg(e.p,56,40)+'</div>'+T(o?e.n.slice(0,15):'???',o?'w':'g')+'</div>'}).join('')+'</div>'}
  return win('<div class="col" style="gap:0;padding:0 2rem">'+h+'</div>','card jr')}
+/* ================= STATS (Nov 2026; Jack: "a STATS page to LOG counting fights and kills, and some other fun stats") =================
+   The game keeps no tally of fights, kills or rooms (only play time, gold, levels and attack points), so the app counts them itself
+   while it is linked, and keeps them in this device's storage like the log and the bestiary.
+   - A fight is the battle program starting (0x8006FAF0 = 6). Its first 1.5 s are not counted (slots left over from the last fight
+     can show for a moment), and nothing is counted once the DEV story jump has been used (Dual), as for the log.
+   - Defeated: an enemy's KO bit (+0x7C & 0x8000) coming on. The final blow goes to the party member holding the turn byte
+     (0x800C4922, actingSlot) at that moment.
+   - Damage: the HP an enemy or a party member loses from one read to the next (gear HP in a gear). A turn is the reads during
+     which one party slot holds the turn byte; the best turn is the most damage the enemies took in one.
+   - Won: every enemy shown is down; party down: every fighter of the party is. Bosses beaten: won fights the battle screen takes
+     for a boss fight (bossCheck: an enemy with a boss tip, or a scripted fight with 400 HP or more), or with an enemy that has a tip.
+   - Quickest win and longest fight: real time from the start of the fight to the last enemy (or the party) down, only for fights
+     seen from their start.
+   - Gold found and spent and level ups are the changes from one read to the next. A save or state loaded, or a new game, shows as
+     the play time going back, or on by more than the real time that passed (5 s to spare): counting starts again from there and the
+     jump itself is not counted.
+   - Rooms entered: each room change the MAP's own tracking confirms (track), not in the first 5 s after a load. Rooms seen: the rooms
+     the MAP knows (visited). */
+var STATS=null,stF=null,stB=null,stBt=null,stAt=0,stDirty=false,stSaved=0,stRc=false;
+var MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function stLoad(){if(STATS==null){try{STATS=JSON.parse(LS.get('stats','{}'))||{}}catch(e){STATS={}}}return STATS}
+function stAdd(k,n){var S=stLoad();S[k]=(S[k]||0)+(n==null?1:n);if(!S.since)S.since=Date.now();stDirty=true}
+function stSaveNow(){if(!stDirty||STATS==null)return;stDirty=false;stSaved=Date.now();LS.set('stats',JSON.stringify(STATS))}
+function stSaveSoon(){if(stDirty&&Date.now()-stSaved>3000)stSaveNow()}
+window.addEventListener('pagehide',stSaveNow);document.addEventListener('visibilitychange',function(){if(document.hidden)stSaveNow()});
+/* every render: fights starting and ending, a load, gold, levels, time linked */
+function statTick(linked,bt,sig){if(!linked||sig==null)return;var now=Date.now();
+ if(DIRECT&&devIsJumped()){stF=null;stB=null;stBt=null;return}
+ var pt=u32(A.PTIME),play=sig===4||sig===5||sig===6;
+ if(stB&&pt!=null&&(pt<stB.pt||(pt-stB.pt)/60>(now-stB.t)/1000+5)){stB=null;if(stF){stF.s={};stF.p={}}}   /* a load: start again from here */
+ if(bt&&stBt!==true){stF={t:now,full:stBt===false&&now-stAt<3000,s:{},p:{},ta:-1,td:0,tw:-1,won:0,lost:0,gear:false,boss:false};stAdd('f')}
+ else if(!bt&&stBt===true)statFightEnd(now);
+ stBt=bt;
+ if(play&&stAt&&now-stAt<5000)stAdd('t',now-stAt);stAt=now;
+ if(play&&pt!=null){var g=u32(A.GOLD),p=rd(A.PARTY,3)||[];
+  if(!stB){stB={pt:pt,t:now,t0:now,g:g,lv:{}};p.forEach(function(id){if(id<=10)stB.lv[id]=u8(A.CHAR+id*REC+0x62)})}
+  else{if(g!=null&&stB.g!=null&&g!==stB.g)stAdd(g>stB.g?'gi':'go',Math.abs(g-stB.g));if(g!=null)stB.g=g;
+   p.forEach(function(id){if(id>10)return;var lv=u8(A.CHAR+id*REC+0x62),o=stB.lv[id];if(lv!=null&&o!=null&&lv>o&&lv-o<10)stAdd('lv',lv-o);if(lv!=null)stB.lv[id]=lv});
+   stB.pt=pt;stB.t=now}}
+ stSaveSoon()}
+/* from the battle screen, each read: the enemies shown (battleView's list) and the party's fighters {s, id, g (in a gear), hp} */
+function statBattle(foes,pty){var f=stF;if(!f)return;var now=Date.now(),early=now-f.t<1500,act=actingSlot(),S=stLoad();
+ if(act!==f.ta){statTurn(f);f.ta=act;f.tw=act>=0?u8(A.BPID+act):-1}
+ foes.forEach(function(e){var k=e.s+'/'+(e.gear?1:0)+'/'+e.name,o=f.s[e.s];
+  if(!o||o.k!==k||early){f.s[e.s]={k:k,hp:e.hp,ko:e.ko};return}
+  var d=o.hp-e.hp;if(d>0){stAdd('dd',d);if(f.ta>=0)f.td+=d}
+  if(e.ko&&!o.ko){stAdd('k');if(!/^Enemy \d/.test(e.name)){S.kn=S.kn||{};S.kn[e.name]=(S.kn[e.name]||0)+1}if(f.tw!=null&&f.tw>=0&&f.tw<=10){S.kc=S.kc||{};S.kc[f.tw]=(S.kc[f.tw]||0)+1}}
+  o.hp=e.hp;o.ko=e.ko});
+ pty.forEach(function(p){var k=p.s+'/'+p.id+'/'+(p.g?1:0),o=f.p[p.s];if(p.g)f.gear=true;
+  if(!o||o.k!==k||early){f.p[p.s]={k:k,hp:p.hp};return}
+  var d=o.hp-p.hp;if(d>0)stAdd('dt',d);o.hp=p.hp});
+ if(early)return;
+ if(!f.boss&&(bossName||foes.some(function(e){return bossTip(e.name)})))f.boss=true;
+ if(!f.won&&!f.lost&&foes.length&&foes.every(function(e){return e.ko}))f.won=now;
+ if(!f.won&&!f.lost&&pty.length&&pty.every(function(p){return p.hp===0}))f.lost=now}
+/* the turn that just ended: the best turn if the enemies took more damage in it than in any before */
+function statTurn(f){if(f.ta>=0&&f.td>0){var S=stLoad();if(!S.bt||f.td>S.bt[0]){S.bt=[f.td,f.tw];stDirty=true}}f.td=0}
+function statFightEnd(now){var f=stF,S=stLoad();stF=null;if(!f)return;statTurn(f);if(f.gear)stAdd('fg');
+ if(f.won){stAdd('w');if(f.boss)stAdd('bw');if(f.full){var q=f.won-f.t;if(!S.qw||q<S.qw)S.qw=q}}else if(f.lost)stAdd('l');
+ if(f.full){var e=(f.won||f.lost||now)-f.t;if(e>(S.lf||0))S.lf=e}stDirty=true;stSaveNow()}
+/* from track(): a room change it has confirmed (undo: it took the last one back as a blip) */
+function statRoom(undo){if(undo){if(stRc){stAdd('re',-1);stRc=false}return}stRc=false;if(!stB||Date.now()-stB.t0<5000||DIRECT&&devIsJumped())return;stAdd('re');stRc=true}
+/* LOG > STATS */
+function statRows(){var S=stLoad(),h='',row=function(l,v,c){h+='<div class="row">'+T(l,c||'c')+'<span class="sp"></span>'+v+'</div>'},
+  n=function(x){return T(cm(x||0))},mm=function(x){if(!x)return T('-','g');var s=Math.round(x/1000);return T(Math.floor(s/60)+':'+p2(s%60))},
+  head=function(t){h+='<div class="sep"></div><div class="row">'+T(t,'y')+'</div>'},
+  most=function(o,k){return Object.keys(o||{}).sort(function(a,b){return o[b]-o[a]||(a<b?-1:1)}).slice(0,k)};
+ row('FIGHTS',n(S.f));row(' WON',n(S.w));row(' BOSSES BEATEN',n(S.bw));row(' IN GEARS',n(S.fg));row(' PARTY DOWN',n(S.l));
+ row('ENEMIES DEFEATED',n(S.k));row('DAMAGE DEALT',n(S.dd));row('DAMAGE TAKEN',n(S.dt));
+ row('BEST TURN',S.bt?T(cm(S.bt[0]))+(S.bt[1]>=0&&S.bt[1]<=10?T(' '+cname(S.bt[1]),'y'):''):T('-','g'));
+ row('QUICKEST WIN',mm(S.qw));row('LONGEST FIGHT',mm(S.lf));
+ var kn=most(S.kn,5);if(kn.length){head('MOST DEFEATED');kn.forEach(function(k){row(k.slice(0,18),n(S.kn[k]),'r')})}
+ var kc=most(S.kc,11);if(kc.length){head('FINAL BLOWS');kc.forEach(function(k){row(cname(+k),n(S.kc[k]),'w')})}
+ h+='<div class="sep"></div>';
+ row('GOLD FOUND',n(S.gi)+T(' G','y'));row('GOLD SPENT',n(S.go)+T(' G','y'));row('LEVEL UPS',n(S.lv));
+ row('ROOMS ENTERED',n(S.re));row('ROOMS SEEN',n(Object.keys(visited).length));row('TIME LINKED',T(fmtT(Math.floor((S.t||0)/1000))));
+ var d=S.since?new Date(S.since):null;
+ h+='<div class="sep"></div><div class="row">'+T('COUNTED WHILE LINK IS OPEN','g')+'</div>'+(d?'<div class="row">'+T('SINCE '+d.getDate()+' '+MONS[d.getMonth()]+' '+d.getFullYear(),'g')+'</div>':'');
+ return h}
 /* every enemy name with a picture, once, in bank order (names that are not enemies, allies and placeholders left out). Nov 2026: no
    length test, which left out Id; the junk names of bank 0 ("y", "yP" ...) all start in lower case. */
 var BALL=null;
@@ -2113,7 +2195,7 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
  var lo=document.getElementById('lost'),lsec=Date.now()-lastOk;if(booted&&!TEST&&lsec>3000&&!setOpen()){lo.style.display='flex';var lh=win(linkHelp('LINK LOST',lsec),'card');if(lo._h!==lh){lo._h=lh;lo.innerHTML=lh}}else if(lo.style.display!=='none'){lo.style.display='none';lo._h=''}
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
- recapTick(linked,sig,md);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
+ recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
  var hfl=linked&&!bt&&CFG.follow&&Date.now()-HF.flash<2500&&hintNext(),loc=!linked?'NO LINK':hfl?'HINT '+((hintSavedPage(hfl)||0)+1)+'/'+hintPages(hfl):ed?'THE END':bt?'BATTLE':inBattling()?'BATTLER':chapter()||(sig===5?'WORLD MAP':ar?ar.s:'');   /* the MAP tab names the place, so the bar names the chapter */
  var rg=linked&&!bt&&!bl&&!ed&&anyRiding(),rgt=rg?' '+T('GEAR','n'):'';   /* someone is in a Gear outside battle */
  put('loc',hfl?'<span onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y'))+rgt);   /* tap the chapter name for a story hint */
