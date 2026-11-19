@@ -214,3 +214,22 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - Checked before the build: Xenogears Dual's `link_compare.py`, 2.0.0.24 (5b81acb) against this build, drew the 228 saved states the
   same in Link's own hosts and Dual's (run in six batches), with no page errors.
 - Not yet seen live.
+
+## Next (not released yet)
+- **LOG > STATS** (Jack, 18 Nov: "a STATS page to LOG counting fights and kills, and some other fun stats"). The game itself keeps no
+  count of fights, kills or rooms (only play time, gold, levels and attack points), so Link counts them while it's linked and keeps
+  them on the device, like the log and the bestiary. A third tab beside PROGRESS and BESTIARY:
+  - fights, and of those: won, bosses beaten, in gears, party down;
+  - enemies defeated, damage dealt and taken, the best turn (the most damage the enemies took in one party member's turn, and who),
+    quickest win and longest fight (real time, only for fights Link saw from the start);
+  - the five enemies defeated most, and final blows by character;
+  - gold found and spent, level ups, rooms entered, rooms seen, time linked, and the date counting began.
+  - A save or state loaded, or a new game, is not counted: the play time going back, or jumping ahead, starts the counts again from
+    there. Nothing is counted once Dual's DEV story jump has been used, as for the log.
+  - A boss is what the battle screen already takes for one (an enemy with a boss tip, or a scripted fight with 400 HP or more),
+    or a fight with an enemy that has a tip. Jumps aren't counted: where the game marks a jump isn't known yet.
+  - Checked headless on the Gigafoot fight's RAM with bytes poked in (24 checks: damage in a turn, the best turn, damage taken,
+    kills, won, gold, a level, a room, loads, the page, kept across a reload, Link opened in the middle of a fight). Dual's
+    `link_best_test.py` still passes, and `link_compare.py` against 2.0.0.25 (ae7aabc) draws the 228 saved states the same in the
+    four hosts (the new tab label left out for it), with no page errors.
+  - Not yet seen live.
