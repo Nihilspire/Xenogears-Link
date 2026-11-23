@@ -40,6 +40,7 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .jr .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100rem,1fr));gap:4rem;padding:2rem 0}.jr .bcell{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:3rem 0;border:1rem solid #312918;background:rgba(16,8,8,.5)}.jr .bpic{height:40rem;display:flex;align-items:flex-end;justify-content:center}.jr .bcell.unk img{filter:brightness(0);opacity:.75}
 .jr .tl{position:relative;display:block;width:100%;height:5rem;border:1rem solid #8c7352;background:#100808}.jr .tl b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#9f6,#283)}.jr .tl .tk{position:absolute;top:-1rem;bottom:-1rem;width:1rem;background:#efe0b0;z-index:1}.jr .tl .dz{position:absolute;top:-2rem;bottom:-2rem;width:1rem;background:#7fd8ff;z-index:2}
 #main.scroll .card.jr>.in{align-items:stretch}
+.esub{flex:none}.esub>.in{padding:0 2rem}
 .pt{width:48rem;height:48rem;image-rendering:pixelated;flex:none;border:1rem solid #524a31;background:#100808}
 .pt.ko{filter:grayscale(1) brightness(.5)}
 .pt.dim{opacity:.6}
@@ -756,7 +757,13 @@ function equipCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','g
   h+='<div class="row">'+gt('gear_parts',g.acc[1])+gt('gear_parts',g.acc[2])+'</div>'}
  else h+='<div class="row">'+T('NO GEAR','g')+'</div>';
  return win(portrait(id)+'<div class="col">'+h+'</div>','card')}
-/* ITEMS tab: the item bag, two columns, tap for a description */
+/* EQUIP and ITEMS share the EQUIP tab (Nov 2026, Jack: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did): two
+   buttons at its top switch between them, as LOG's do, and the tab opens on the one last shown (LS 'esub'). tab is still 'equip' or
+   'items', so a saved 'items' opens EQUIP on ITEMS and everything that reads the item bag only while it shows is unchanged. */
+function eqTab(){return tab==='equip'||tab==='items'?tab:LS.get('esub','equip')==='items'?'items':'equip'}
+function esub(t){if(t===tab)return;tab=t;LS.set('tab',t);LS.set('esub',t);fullKey='';poll();last={};render()}
+function esubRow(){return win('<div class="row">'+[['equip','EQUIP'],['items','ITEMS']].map(function(t){return '<span onclick="esub(\''+t[0]+'\')">'+T(tab===t[0]?'['+t[1]+']':' '+t[1]+' ',tab===t[0]?'y':'g')+'</span>'}).join('')+'</div>','esub')}
+/* ITEMS (on the EQUIP tab): the item bag, two columns, tap for a description */
 function itemsView(){var q=rd(A.IQTY,150),ids=rd(A.IID,150);if(!q||!ids)return win(T('...','g'),'list');var h='',n=0;
  for(var i=0;i<150;i++){if(!q[i])continue;var nm=TABLES.items[ids[i]];if(!nm)continue;n++;h+='<div class="it" onclick="showDesc(\'items\','+ids[i]+','+q[i]+')">'+T(padr(nm,13))+T(pad(q[i],2),'y')+'</div>'}
  if(!n)h=empty('bag','NO ITEMS','Items you pick up or buy show here, with what each one does.');return win(h,'list')}
@@ -840,8 +847,9 @@ function wrapRow(s,col){return '<div class="row wr">'+String(s).split(' ').map(f
    loadPartyMembers). */
 function shownParty(p){var av=u16(A.PARTY-4),fm=u16(A.PARTY-2),m=av!=null&&fm!=null?av&fm:0xFFFF,o=[];for(var i=0;i<3;i++){var c=p[i];if(c==null||c>10)continue;if((m>>(c&0x1F))&1||!(m&0x7FF))o.push(c)}return o}
 function fieldView(){hwStage('field');var p=rd(A.PARTY,3);if(!p)return win(T(TEST?'...':HAS_NATIVE?'WAITING FOR GAME':'NO LINK ON THIS DEVICE','g'),'card');var ids=shownParty(p);
- if(tab==='items')return itemsView();if(tab==='map')return mapView();if(tab==='journal')return journalView();if(!ids.length)return win(empty('party','NO PARTY YET','Your party shows here once the game has loaded a save or a new game.'),'card');
- return ids.map(tab==='equip'?equipCard:statusCard).join('')}
+ if(tab==='items')return esubRow()+itemsView();if(tab==='map')return mapView();if(tab==='journal')return journalView();var er=tab==='equip'?esubRow():'';
+ if(!ids.length)return er+win(empty('party','NO PARTY YET','Your party shows here once the game has loaded a save or a new game.'),'card');
+ return er+ids.map(tab==='equip'?equipCard:statusCard).join('')}
 /* ================= battle screen =================
    Enemy names. Confirmed on the handheld (v1.7): a fight's enemies fill the enemy slots in formation order, not in the order
    of the monster bank they come from, and each slot is an unchanged copy of its bank record. So a slot is identified by what
@@ -2143,9 +2151,9 @@ var TOUR=[[null,null,'TWO SCREENS',DIRECT?'This screen follows the game as you p
  ['#clock',null,'PLAY TIME AND GOLD','Read straight from the game, always up to date.'],
  ['#gearbtn',null,'SETTINGS','Text size, all the on/off options, the 3D map and the developer tools.'],
  ['#bot .btn:nth-child(1)','status','STATUS','Your party: HP, EP, Gears and fuel. Tap a character to see their deathblows.'],
- ['#bot .btn:nth-child(2)','equip','EQUIP AND ITEMS','What everyone wears and what you carry. Tap anything to read about it.'],
+ ['#bot .btn:nth-child(2)','equip','EQUIP AND ITEMS','What everyone wears and what you carry: the two buttons at the top switch. Tap anything to read about it.'],
  ['#main','map','MAP','The room you are in: chests, gifts, doors, shops and the green guide line to the next hint. The side buttons list treasure and enemies.'],
- ['#bot .btn:nth-child(5)','journal','JOURNAL','Your progress chapter by chapter, and a bestiary of every enemy you have fought.'],
+ ['#bot .btn:nth-child(4)','journal','JOURNAL','Your progress chapter by chapter, and a bestiary of every enemy you have fought.'],
  ['#bot .btn:last-child',null,'FF',DIRECT?'Fast-forward the game. Tap again for normal speed.':'Fast-forward the emulator (RetroArch).'],
  [null,null,'ON ITS OWN','In battle, this screen shows the enemies, turn order and boss tips. In shops, it compares gear. It dims during cutscenes. Enjoy the game.']];
 var tourAt=-1,tourT=0,tourTab=null;
@@ -2215,13 +2223,13 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  else if(bl)b+=win(T('BATTLE ARENA','y')+'<span class="sp"></span>'+T('BATTLER','g'),'rew');
  else if(sh)b+=win(T(sh.k===4?'ITEM SHOP':'GEAR SHOP','y')+'<span class="sp"></span>'+T('GREEN','n')+T(': YOU HAVE ONE','g'),'rew');
  else if(bt)b+=battleTot?win(T('Rewards:','y')+'<span class="sp"></span>'+T('EXP','c')+T(pad(cm(battleTot[0]),8))+T(pad(cm(battleTot[1]),9))+T(' G','y'),'rew',CFG.dev?'onclick="showLog()"':''):'<span class="sp"></span>';
- else [['status','STATUS'],['equip','EQUIP'],['items','ITEMS'],['map','MAP'],['journal',remSize()[0]<380?'LOG':'JOURNAL']].forEach(function(t){b+=win(T(t[1],tab===t[0]?'y':'g'),'btn'+(tab===t[0]?' on':''),'onclick="setTab(\''+t[0]+'\')"')});
+ else [['status','STATUS'],[eqTab(),'EQUIP'],['map','MAP'],['journal',remSize()[0]<380?'LOG':'JOURNAL']].forEach(function(t){b+=win(T(t[1],tab===t[0]?'y':'g'),'btn'+(tab===t[0]?' on':''),'onclick="setTab(\''+t[0]+'\')"')});
  b+=win(T('FF',ffOn?'n':'w'),'btn nar'+(ffOn?' on':''),'onclick="ff()"');put('bot',b)}
 /* small arrow above the bottom bar while the EQUIP list has more below */
 function moreHint(){var m=document.getElementById('main'),e=document.getElementById('more');e.style.display=m.className==='scroll'&&m.scrollTop+m.clientHeight<m.scrollHeight-4&&!document.getElementById('app').className?'block':'none'}
 document.getElementById('main').addEventListener('scroll',moreHint);
 /* switch tab */
-function setTab(t){var ch=t!==tab;tab=t;LS.set('tab',t);fullKey='';poll();render();if(ch)fadeMain(120)}
+function setTab(t){var ch=t!==tab;tab=t;LS.set('tab',t);if(t==='equip'||t==='items')LS.set('esub',t);fullKey='';poll();render();if(ch)fadeMain(120)}
 /* v2.0.0.14: a short fade-in of the main area when the screen changes (map, battle, cutscene, tab) */
 function fadeMain(ms){var m=document.getElementById('main');if(m&&m.animate)try{m.animate([{opacity:0},{opacity:1}],{duration:ms||180,easing:'ease-out'})}catch(e){}}
 /* toggle RetroArch's fast forward */
