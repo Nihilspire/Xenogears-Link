@@ -233,3 +233,13 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
     `link_best_test.py` still passes, and `link_compare.py` against 2.0.0.25 (ae7aabc) draws the 228 saved states the same in the
     four hosts (the new tab label left out for it), with no page errors.
   - Not yet seen live.
+- **ITEMS is inside EQUIP now** (Jack, 19 Nov: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did). The bar is
+  STATUS, EQUIP, MAP, LOG (JOURNAL on wider screens) and FF. EQUIP has two buttons at its top, EQUIP and ITEMS, like LOG's, and opens
+  on the one last shown; a saved ITEMS tab opens EQUIP on ITEMS. The item bag is still read only while ITEMS shows. The tour's
+  EQUIP AND ITEMS card mentions the two buttons, and its LOG step points at the fourth button.
+  - Checked headless (18 checks: the bar, both pages, the last one remembered across tabs and a reload, an old saved ITEMS tab,
+    the tour, and the bar fitting at 320 x 240, in Dual's panel and in the 16:9 layout). Dual's page tests pass as before (its
+    rail test's two old 16:9-bar fight checks fail the same on the old page). `link_compare.py` against a658087, all 228 states in the four hosts: only the expected parts differ (the bar on
+    every tab, and the EQUIP and ITEMS pages with their button row, on 216 states; the other 12 are fights and scenes, where the
+    bar isn't shown), with no page errors.
+  - Not yet seen live.
