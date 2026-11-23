@@ -243,3 +243,28 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
     every tab, and the EQUIP and ITEMS pages with their button row, on 216 states; the other 12 are fights and scenes, where the
     bar isn't shown), with no page errors.
   - Not yet seen live.
+- **Disc 2 hints and doors** (Jack, 23 Nov: "Make fixes 1 to 5, 8", from the overnight Disc 2 story test,
+  `Disc 2 story test 2026-11-22\Findings.md` in Jack's Xenogears folder). In that test, with control, Link had a line or "you're
+  here" 74% of the time on Disc 2; these bring it to 97%.
+  - Hint 252's rooms are the Living Room (615), then the Gear Hangar (612). The talk in the Living Room after Taura calls is what
+    moves the party into the hangar, which the hangar alone couldn't route to, so the Nanoreactor Room had no line.
+  - Hint 252's text ends at "...and save."; "Enter the Nanoreactor room. Go outside to meet the Shevat envoy. Beat Vendetta with
+    System Id." moves to the front of hint 258, as all of it happens after step 252.
+  - Hint 288's rooms are Private Suite #1 (300), then 672: walking into the suite plays the talk with Elly, which moves to 672.
+    The Yggdrasil hallway had no line.
+  - World-map pages, each a green spot on the place, then its entrance, then the hint's room: hint 280 on Anima Relic 1 (then 628,
+    638), hint 283 on Anima Relic 2 (then 642, 640), hint 350 on the Merkava (then 702, 703). The spots are the middle of each
+    place in the world map program's own place table. No Disc 2 hint had a world-map page before.
+  - Doors (exits.js): the Code Terminal Room (635) to 634 and 637, at its lift; the Snowfield hideout's Main Hub (695) to the Save
+    Room (687), Snowy Hallway (692), Digger's Spot (694) and Hallway to Prison (689), and a place for its world-map exit; outside the
+    Merkava (702) a place for its world-map exit and a door to 703 at the north side. Spots where the test saw the room change,
+    checked against the arrival spots the game uses on the way back; heights from `exit_heights.js`'s rule, worked out for these
+    doors only. `doorif.js` comes out unchanged (no story tests on these doors).
+  - The Story Hint Editor is rebuilt; its arrival-spot data, read from the disc again, differs in two entries from its last build.
+  - Checked headless on the real Disc 2 image (Xenogears Dual's test build, with Disc 2 RAM from Link's test bundle): the
+    Nanoreactor Room, the Yggdrasil hallway, Anima Relic 1's entrance (a line into the dungeon), the Save Room to the hideout's
+    world-map exit, and the Merkava's outside (a line to the 703 door; on the world map the green spot on the Merkava). 98% of looks
+    with control had a line, no page errors. Dual's `route_audit.py`: hint 350's hideout leg now has a line, one-way links 131 to
+    124; the new "no line" legs are the story's scene moves (Living Room to Gear Hangar, the suite to 672).
+  - Still open: Anima Relic 2's entrance (642) has a target but no floor line (Link's floor map has the arrival area as its own
+    piece). Not yet seen live.
