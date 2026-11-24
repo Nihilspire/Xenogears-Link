@@ -233,6 +233,15 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
     `link_best_test.py` still passes, and `link_compare.py` against 2.0.0.25 (ae7aabc) draws the 228 saved states the same in the
     four hosts (the new tab label left out for it), with no page errors.
   - Not yet seen live.
+  - **Fixed 24 Nov (found by the Dual session while drawing every page):** the counters' variable had the same name as the disc's
+    price and number tables (`window.STATS`, `stats.js`) and replaced them, so every shop price showed as "?", SHOP ADVISOR showed
+    nothing, and the item, weapon, equipment and Gear part cards had no numbers and no "who can use it". It is `STCOUNT` now; the saved
+    counts are the same key and are kept. In no Link build (2.0.0.25 is older); in Xenogears Dual 0.39 to 0.42.
+    The earlier checks missed it because none of the 228 saved states is in a shop and no test opened a card.
+    Checked headless: all 54 shops on six saved rooms (324 pages) and all 649 cards are the same as in 2.0.0.25 (ae7aabc), where
+    before the fix every shop page and the 600 cards that have numbers differed; a shop of each kind opened through RAM; none of the 36
+    tables the data files make is replaced; Dual's `link_stats_test.py` passes; `link_compare.py`'s check against f9759a9 draws the 228
+    saved states the same in the four hosts, with no page errors (none of them shows a shop or a card). Not yet seen live.
 - **ITEMS is inside EQUIP now** (Jack, 19 Nov: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did). The bar is
   STATUS, EQUIP, MAP, LOG (JOURNAL on wider screens) and FF. EQUIP has two buttons at its top, EQUIP and ITEMS, like LOG's, and opens
   on the one last shown; a saved ITEMS tab opens EQUIP on ITEMS. The item bag is still read only while ITEMS shows. The tour's
