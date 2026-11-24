@@ -1769,12 +1769,13 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
      the play time going back, or on by more than the real time that passed (5 s to spare): counting starts again from there and the
      jump itself is not counted.
    - Rooms entered: each room change the MAP's own tracking confirms (track), not in the first 5 s after a load. Rooms seen: the rooms
-     the MAP knows (visited). */
-var STATS=null,stF=null,stB=null,stBt=null,stAt=0,stDirty=false,stSaved=0,stRc=false;
+     the MAP knows (visited).
+   The counters are STCOUNT, not STATS: stats.js keeps the disc's prices and item numbers in window.STATS. */
+var STCOUNT=null,stF=null,stB=null,stBt=null,stAt=0,stDirty=false,stSaved=0,stRc=false;
 var MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-function stLoad(){if(STATS==null){try{STATS=JSON.parse(LS.get('stats','{}'))||{}}catch(e){STATS={}}}return STATS}
+function stLoad(){if(STCOUNT==null){try{STCOUNT=JSON.parse(LS.get('stats','{}'))||{}}catch(e){STCOUNT={}}}return STCOUNT}
 function stAdd(k,n){var S=stLoad();S[k]=(S[k]||0)+(n==null?1:n);if(!S.since)S.since=Date.now();stDirty=true}
-function stSaveNow(){if(!stDirty||STATS==null)return;stDirty=false;stSaved=Date.now();LS.set('stats',JSON.stringify(STATS))}
+function stSaveNow(){if(!stDirty||STCOUNT==null)return;stDirty=false;stSaved=Date.now();LS.set('stats',JSON.stringify(STCOUNT))}
 function stSaveSoon(){if(stDirty&&Date.now()-stSaved>3000)stSaveNow()}
 window.addEventListener('pagehide',stSaveNow);document.addEventListener('visibilitychange',function(){if(document.hidden)stSaveNow()});
 /* every render: fights starting and ending, a load, gold, levels, time linked */
