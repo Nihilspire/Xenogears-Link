@@ -30,7 +30,7 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
 - Windows: `windows/build.sh 2.0.0.N`
   - Gives `windows/dist/Xenogears Link 2.0.0.N (folder).zip`, the unpacked app zipped.
   - Hand Jack the folder zip, not the portable exe: Windows Defender flags the exe.
-- Versions have four parts and keep rising (latest built: 2.0.0.25). Version code = A·1e6 + B·1e4 + C·100 + D (`build.sh` works it out).
+- Versions have four parts and keep rising (latest built: 2.0.0.26). Version code = A·1e6 + B·1e4 + C·100 + D (`build.sh` works it out).
 - Every build:
   - add an entry to `docs/Release notes 2.0.md`;
   - commit with a clear message and push to `origin main` (github.com/Nihilspire/Xenogears-Link);

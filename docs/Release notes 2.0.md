@@ -215,7 +215,14 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
   same in Link's own hosts and Dual's (run in six batches), with no page errors.
 - Not yet seen live.
 
-## Next (not released yet)
+## 2.0.0.26 (26 Nov 2026)
+
+Brings Link's own apps up to Xenogears Dual's page (Link 9253e67): LOG > STATS, ITEMS inside EQUIP, the Disc 2 hints and doors, the shop
+prices and card numbers back, and RESET ALL clearing what the app has recorded.
+
+- Built from a clean copy of 9253e67 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears Dual:
+  1752 page files, the same set as 2.0.0.25. Android: the same signing key as 2.0.0.25, versionCode 2000026. The APK's and the Windows
+  zip's page files are the same, and match 9253e67 apart from the version line. Not yet tried on a device or PC.
 - **LOG > STATS** (Jack, 18 Nov: "a STATS page to LOG counting fights and kills, and some other fun stats"). The game itself keeps no
   count of fights, kills or rooms (only play time, gold, levels and attack points), so Link counts them while it's linked and keeps
   them on the device, like the log and the bestiary. A third tab beside PROGRESS and BESTIARY:
