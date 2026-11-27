@@ -277,3 +277,13 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
     124; the new "no line" legs are the story's scene moves (Living Room to Gear Hangar, the suite to 672).
   - Still open: Anima Relic 2's entrance (642) has a target but no floor line (Link's floor map has the arrival area as its own
     piece). Not yet seen live.
+- **RESET ALL clears what the app has recorded too** (Jack, 26 Nov: resetting "doesn't seem to actually reset everything"; the journal,
+  the bestiary, LOG > STATS and the rooms seen were still there). It put the switches back only. Now it also clears the journal, the
+  bestiary, the stats, the rooms and floors seen on the map, the disc 1 time, the welcome-back time, the hint page and the tab each page was
+  left on. Kept: the link (host and port), THE END's signed runs, and the tour as done. Its card is called RESET ALL (it said RESET
+  SETTINGS) and says what goes and what stays. Nothing is written once RESET is tapped, until the page has reloaded: the stats are saved
+  again as a page closes, which would have put them back.
+  - Checked headless in Dual's bridge and Link's Android bridge, with every kind of record in storage and the stats holding an unsaved
+    count: after RESET nothing recorded or set is left, the link, signed runs and tour are kept, and once linked again only the room the save
+    is in is seen, the bestiary is empty, the stats start from zero and the journal holds the save's chapter. Without the write guard the
+    stats came back. The card fits at SIZE 80, 100 and 120. Not yet seen live.

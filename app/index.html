@@ -2275,11 +2275,17 @@ var SETC=(function(){try{return JSON.parse(LS.get('setc','{}'))||{}}catch(e){ret
 function setHd(t){var sh=!!SETC[t];return '</div><div class="sgrp'+(sh?' shut':'')+'"><div class="opt sethd" onclick="setTog(\''+t+'\')">'+T((sh?'+ ':'- ')+t,'y')+'</div>'}
 function setTog(t){if(SETC[t])delete SETC[t];else SETC[t]=1;LS.set('setc',JSON.stringify(SETC));lastSet='';drawSet()}
 function devTap(){if(CFG.dev||DIRECT)return;   /* Xenogears Dual: the Konami code on the controller (with Dual's menu open) unlocks DEV instead */if(++devTaps>=5){devTaps=0;sv('dev','1')}else{lastSet='';drawSet()}}
-/* RESET: every switch back to how the app ships; the link (host, port), your notes and the journal are kept */
+/* RESET ALL: every switch back to how the app ships, and everything the app has recorded cleared (Jack, 26 Nov: it kept the journal,
+   the bestiary, LOG > STATS and the rooms seen, which he expected it to clear). Kept: the link (host, port), THE END's signed runs, and the
+   tour as done. TRACK_KEYS: the journal, the bestiary, the stats, rooms and floors seen, the disc 1 time, the welcome-back time, the hint
+   page, the story snapshot's last one, and the tab, sub-tab and zoom each page was left on. */
 var SET_KEYS=['mode','poll','fast','dot','intro','dev','scale','maprot','plan','hdot','tre','gift','enl','hint','exits','places','x3d','xeye','route','follow','advise','boss','smooth','sky','enc','turns','seq','dball','xlog','rps','speed','quiet','map3d','map3eye','setc'];
-function setReset(){popup('<div class="row">'+T('RESET SETTINGS','y')+'</div><div class="sep"></div>'+wrap('Every switch goes back to how the app ships. The link (host and port), the journal, the bestiary and your notes are kept.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join('')
+var TRACK_KEYS=['jlog','best','stats','visited','layers','d1time','seen','hintpg','snapprev','tab','esub','jsub','mapzoom'];
+function setReset(){popup('<div class="row">'+T('RESET ALL','y')+'</div><div class="sep"></div>'+wrap('Every switch goes back to how the app ships, and what the app has recorded is cleared: the journal, the bestiary, the stats and the rooms seen on the map. Kept: the link (host and port) and the signed runs. Game saves are not touched.',30).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join('')
  +'<div class="row" style="height:16rem">'+chip('CANCEL',false,'event.stopPropagation();closePop()')+'<span class="sp"></span>'+chip('RESET',true,'event.stopPropagation();setResetGo()')+'</div>',240);document.getElementById('pop').style.zIndex=6}
-function setResetGo(){SET_KEYS.forEach(function(k){try{localStorage.removeItem('xg_'+k)}catch(e){}});location.reload()}
+/* nothing may be written once the keys are gone: the stats are saved again on pagehide (stSaveNow), and a poll before the reload could
+   note a room or a fight, so LS.set does nothing from here until the page has reloaded */
+function setResetGo(){LS.set=function(){};stDirty=false;SET_KEYS.concat(TRACK_KEYS).forEach(function(k){try{localStorage.removeItem('xg_'+k)}catch(e){}});location.reload()}
 function drawSet(){var h='<div class="opt">'+T('SETTINGS','y')+'<span class="sp"></span>'+chip('CLOSE',false,'closeSet()')+'</div>'
   +'<div class="opt">'+T('Lit = on. Tap a switch to change it.','g')+'</div><div>';
  /* v2.0.0.20: one chip per switch (lit = on), related switches on one row, instead of an ON / OFF pair per line */
