@@ -223,6 +223,9 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 - Built from a clean copy of 9253e67 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears Dual:
   1752 page files, the same set as 2.0.0.25. Android: the same signing key as 2.0.0.25, versionCode 2000026. The APK's and the Windows
   zip's page files are the same, and match 9253e67 apart from the version line. Not yet tried on a device or PC.
+- Checked before the build: Xenogears Dual's `link_compare.py`, 3f899ef (Dual 0.43's page) against 9253e67, run in six batches of 38: all
+  228 saved states the same in the four hosts, with no page errors. Each step since 2.0.0.25 was compared when it was made (see each
+  entry above).
 - **LOG > STATS** (Jack, 18 Nov: "a STATS page to LOG counting fights and kills, and some other fun stats"). The game itself keeps no
   count of fights, kills or rooms (only play time, gold, levels and attack points), so Link counts them while it's linked and keeps
   them on the device, like the log and the bestiary. A third tab beside PROGRESS and BESTIARY:
