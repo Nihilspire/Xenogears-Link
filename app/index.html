@@ -1125,6 +1125,12 @@ function offField(s,hp,name){if(!actorHidden(s,name)){seenOut[s]=Date.now();if(D
 /* Names the bank tables get wrong. Bart's unwinnable gear fight with Grahf in the desert uses the 99999-HP record of the Rankar bank
    (bank 11 record 0, the same unwinnable record as Fei's Rankar fight), so with Bart fighting and Fei not, it is Grahf. */
 function fixFoe(nm,e,pty){if(nm.n==='Rankar Dragon'&&e.mhp>=99000&&pty.indexOf(3)>=0&&pty.indexOf(0)<0){nm.n='Grahf';nm.p=['55_0',37,59]}}
+/* Names the game hasn't said yet at this point in the story (name: the first story step it is said). Until then the battle screen shows
+   the enemy as Enemy N, so no name, tip, bestiary card or stats line gives it away. Id: the red Gear in Fei's flashback in Fatima Castle
+   (story step 73, room 161's scene battle; Jack, 28 Nov: "in the flash back it shows Id, which would be a spoiler"). The game first says
+   the name at step 145, Citan's "He is... Id." in room 290, the same scene that sets step 145. */
+var SPOIL={'Id':145};
+function spoilAt(n,st){var at=n&&SPOIL.hasOwnProperty(n)?SPOIL[n]:0;return at&&(st==null?u16(A.STORY)|0:st)<at}
 function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[],live=rd(A.BLIVE,11),anyLive=false,s;var ptyIds=[];for(s=0;s<3;s++){var pq=u8(A.BPID+s);if(pq!=null&&pq<=10)ptyIds.push(pq)}
  for(s=3;s<11;s++)if(live&&live[s])anyLive=true;
  for(s=3;s<11;s++){var b=A.BSLOT+s*BREC,hp=u16(b+0x4C),mhp=u16(b+0x4E),ghp=u32(b+REC+0x60),gm=u32(b+REC+0x64);if(hp==null){fp.push(null);continue}
@@ -1134,7 +1140,7 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[
     Dragon in Blackmoon Forest becomes a gear-sized fighter once Citan brings Weltall: new HP and stats, no record fits, "Enemy 1") */
  names=names.map(function(nm,i){var k=i+3;if(nm&&nm.n){slotMem[k]=nm;return nm}var m=slotMem[k];return m&&fp[i]?{n:m.n,st:nm&&nm.st||0,p:nm&&nm.p||m.p,hide:nm&&nm.hide}:nm});
  /* only slots the game marks as in the fight; if that marker reads empty for every slot, fall back to anything with HP */
- all.forEach(function(e){if(!e.mhp)return;if(anyLive&&!live[e.s])return;var nm=names[e.s-3];if(nm.hide||ALLY[nm.n])return;fixFoe(nm,e,ptyIds);e.name=nm.n||('Enemy '+(e.s-2));
+ all.forEach(function(e){if(!e.mhp)return;if(anyLive&&!live[e.s])return;var nm=names[e.s-3];if(nm.hide||ALLY[nm.n])return;fixFoe(nm,e,ptyIds);e.name=nm.n&&!spoilAt(nm.n)?nm.n:'Enemy '+(e.s-2);
   /* full HP = the enemy's starting HP: from its bank record when known, and never less than the most HP seen on it this fight */
   var fk=e.s+'/'+e.mhp+'/'+fp[e.s-3].x;hpSeen[fk]=Math.max(hpSeen[fk]||0,e.hp);blogNote(e.s,e.name,e.hp,e.mhp,e.st,e.rm);e.ko=e.st==null?e.hp===0:(e.st&0x8000)!==0;e.mhp=Math.min(e.mhp,Math.max(hpSeen[fk],nm.st||0))||e.mhp;ens.push(e)});
  /* a flagged enemy waits only if nothing of the same name is on the field: in a group of the same gear (three Rapid Fires, the
@@ -1716,6 +1722,8 @@ function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}cat
    whose HP the entry has, when the EXP and gold are some record's of that name (not the recomp's EXP or gold boosts) and the records
    with that HP all give the same. */
 function bestFix(){if(!window.ENEMIES||!window.TABLES)return;var ch=false;
+ /* a card for a name met before the game said it (Id from the flashback, recorded up to 2.0.0.26): gone */
+ Object.keys(BEST).forEach(function(k){if(spoilAt(k,BEST[k].s|0)){delete BEST[k];ch=true}});
  Object.keys(BEST).forEach(function(k){var o=BEST[k],own=false,real=false,fit={},nf=0;
   ENEMIES.forEach(function(b){b.n.forEach(function(n,i){if(n!==k)return;var st=b.l[i][1]||b.l[i][0],mx=b.h[i][1]||b.h[i][0];if(!st&&!mx)return;
    var xg=b.x[i]===o.x&&b.g[i]===o.g,hp=o.h===st||o.h===mx;if(xg)real=true;if(xg&&hp)own=true;

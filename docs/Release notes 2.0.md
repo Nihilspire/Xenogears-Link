@@ -313,3 +313,15 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     win, the page). `link_compare.py`, 2508404 against this: all 228 saved states the same in the four hosts, no page errors. Dual's
     `link_stats_test.py` passes but for two checks that go into and out of its fight by loading another save's RAM, a play time jump,
     which no longer counts as a fight seen from its start. Not yet seen live.
+- **Id isn't named before the game names him** (Jack, 28 Nov: "in the flash back it shows Id, which would be a spoiler"). After the
+  Ramsus fight in Fatima Castle (story step 73), Fei's flashback plays as two scene battles (rooms 161 and 160). In the first, the
+  battle screen listed the red Gear as "Id", with the tip for the later Id boss fight (whose story range began at 0) and its rewards,
+  and the bestiary kept an Id card. The game first says the name at step 145 (Citan, "He is... Id.", in room 290's scene that sets
+  step 145). Until then the battle screen shows that enemy as Enemy N, so there's no name, tip, bestiary card or MOST DEFEATED line. A
+  card for Id recorded before step 145 (from the flashback) is dropped when the bestiary loads. The list of such names (`SPOIL`) has
+  only Id for now.
+  - Checked headless on RAM from the flashback, made on Xenogears Dual's core from the hint study's step-72 state (8 checks: no Id
+    and no tip at step 73, the old card dropped and others kept, the name back at step 145, a card from step 200 kept). Dual's
+    `link_best_test.py` passes. Not yet seen live.
+  - Seen on the way, not changed: the second flashback scene shows a "Rankar Dragon" with 99,999 HP and the Rankar Dragon's tip (the
+    game's stand-in record for that scene).
