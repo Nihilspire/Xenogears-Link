@@ -297,3 +297,19 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     count: after RESET nothing recorded or set is left, the link, signed runs and tour are kept, and once linked again only the room the save
     is in is seen, the bestiary is empty, the stats start from zero and the journal holds the save's chapter. Without the write guard the
     stats came back. The card fits at SIZE 80, 100 and 120. Not yet seen live.
+
+## Next (not released yet)
+
+- **LOG > STATS: QUICKEST WIN and LONGEST FIGHT in game time** (Jack, 28 Nov, a photo from the Pocket Duo: LONGEST FIGHT 377:44, read as
+  377 hours; it was minutes and seconds, about 6 h 18 m, still impossible). The times were real time from a fight's start to its end, so a
+  handheld put to sleep in the middle of a fight counted the hours it slept, and fast-forward made fights look shorter than they were.
+  - They are now the game's own play time (0x80059488, 60 a second), which counts in battle as in rooms (checked on Xenogears Dual's
+    headless core: +600 for 600 frames in Jack's Weltall fight state, idle and with buttons) and stops whenever the emulator stops.
+  - A fight with a save or state loaded in it, or one loaded straight into, is counted but not timed.
+  - The old two numbers (real time) are dropped when the stats load: the rows show "-" until the next fight Link sees from its start.
+    The other counts are kept. An hour or more shows as hours (1:02:03).
+  - Checked headless on the Gigafoot fight's RAM with the play time moved as a running game moves it (19 checks: the old numbers dropped,
+    a 3 s win, a fight left 7 s with 1 s of game time, a load in a fight, a state loaded into a fight, fast-forward, a fight left with no
+    win, the page). `link_compare.py`, 2508404 against this: all 228 saved states the same in the four hosts, no page errors. Dual's
+    `link_stats_test.py` passes but for two checks that go into and out of its fight by loading another save's RAM, a play time jump,
+    which no longer counts as a fight seen from its start. Not yet seen live.
