@@ -1763,8 +1763,10 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
      which one party slot holds the turn byte; the best turn is the most damage the enemies took in one.
    - Won: every enemy shown is down; party down: every fighter of the party is. Bosses beaten: won fights the battle screen takes
      for a boss fight (bossCheck: an enemy with a boss tip, or a scripted fight with 400 HP or more), or with an enemy that has a tip.
-   - Quickest win and longest fight: real time from the start of the fight to the last enemy (or the party) down, only for fights
-     seen from their start.
+   - Quickest win and longest fight: game time, the play time's frames (0x80059488, 60 a second; it counts in battle too) from the
+     start of the fight to the last enemy (or the party) down, or to its end, only for fights seen from their start with no load
+     in them. Until 28 Nov they were real time (qw, lf), so a fight left asleep on a handheld counted the hours it slept (Jack's
+     LONGEST FIGHT 377:44) and fast-forward made fights look short; those two old numbers are dropped when the stats load.
    - Gold found and spent and level ups are the changes from one read to the next. A save or state loaded, or a new game, shows as
      the play time going back, or on by more than the real time that passed (5 s to spare): counting starts again from there and the
      jump itself is not counted.
@@ -1773,7 +1775,9 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
    The counters are STCOUNT, not STATS: stats.js keeps the disc's prices and item numbers in window.STATS. */
 var STCOUNT=null,stF=null,stB=null,stBt=null,stAt=0,stDirty=false,stSaved=0,stRc=false;
 var MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-function stLoad(){if(STCOUNT==null){try{STCOUNT=JSON.parse(LS.get('stats','{}'))||{}}catch(e){STCOUNT={}}}return STCOUNT}
+function stLoad(){if(STCOUNT==null){try{STCOUNT=JSON.parse(LS.get('stats','{}'))||{}}catch(e){STCOUNT={}}
+  if(STCOUNT.qw!=null||STCOUNT.lf!=null){delete STCOUNT.qw;delete STCOUNT.lf;stDirty=true}}   /* real-time fight times from before 28 Nov */
+ return STCOUNT}
 function stAdd(k,n){var S=stLoad();S[k]=(S[k]||0)+(n==null?1:n);if(!S.since)S.since=Date.now();stDirty=true}
 function stSaveNow(){if(!stDirty||STCOUNT==null)return;stDirty=false;stSaved=Date.now();LS.set('stats',JSON.stringify(STCOUNT))}
 function stSaveSoon(){if(stDirty&&Date.now()-stSaved>3000)stSaveNow()}
@@ -1782,8 +1786,9 @@ window.addEventListener('pagehide',stSaveNow);document.addEventListener('visibil
 function statTick(linked,bt,sig){if(!linked||sig==null)return;var now=Date.now();
  if(DIRECT&&devIsJumped()){stF=null;stB=null;stBt=null;return}
  var pt=u32(A.PTIME),play=sig===4||sig===5||sig===6;
- if(stB&&pt!=null&&(pt<stB.pt||(pt-stB.pt)/60>(now-stB.t)/1000+5)){stB=null;if(stF){stF.s={};stF.p={}}}   /* a load: start again from here */
- if(bt&&stBt!==true){stF={t:now,full:stBt===false&&now-stAt<3000,s:{},p:{},ta:-1,td:0,tw:-1,won:0,lost:0,gear:false,boss:false};stAdd('f')}
+ var ld=false;   /* a load: start again from here; a fight it lands in, or happens in, isn't timed */
+ if(stB&&pt!=null&&(pt<stB.pt||(pt-stB.pt)/60>(now-stB.t)/1000+5)){ld=true;stB=null;if(stF){stF.s={};stF.p={};stF.full=false}}
+ if(bt&&stBt!==true){stF={t:now,pt:pt,full:stBt===false&&now-stAt<3000&&pt!=null&&!ld,s:{},p:{},ta:-1,td:0,tw:-1,won:0,lost:0,ep:null,gear:false,boss:false};stAdd('f')}
  else if(!bt&&stBt===true)statFightEnd(now);
  stBt=bt;
  if(play&&stAt&&now-stAt<5000)stAdd('t',now-stAt);stAt=now;
@@ -1806,24 +1811,27 @@ function statBattle(foes,pty){var f=stF;if(!f)return;var now=Date.now(),early=no
   var d=o.hp-p.hp;if(d>0)stAdd('dt',d);o.hp=p.hp});
  if(early)return;
  if(!f.boss&&(bossName||foes.some(function(e){return bossTip(e.name)})))f.boss=true;
- if(!f.won&&!f.lost&&foes.length&&foes.every(function(e){return e.ko}))f.won=now;
- if(!f.won&&!f.lost&&pty.length&&pty.every(function(p){return p.hp===0}))f.lost=now}
+ if(!f.won&&!f.lost&&foes.length&&foes.every(function(e){return e.ko})){f.won=now;f.ep=u32(A.PTIME)}
+ if(!f.won&&!f.lost&&pty.length&&pty.every(function(p){return p.hp===0})){f.lost=now;f.ep=u32(A.PTIME)}}
 /* the turn that just ended: the best turn if the enemies took more damage in it than in any before */
 function statTurn(f){if(f.ta>=0&&f.td>0){var S=stLoad();if(!S.bt||f.td>S.bt[0]){S.bt=[f.td,f.tw];stDirty=true}}f.td=0}
 function statFightEnd(now){var f=stF,S=stLoad();stF=null;if(!f)return;statTurn(f);if(f.gear)stAdd('fg');
- if(f.won){stAdd('w');if(f.boss)stAdd('bw');if(f.full){var q=f.won-f.t;if(!S.qw||q<S.qw)S.qw=q}}else if(f.lost)stAdd('l');
- if(f.full){var e=(f.won||f.lost||now)-f.t;if(e>(S.lf||0))S.lf=e}stDirty=true;stSaveNow()}
+ if(f.won){stAdd('w');if(f.boss)stAdd('bw')}else if(f.lost)stAdd('l');
+ /* game time in ms (qg, lg): play time frames from the start to the last enemy or the party down, else to the end */
+ var pe=f.won||f.lost?f.ep:u32(A.PTIME),e=f.full&&pe!=null&&f.pt!=null?Math.round((pe-f.pt)*1000/60):0;
+ if(e>0){if(f.won&&(!S.qg||e<S.qg))S.qg=e;if(e>(S.lg||0))S.lg=e}
+ stDirty=true;stSaveNow()}
 /* from track(): a room change it has confirmed (undo: it took the last one back as a blip) */
 function statRoom(undo){if(undo){if(stRc){stAdd('re',-1);stRc=false}return}stRc=false;if(!stB||Date.now()-stB.t0<5000||DIRECT&&devIsJumped())return;stAdd('re');stRc=true}
 /* LOG > STATS */
 function statRows(){var S=stLoad(),h='',row=function(l,v,c){h+='<div class="row">'+T(l,c||'c')+'<span class="sp"></span>'+v+'</div>'},
-  n=function(x){return T(cm(x||0))},mm=function(x){if(!x)return T('-','g');var s=Math.round(x/1000);return T(Math.floor(s/60)+':'+p2(s%60))},
+  n=function(x){return T(cm(x||0))},mm=function(x){if(!x)return T('-','g');var s=Math.round(x/1000);return T((s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60))},
   head=function(t){h+='<div class="sep"></div><div class="row">'+T(t,'y')+'</div>'},
   most=function(o,k){return Object.keys(o||{}).sort(function(a,b){return o[b]-o[a]||(a<b?-1:1)}).slice(0,k)};
  row('FIGHTS',n(S.f));row(' WON',n(S.w));row(' BOSSES BEATEN',n(S.bw));row(' IN GEARS',n(S.fg));row(' PARTY DOWN',n(S.l));
  row('ENEMIES DEFEATED',n(S.k));row('DAMAGE DEALT',n(S.dd));row('DAMAGE TAKEN',n(S.dt));
  row('BEST TURN',S.bt?T(cm(S.bt[0]))+(S.bt[1]>=0&&S.bt[1]<=10?T(' '+cname(S.bt[1]),'y'):''):T('-','g'));
- row('QUICKEST WIN',mm(S.qw));row('LONGEST FIGHT',mm(S.lf));
+ row('QUICKEST WIN',mm(S.qg));row('LONGEST FIGHT',mm(S.lg));
  var kn=most(S.kn,5);if(kn.length){head('MOST DEFEATED');kn.forEach(function(k){row(k.slice(0,18),n(S.kn[k]),'r')})}
  var kc=most(S.kc,11);if(kc.length){head('FINAL BLOWS');kc.forEach(function(k){row(cname(+k),n(S.kc[k]),'w')})}
  h+='<div class="sep"></div>';
