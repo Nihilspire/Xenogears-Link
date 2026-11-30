@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LOG > STORY's recaps (app/www/story.js) as a text file to edit by hand, and back.
+"""LOG > RECAP's recaps (app/www/story.js; the page was called STORY at first) as a text file to edit by hand, and back.
   python3 story_text.py export OUT.txt     story.js -> text
   python3 story_text.py import IN.txt      text -> story.js, after checking it (--dry: check and show the changes only)
 The text: a "## N Title (steps a to b)" line heads each chapter, then one sentence a line, "[step] sentence". The step is the first
@@ -8,7 +8,7 @@ starting with # are notes and are ignored, as are blank lines."""
 import json, os, re, sys
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app', 'www')
 OKCH = re.compile(r"^[A-Za-z0-9 .,!?'\":()&/%+-]*$")
-HEAD = """# Xenogears Link: the recaps in LOG > STORY, one chapter after another.
+HEAD = """# Xenogears Link: the recaps in LOG > RECAP, one chapter after another.
 # Edit the sentences as you like: change, add or remove lines. Keep each chapter's "##" line as it is.
 # Each sentence line is "[step] sentence". The step is the story step from which that sentence shows while the chapter is the
 # current one (so it must not show anything the player hasn't seen yet); a finished chapter shows every sentence. Steps go up
@@ -67,7 +67,7 @@ def parse(path):
 
 def write(got):
     rows = ['%s:%s' % (json.dumps(str(st)), json.dumps(got.get(i, []), ensure_ascii=True, separators=(',', ':'))) for i, st, title, end in chapters()]
-    js = ('/* Chapter recaps for LOG > STORY: chapter\'s first story step (as in chapters.js) -> [[from, sentence]...], one chapter a line.\n'
+    js = ('/* Chapter recaps for LOG > RECAP: chapter\'s first story step (as in chapters.js) -> [[from, sentence]...], one chapter a line.\n'
           '   A sentence shows once the story step is at or past its from, and all of them once the chapter is over. Written from the game\'s\n'
           '   own lines (the room scripts\' dialogue around each story step, pulled from Weltall\'s dumps), not from memory: only what the\n'
           '   player has seen by then, and only letters the app\'s font has (A-Z a-z 0-9 . , ! ? \' " : - ( ) & / % +).\n'
