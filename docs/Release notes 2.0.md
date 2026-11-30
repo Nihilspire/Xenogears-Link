@@ -300,6 +300,11 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 
 ## Next (not released yet)
 
+- **LOG's page row stays in view** (found by Xenogears Dual's smoke test, 29 Nov). STORY scrolls to the current chapter, which hid the
+  PROGRESS / STORY / BESTIARY / STATS row, and the next page opened at the same scroll, so BESTIARY and STATS opened with their tops
+  hidden. The row now stays at the top while a page scrolls (with its line under it), and a page opens at its top (STORY still goes to
+  NOW). Unscrolled, LOG's four pages are pixel for pixel as before (6 states, 24 screens); STORY's checks, 93 now, pass. Not yet seen live.
+
 - **The step-96 desert fight isn't called Grahf** (Jack, 29 Nov, from his Pocket Duo's slots 2 and 3 on Dual 0.46: "Save state 2 shows
   a fight with Id and Ramsus, but its lists as Grahf. Save state 3 is later in the fight with same issue"). The fight after Fei's
   rampage in the Aveh desert (room 192's battle, on to room 287; Bart in the party, Fei not) uses the Rankar bank's 99999-HP record,
@@ -307,7 +312,8 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
   rooms around the fight (187, 190, 192) have no Grahf in them. It is now named Id, so before story step 145 it shows as Enemy 1 with
   no tip or card, as in the Fatima Castle flashback. A Grahf card with 99999 HP (from this fight) is dropped when the bestiary loads;
   a real Grahf card (6,666 HP) is kept. The party panel still shows Bart and the Brigandier, which is what the game's battle RAM holds
-  there. Checked headless on Jack's two states (11 checks; the old page fails 7 of them). Not yet seen live.
+  there. Checked headless on Jack's two states (11 checks; the old page fails 7 of them), and `link_compare.py` 90cd536 against
+  7d3ffeb: all 228 saved states the same in the four hosts, no page errors. Not yet seen live.
 
 - **LOG > STORY, a recap of each chapter** (Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
   with indication of current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet

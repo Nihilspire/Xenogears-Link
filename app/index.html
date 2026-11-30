@@ -40,6 +40,8 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .jr .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100rem,1fr));gap:4rem;padding:2rem 0}.jr .bcell{display:flex;flex-direction:column;align-items:center;gap:2rem;padding:3rem 0;border:1rem solid #312918;background:rgba(16,8,8,.5)}.jr .bpic{height:40rem;display:flex;align-items:flex-end;justify-content:center}.jr .bcell.unk img{filter:brightness(0);opacity:.75}
 .jr .tl{position:relative;display:block;width:100%;height:5rem;border:1rem solid #8c7352;background:#100808}.jr .tl b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#9f6,#283)}.jr .tl .tk{position:absolute;top:-1rem;bottom:-1rem;width:1rem;background:#efe0b0;z-index:1}.jr .tl .dz{position:absolute;top:-2rem;bottom:-2rem;width:1rem;background:#7fd8ff;z-index:2}
 #main.scroll .card.jr>.in{align-items:stretch}
+/* LOG's page row stays in view while a page scrolls, with the line under it (the same size as the row and .sep it replaces) */
+.jr .jtab{position:sticky;top:0;z-index:3;background:#0c0c22;height:11rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1rem solid #524a31}
 .esub{flex:none}.esub>.in{padding:0 2rem}
 .pt{width:48rem;height:48rem;image-rendering:pixelated;flex:none;border:1rem solid #524a31;background:#100808}
 .pt.ko{filter:grayscale(1) brightness(.5)}
@@ -1739,7 +1741,8 @@ function bestFix(){if(!window.ENEMIES||!window.TABLES)return;var ch=false;
   if(own||!real||nf!==1)return;var f=fit[Object.keys(fit)[0]],by=[];for(var j=0;j<12;j+=2)by.push(parseInt(f.d.substr(j,2),16));
   o.x=f.x;o.g=f.g;o.d=dropsOf(by).map(function(d){return [d.n,d.p]});ch=true});
  if(ch)LS.set('best',JSON.stringify(BEST))}
-function jsub(k){JSUB=k;LS.set('jsub',k);last={};render()}
+/* a LOG page opens at its top (STORY then goes to NOW), not where the last page was scrolled to */
+function jsub(k){JSUB=k;LS.set('jsub',k);last={};stSeen=0;var m=document.getElementById('main');if(m)m.scrollTop=0;render()}
 /* called every render in a room: a chapter not logged yet is logged with the play time and the party's average level */
 function journalTick(){if(u32(A.SIG)!==4||DIRECT&&devIsJumped())return;var v=u16(A.STORY),c=window.CHAPTERS;if(v==null||!c||v>353)return;jload();var ci=-1;for(var i=0;i<c.length&&c[i][0]<=v;i++)ci=i;if(ci<0||JLOG[ci])return;
  var pt=u32(A.PTIME),p=shownParty(rd(A.PARTY,3)||[]),lv=0,n=0;p.forEach(function(id){var ch=readChar(A.CHAR+id*REC);if(ch&&ch.lv){lv+=ch.lv;n++}});if(pt==null||!n)return;
@@ -1753,7 +1756,7 @@ function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();v
   var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
   if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
-function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['story','STORY'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
+function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'+[['prog','PROGRESS'],['story','STORY'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
  if(JSUB==='prog'){var pct=v==null?0:Math.min(100,Math.round(v*100/350)),ci=-1;for(var i=0;i<c.length&&v!=null&&c[i][0]<=v;i++)ci=i;var pt=u32(A.PTIME);
   h+='<div class="row">'+T(v!=null&&v>=249?'DISC 2':'DISC 1','c')+T('  '+(ci>=0?c[ci][1]:'-'))+'<span class="sp"></span>'+T(pct+'%','n')+'</div>';
