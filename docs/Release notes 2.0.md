@@ -300,6 +300,15 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 
 ## Next (not released yet)
 
+- **The step-96 desert fight isn't called Grahf** (Jack, 29 Nov, from his Pocket Duo's slots 2 and 3 on Dual 0.46: "Save state 2 shows
+  a fight with Id and Ramsus, but its lists as Grahf. Save state 3 is later in the fight with same issue"). The fight after Fei's
+  rampage in the Aveh desert (room 192's battle, on to room 287; Bart in the party, Fei not) uses the Rankar bank's 99999-HP record,
+  and a rule from the first version renamed that to Grahf, with Grahf's tip, picture and a bestiary card. The red Gear is Id, and the
+  rooms around the fight (187, 190, 192) have no Grahf in them. It is now named Id, so before story step 145 it shows as Enemy 1 with
+  no tip or card, as in the Fatima Castle flashback. A Grahf card with 99999 HP (from this fight) is dropped when the bestiary loads;
+  a real Grahf card (6,666 HP) is kept. The party panel still shows Bart and the Brigandier, which is what the game's battle RAM holds
+  there. Checked headless on Jack's two states (11 checks; the old page fails 7 of them). Not yet seen live.
+
 - **LOG > STORY, a recap of each chapter** (Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
   with indication of current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet
   appear as ????? and cannot be tapped. tapping the name in the lsit will pop up a short summary of the chapter"). Not yet seen live.

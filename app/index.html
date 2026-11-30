@@ -1123,9 +1123,14 @@ function actorHidden(s,name){var a=actorObj(s);if(a==null)return false;var ac=u3
 function actorFlagRead(s){var a=ptr(u32(A.BACT+4*s));return a!=null&&u32(a+0xAC)!=null&&u32(a+0x3C)!=null}   /* the flag has really been read (not just unknown yet) */
 function offField(s,hp,name){if(!actorHidden(s,name)){seenOut[s]=Date.now();if(Date.now()-bstart<3000&&actorFlagRead(s))startOut[s]=1;return false}
  if(startOut[s]&&hp>0)return false;return !(seenOut[s]&&Date.now()-seenOut[s]<1000)}
-/* Names the bank tables get wrong. Bart's unwinnable gear fight with Grahf in the desert uses the 99999-HP record of the Rankar bank
-   (bank 11 record 0, the same unwinnable record as Fei's Rankar fight), so with Bart fighting and Fei not, it is Grahf. */
-function fixFoe(nm,e,pty){if(nm.n==='Rankar Dragon'&&e.mhp>=99000&&pty.indexOf(3)>=0&&pty.indexOf(0)<0){nm.n='Grahf';nm.p=['55_0',37,59]}}
+/* Names the bank tables get wrong. The fight in the desert at story step 96 with Bart in the party and Fei not (room 192's battle,
+   BattleThenMap #12 on to room 287) uses the 99999-HP record of the Rankar bank (bank 11 record 0, the same unwinnable record as
+   Fei's Rankar fight): its enemy is the red Gear, Id. Up to 2.0.0.26 this named it Grahf (Jack, 29 Nov, from his Pocket Duo's slots 2
+   and 3: "Save state 2 shows a fight with Id and Ramsus, but its lists as Grahf"; in battle the field word reads 192, then 287). The
+   rooms around it (187, 190, 192) have no Grahf: Ramsus asks Bart about Fei, someone asks "You strong?", and after the battle come
+   Ramsus' "I still have one arm!!" and Miang's "That mad dog seems to have a new toy". Grahf's own records have 6,666 HP. The game
+   says Id's name at step 145, so here it shows as Enemy N (SPOIL). */
+function fixFoe(nm,e,pty){if(nm.n==='Rankar Dragon'&&e.mhp>=99000&&pty.indexOf(3)>=0&&pty.indexOf(0)<0){nm.n='Id';nm.p=['51_0',35,58]}}
 /* Names the game hasn't said yet at this point in the story (name: the first story step it is said). Until then the battle screen shows
    the enemy as Enemy N, so no name, tip, bestiary card or stats line gives it away. Id: the red Gear in Fei's flashback in Fatima Castle
    (story step 73, room 161's scene battle; Jack, 28 Nov: "in the flash back it shows Id, which would be a spoiler"). The game first says
@@ -1725,6 +1730,8 @@ function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}cat
 function bestFix(){if(!window.ENEMIES||!window.TABLES)return;var ch=false;
  /* a card for a name met before the game said it (Id from the flashback, recorded up to 2.0.0.26): gone */
  Object.keys(BEST).forEach(function(k){if(spoilAt(k,BEST[k].s|0)){delete BEST[k];ch=true}});
+ /* a Grahf card from the step-96 desert fight, which up to 2.0.0.26 was named Grahf (fixFoe): Grahf's own records have 6,666 HP */
+ if(BEST.Grahf&&BEST.Grahf.h>=99000){delete BEST.Grahf;ch=true}
  Object.keys(BEST).forEach(function(k){var o=BEST[k],own=false,real=false,fit={},nf=0;
   ENEMIES.forEach(function(b){b.n.forEach(function(n,i){if(n!==k)return;var st=b.l[i][1]||b.l[i][0],mx=b.h[i][1]||b.h[i][0];if(!st&&!mx)return;
    var xg=b.x[i]===o.x&&b.g[i]===o.g,hp=o.h===st||o.h===mx;if(xg)real=true;if(xg&&hp)own=true;
