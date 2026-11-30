@@ -170,6 +170,7 @@ html.panelonly #railBtn svg{width:12rem;height:12rem}
 <script src="desc.js"></script>
 <script src="areas.js"></script>
 <script src="chapters.js"></script>
+<script src="story.js"></script>
 <script src="gearparts.js"></script>
 <script src="plan.js"></script>
 <script src="levels.js"></script>
@@ -1712,10 +1713,10 @@ function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hint
  var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
 /* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
-   chapter began, logged by the app as it sees them), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
+   chapter began, logged by the app as it sees them), STORY (Nov 2026: every chapter, with a recap of those played), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
    and STATS (Nov 2026: fights, kills, damage, gold, rooms, counted by the app while linked). The log, the bestiary and the stats are kept
    in this device's storage, not in the game's save, so loading an older save does not remove anything. */
-var JSUB=(function(v){return v==='best'||v==='stat'?v:'prog'})(LS.get('jsub','prog')),JLOG=null,BEST=null,bestNow={};
+var JSUB=(function(v){return v==='best'||v==='stat'||v==='story'?v:'prog'})(LS.get('jsub','prog')),JLOG=null,BEST=null,bestNow={};
 function jload(){if(JLOG==null){try{JLOG=JSON.parse(LS.get('jlog','{}'))||{}}catch(e){JLOG={}}}if(BEST==null){try{BEST=JSON.parse(LS.get('best','{}'))||{}}catch(e){BEST={}}bestFix()}}
 /* Nov 2026: up to 2.0.0.24 an entry took its HP from the strongest fight but EXP, gold and drops from the latest, so a name that is
    several enemies (three Hobgobs, two Sand Sharks) could show a mix no enemy has: HP 60 with 2 EXP. Put back the numbers of the record
@@ -1745,7 +1746,7 @@ function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();v
   var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
   if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
-function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
+function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['prog','PROGRESS'],['story','STORY'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div><div class="sep"></div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
  if(JSUB==='prog'){var pct=v==null?0:Math.min(100,Math.round(v*100/350)),ci=-1;for(var i=0;i<c.length&&v!=null&&c[i][0]<=v;i++)ci=i;var pt=u32(A.PTIME);
   h+='<div class="row">'+T(v!=null&&v>=249?'DISC 2':'DISC 1','c')+T('  '+(ci>=0?c[ci][1]:'-'))+'<span class="sp"></span>'+T(pct+'%','n')+'</div>';
@@ -1755,11 +1756,38 @@ function journalView(){hwStage('journal');jload();var h='<div class="row">'+[['p
   for(var k2=ci;k2>=0;k2--){var lg=JLOG[k2];h+='<div class="row">'+T(padr(c[k2][1],22),k2===ci?'y':'w')+'<span class="sp"></span>'+(lg?T(fmtT(lg[0]),'g')+T('  LV','c')+T(pad(lg[1],3)):T('-','g'))+'</div>'}
   for(var k3=ci+1;k3<Math.min(c.length,ci+4);k3++)h+='<div class="row">'+T('???','g')+'</div>'}
  else if(JSUB==='stat')h+=statRows();
+ else if(JSUB==='story')h+=storyRows(v,c);
  else{/* v2.0.1: a grid of every enemy in the game with its battle sprite, in the order the game's banks hold them; one not met yet is a
      black silhouette named ??? */
   var L=bestAll(),met=0;L.forEach(function(e){if(BEST[e.n])met++});h+='<div class="row">'+T('MET','c')+T(' '+met+' / '+L.length)+'<span class="sp"></span>'+T('TAP FOR DETAILS','g')+'</div>';
   h+='<div class="bgrid">'+L.map(function(e){var o=BEST[e.n];return '<div class="bcell'+(o?'':' unk')+'"'+(o?' onclick="bestPop(\''+e.n.replace(/'/g,"\\'")+'\')"':'')+'><div class="bpic">'+sprImg(e.p,56,40)+'</div>'+T(o?e.n.slice(0,15):'???',o?'w':'g')+'</div>'}).join('')+'</div>'}
  return win('<div class="col" style="gap:0;padding:0 2rem">'+h+'</div>','card jr')}
+/* ================= STORY (Nov 2026; Jack: "a story recap tab in LOG. It can be called Story. It lists the chapters, with indication of
+   current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet appear as ?????
+   and cannot be tapped. tapping the name in the list will pop up a short summary of the chapter") =================
+   Every chapter of CHAPTERS in order, by the game's story step now (so an older save hides the later ones again): the chapters
+   reached are named and can be tapped, the one the story is in is yellow with NOW, the rest are ????? and can't be tapped.
+   STORY (story.js): chapter's first step -> its recap as sentences, each with the first story step at which what it says has
+   happened. A finished chapter shows them all, the current one only those its step has reached. The recaps were written from the
+   game's own lines (the room scripts' dialogue around each story step), not from memory. */
+var stSeen=0,stCi=-2;
+/* the chapter the story step v is in (-1: none); a step past 353 isn't the story (the log's rule too), so it shows nothing */
+function storyAt(v,c){var ci=-1;for(var i=0;i<c.length&&v!=null&&v<=353&&c[i][0]<=v;i++)ci=i;return ci}
+function storyRows(v,c){var ci=storyAt(v,c),h='<div class="row">'+T('CHAPTER','c')+T(' '+(ci>=0?ci+1:'-')+' / '+c.length)+'<span class="sp"></span>'+T(ci>=0?'TAP TO RECAP':'','g')+'</div>';
+ for(var k=0;k<c.length;k++){
+  if(k===0||c[k][0]===249)h+='<div class="sep"></div><div class="row">'+T(k?'DISC 2':'DISC 1','c')+'</div>';
+  var now=k===ci,seen=k<=ci;
+  h+='<div class="row"'+(now?' id="stnow"':'')+(seen?' onclick="storyPop('+k+')"':'')+'>'+T(pad(k+1,2)+' ','g')+T(seen?c[k][1]:'?????',now?'y':seen?'w':'g')+'<span class="sp"></span>'+(now?T('NOW','y'):'')+'</div>'}
+ /* coming back to the tab, or when the chapter changes (another save loaded), the list is scrolled to the chapter the story is in */
+ var t=Date.now();if(ci>=0&&(t-stSeen>1500||ci!==stCi))setTimeout(function(){var e=document.getElementById('stnow'),m=document.getElementById('main');if(!e||!m)return;
+  var mr=m.getBoundingClientRect(),sc=mr.height/m.offsetHeight||1;   /* rects are scaled with the app, scrollTop isn't */
+  m.scrollTop+=(e.getBoundingClientRect().top-mr.top)/sc-(m.clientHeight-e.offsetHeight)/2},0);stSeen=t;stCi=ci;
+ return h}
+function storyPop(k){var c=window.CHAPTERS||[],v=u16(A.STORY),ci=storyAt(v,c);if(k<0||k>ci||!c[k])return;
+ var end=k+1<c.length?c[k+1][0]:354,done=v>=end,S=(window.STORY||{})[c[k][0]]||[],txt=S.filter(function(s){return done||v>=s[0]}).map(function(s){return s[1]}).join(' ');
+ var h='<div class="row">'+T(pad(k+1,2)+' ','g')+T(c[k][1],'y')+'<span class="sp"></span>'+(done?'':T('SO FAR','g'))+'</div><div class="sep"></div>';
+ if(txt)wrap(txt,30).forEach(function(l){h+='<div class="row">'+T(l)+'</div>'});else h+='<div class="row">'+T(done?'No recap for this one.':'This chapter has just begun.','g')+'</div>';
+ popup(h,250)}
 /* ================= STATS (Nov 2026; Jack: "a STATS page to LOG counting fights and kills, and some other fun stats") =================
    The game keeps no tally of fights, kills or rooms (only play time, gold, levels and attack points), so the app counts them itself
    while it is linked, and keeps them in this device's storage like the log and the bestiary.

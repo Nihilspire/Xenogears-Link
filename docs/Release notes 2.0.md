@@ -300,6 +300,24 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 
 ## Next (not released yet)
 
+- **LOG > STORY, a recap of each chapter** (Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
+  with indication of current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet
+  appear as ????? and cannot be tapped. tapping the name in the lsit will pop up a short summary of the chapter"). Not yet seen live.
+  - A fourth LOG page between PROGRESS and BESTIARY: all 68 chapters (the save titles in `chapters.js`) under DISC 1 and DISC 2. The
+    chapters reached are named, the one the story is in is yellow with NOW, and the list scrolls to it; the rest are ????? and can't be
+    tapped. It goes by the game's story step now, so loading an older save hides the later chapters again.
+  - Tapping a chapter pops up its recap (`app/www/story.js`, 2 to 4 sentences). Each sentence has the first story step at which what
+    it says has happened: a finished chapter shows all of it, the current one only what the story has reached ("SO FAR"), or "This
+    chapter has just begun."
+  - The recaps were written from the game's own lines: the room scripts' dialogue around each story step (Weltall's dumps), with the
+    hints' notes, chapter by chapter, using only what the player has seen by then and names only once the game has shown them.
+  - To edit the recaps as text: `tools/story/story_text.py export <file>` and `import <file>` (it checks the steps, the order and the
+    letters, and `--dry` shows the changes first).
+  - Checked headless (88 checks): the tab at story steps 0 to 353 and 400 (counts of ?????, no later chapter named, NOW, the scroll,
+    tapping finished, current and unplayed chapters, "SO FAR") and the tab row and the longest recap at 360x640, 480x320 and
+    1280x720. `link_compare.py` style, 1097f69 against this, all 228 saved states in the four hosts: LOG's new STORY label is the only
+    difference (864 state/host pairs; the other 48 are fights and cutscenes, where LOG isn't drawn), no page errors.
+
 - **LOG > STATS: QUICKEST WIN and LONGEST FIGHT in game time** (Jack, 28 Nov, a photo from the Pocket Duo: LONGEST FIGHT 377:44, read as
   377 hours; it was minutes and seconds, about 6 h 18 m, still impossible). The times were real time from a fight's start to its end, so a
   handheld put to sleep in the middle of a fight counted the hours it slept, and fast-forward made fights look shorter than they were.
