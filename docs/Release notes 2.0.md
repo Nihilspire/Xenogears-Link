@@ -298,7 +298,26 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     is in is seen, the bestiary is empty, the stats start from zero and the journal holds the save's chapter. Without the write guard the
     stats came back. The card fits at SIZE 80, 100 and 120. Not yet seen live.
 
-## Next (not released yet)
+## 2.0.0.27 (30 Nov 2026)
+
+Brings Link's own apps up to Xenogears Dual 0.48's page (Link b1f6e47). New in Link's own apps:
+- LOG > RECAP;
+- QUICKEST WIN and LONGEST FIGHT in game time;
+- Id not named before the game names him;
+- the step-96 desert fight no longer called Grahf;
+- LOG's page row staying in view.
+
+The save-state page (the first entry) is Xenogears Dual's only.
+
+- Built from a clean copy of b1f6e47 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
+  Dual, unchanged since 2.0.0.26: 1753 page files, 2.0.0.26's plus `story.js`. Only `index.html` changed and `story.js` is new.
+  - Android: the same signing key as 2.0.0.26 (3665…f62d), versionCode 2000027, 13,200,257 bytes. Its app code (`classes.dex`) is
+    2.0.0.26's.
+  - Windows: a folder zip of 127,593,129 bytes, with page files the same as the APK's.
+  - Both match b1f6e47 apart from the version line. Not yet tried on a device or PC.
+- Checked before the build: Xenogears Dual's `link_compare.py`, c520ea5 against b1f6e47 in Link's own hosts (the test kit and the
+  Android bridge), run in six batches of 38. All 228 saved states were the same, with no page errors. Each step since 2.0.0.26 was compared
+  in all four hosts when it was made (see each entry below). Dual's page tests pass on b1f6e47 (Dual ffa4851).
 
 - **Xenogears Dual only: SETTINGS > SAVE STATES is its own page of four cards** (30 Nov, the save-state guide every Dual now
   follows, `Dual Playbook\12-save-states.md`; Jack's rules: "Have it cap at 4, with tap to confirm or overwrite. Each save state
