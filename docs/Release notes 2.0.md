@@ -320,6 +320,8 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     chapter has just begun."
   - The recaps were written from the game's own lines: the room scripts' dialogue around each story step (Weltall's dumps), with the
     hints' notes, chapter by chapter, using only what the player has seen by then and names only once the game has shown them.
+  - Jack edited the recaps the same day (53 chapters changed: shorter, clearer, some names and events added); LINK fixed spelling and
+    punctuation only (22 spots) and imported them.
   - To edit the recaps as text: `tools/story/story_text.py export <file>` and `import <file>` (it checks the steps, the order and the
     letters, and `--dry` shows the changes first).
   - Checked headless (88 checks): the tab at story steps 0 to 353 and 400 (counts of ?????, no later chapter named, NOW, the scroll,
