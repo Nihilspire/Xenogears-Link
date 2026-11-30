@@ -1,4 +1,4 @@
-/* Chapter recaps for LOG > STORY: chapter's first story step (as in chapters.js) -> [[from, sentence]...], one chapter a line.
+/* Chapter recaps for LOG > RECAP: chapter's first story step (as in chapters.js) -> [[from, sentence]...], one chapter a line.
    A sentence shows once the story step is at or past its from, and all of them once the chapter is over. Written from the game's
    own lines (the room scripts' dialogue around each story step, pulled from Weltall's dumps), not from memory: only what the
    player has seen by then, and only letters the app's font has (A-Z a-z 0-9 . , ! ? ' " : - ( ) & / % +).

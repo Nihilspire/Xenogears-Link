@@ -1720,7 +1720,7 @@ function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hint
  var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
 /* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
-   chapter began, logged by the app as it sees them), STORY (Nov 2026: every chapter, with a recap of those played), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
+   chapter began, logged by the app as it sees them), RECAP (Nov 2026: every chapter, with a recap of those played), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
    and STATS (Nov 2026: fights, kills, damage, gold, rooms, counted by the app while linked). The log, the bestiary and the stats are kept
    in this device's storage, not in the game's save, so loading an older save does not remove anything. */
 var JSUB=(function(v){return v==='best'||v==='stat'||v==='story'?v:'prog'})(LS.get('jsub','prog')),JLOG=null,BEST=null,bestNow={};
@@ -1741,7 +1741,7 @@ function bestFix(){if(!window.ENEMIES||!window.TABLES)return;var ch=false;
   if(own||!real||nf!==1)return;var f=fit[Object.keys(fit)[0]],by=[];for(var j=0;j<12;j+=2)by.push(parseInt(f.d.substr(j,2),16));
   o.x=f.x;o.g=f.g;o.d=dropsOf(by).map(function(d){return [d.n,d.p]});ch=true});
  if(ch)LS.set('best',JSON.stringify(BEST))}
-/* a LOG page opens at its top (STORY then goes to NOW), not where the last page was scrolled to */
+/* a LOG page opens at its top (RECAP then goes to NOW), not where the last page was scrolled to */
 function jsub(k){JSUB=k;LS.set('jsub',k);last={};stSeen=0;var m=document.getElementById('main');if(m)m.scrollTop=0;render()}
 /* called every render in a room: a chapter not logged yet is logged with the play time and the party's average level */
 function journalTick(){if(u32(A.SIG)!==4||DIRECT&&devIsJumped())return;var v=u16(A.STORY),c=window.CHAPTERS;if(v==null||!c||v>353)return;jload();var ci=-1;for(var i=0;i<c.length&&c[i][0]<=v;i++)ci=i;if(ci<0||JLOG[ci])return;
@@ -1756,7 +1756,7 @@ function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();v
   var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
   if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
-function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'+[['prog','PROGRESS'],['story','STORY'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div>';
+function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'+[['prog','PROGRESS'],['story','RECAP'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
  if(JSUB==='prog'){var pct=v==null?0:Math.min(100,Math.round(v*100/350)),ci=-1;for(var i=0;i<c.length&&v!=null&&c[i][0]<=v;i++)ci=i;var pt=u32(A.PTIME);
   h+='<div class="row">'+T(v!=null&&v>=249?'DISC 2':'DISC 1','c')+T('  '+(ci>=0?c[ci][1]:'-'))+'<span class="sp"></span>'+T(pct+'%','n')+'</div>';
@@ -1772,9 +1772,10 @@ function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'
   var L=bestAll(),met=0;L.forEach(function(e){if(BEST[e.n])met++});h+='<div class="row">'+T('MET','c')+T(' '+met+' / '+L.length)+'<span class="sp"></span>'+T('TAP FOR DETAILS','g')+'</div>';
   h+='<div class="bgrid">'+L.map(function(e){var o=BEST[e.n];return '<div class="bcell'+(o?'':' unk')+'"'+(o?' onclick="bestPop(\''+e.n.replace(/'/g,"\\'")+'\')"':'')+'><div class="bpic">'+sprImg(e.p,56,40)+'</div>'+T(o?e.n.slice(0,15):'???',o?'w':'g')+'</div>'}).join('')+'</div>'}
  return win('<div class="col" style="gap:0;padding:0 2rem">'+h+'</div>','card jr')}
-/* ================= STORY (Nov 2026; Jack: "a story recap tab in LOG. It can be called Story. It lists the chapters, with indication of
+/* ================= RECAP (Nov 2026; Jack: "a story recap tab in LOG. It can be called Story. It lists the chapters, with indication of
    current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet appear as ?????
-   and cannot be tapped. tapping the name in the list will pop up a short summary of the chapter") =================
+   and cannot be tapped. tapping the name in the list will pop up a short summary of the chapter"; built as STORY, renamed the same
+   day: "Rename STORY to RECAP". Inside it is still 'story': JSUB, the saved jsub, storyRows, story.js) =================
    Every chapter of CHAPTERS in order, by the game's story step now (so an older save hides the later ones again): the chapters
    reached are named and can be tapped, the one the story is in is yellow with NOW, the rest are ????? and can't be tapped.
    STORY (story.js): chapter's first step -> its recap as sentences, each with the first story step at which what it says has

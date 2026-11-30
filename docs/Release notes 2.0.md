@@ -315,7 +315,8 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
   there. Checked headless on Jack's two states (11 checks; the old page fails 7 of them), and `link_compare.py` 90cd536 against
   7d3ffeb: all 228 saved states the same in the four hosts, no page errors. Not yet seen live.
 
-- **LOG > STORY, a recap of each chapter** (Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
+- **LOG > RECAP, a recap of each chapter** (built as STORY; renamed the same day, Jack: "Rename STORY to RECAP". The notes below
+  say STORY where they were written before that. Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
   with indication of current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet
   appear as ????? and cannot be tapped. tapping the name in the lsit will pop up a short summary of the chapter"). Not yet seen live.
   - A fourth LOG page between PROGRESS and BESTIARY: all 68 chapters (the save titles in `chapters.js`) under DISC 1 and DISC 2. The
