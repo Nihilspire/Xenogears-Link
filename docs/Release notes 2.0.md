@@ -300,6 +300,22 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 
 ## Next (not released yet)
 
+- **Xenogears Dual only: SETTINGS > SAVE STATES is its own page of four cards** (30 Nov, the save-state guide every Dual now
+  follows, `Dual Playbook\12-save-states.md`; Jack's rules: "Have it cap at 4, with tap to confirm or overwrite. Each save state
+  should have a picture with it."). SETTINGS keeps a SAVE STATES row, a SAVE / LOAD button and the newest save, and the page has
+  SLOT 1 to 4 in a 2x2 grid, each with:
+  - the picture, whole, in its own shape (4:3, or 16:9 when it was saved with Widescreen on), or a dim EMPTY frame, or the
+    logo, dimmed, when a used slot has no picture;
+  - SLOT n and the local time (TODAY 14:05, YESTERDAY 9:12, NOV 3 14:05);
+  - SAVE and LOAD. SAVE on an empty slot saves at once. SAVE on a used slot, and LOAD, turn red and read SURE?, the line under the
+    cards says "Tap again to save over slot 2." or "Tap again to load slot 2. Play since then is lost.", and a second tap acts.
+    LOAD on an empty slot is dim. A tap on another button moves the arm there; BACK or 3 seconds clears it.
+  - After a save the page stays, with SAVED TO SLOT n; after a load the sheet closes and LOADED SLOT n shows for 3 seconds.
+    SAVE FAILED and LOAD FAILED in red.
+  - The CANCEL / SAVE pop-up and the 32x24 cropped pictures are gone. The page has a d-pad cursor (`stKey`; arrow keys, Enter and
+    Escape in a browser), for when Dual sends its controller there.
+  Fits without scrolling on the Pocket Duo's lower screen (640x480: 197 of 208 rem used), the Thor's (413x360) and the panel layout.
+  A headless test drove every rule (64 checks). Public Link's apps don't show any of it. Not yet seen on a device.
 - **LOG's page row stays in view** (found by Xenogears Dual's smoke test, 29 Nov). STORY scrolls to the current chapter, which hid the
   PROGRESS / STORY / BESTIARY / STATS row, and the next page opened at the same scroll, so BESTIARY and STATS opened with their tops
   hidden. The row now stays at the top while a page scrolls (with its line under it), and a page opens at its top (STORY still goes to
