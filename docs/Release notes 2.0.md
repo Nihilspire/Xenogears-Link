@@ -494,3 +494,15 @@ Dual's own.
     - and three more like these.
   - `link_compare.py`, e972b17 against this, all 228 states in the four hosts: one state differs (ram_gd, a fight where a character has
     no deathblows yet: the empty list's new text), no page errors. The tour, SIZE and save-state tests and STORY's 93 checks pass.
+- **Story hints and recaps, wording** (Jack, 4 Dec, asked whether to check them too: "Yes, check them"). There are 46 hint pages in 29
+  hints and 26 recap sentences, each listed before and after in `Hint and recap wording 2026-12-04.md` in Jack's Xenogears folder. Only
+  the wording changed: no story facts, steps, rooms, green spots or the order of a hint's pages.
+  - **Seven hints showed a gap where they had a semicolon:** the game font has no ";", so "in the desert; head northwest" read "in the
+    desert  head northwest". They now use ":" or ", and". `glyph_scan`: every letter of the hints, recaps, chapter names and the
+    page's own text is in the font now.
+  - Each hint has the same number of pages as before (pages split at ". " and stand for rooms and HSPLIT's sentence numbers), and the
+    same "?" (not yet checked) marks. Its longest page went from 129 letters to 115.
+  - The recaps are in the past tense throughout ("Fei discovers" is now "Fei found", "a Gear battle erupts" is now "broke out"). A
+    dangling phrase is fixed ("On his way down the Mountain Path, a Gear battle..."), and capitals made consistent (Gear, red Gear,
+    gate generators). They went in through `tools/story/story_text.py import`, which checks steps, order, letters and length.
+  - The Story Hint Editor is rebuilt; only its hint text line changed. STORY's 93 checks pass.
