@@ -466,8 +466,8 @@ var lastTry=0;
    (v2.0.0.20: the option list that used to follow was the same as SETTINGS). With it switched off the app opens on the plain logo
    and START button; either way nothing is read until START is pressed. */
 /* v2.0: what the app does, a line each, at the top of the start screen's list */
-var START_ABOUT=[['STATUS','Party, gears, HP and fuel live'],['EQUIP','Gear, deathblows, descriptions'],['MAP','Room maps, chests, doors, shops'],['HINTS','Next story step and guide line'],
- ['BATTLE','Enemies, turn order, boss tips'],['SHOPS','Prices and what beats your gear'],['JOURNAL','Story progress and bestiary'],['3D','Rooms in 3D and EYE (SETTINGS)']];
+var START_ABOUT=[['STATUS','Party, HP, fuel and deathblows'],['EQUIP','Equipment and items, explained'],['MAP','Room maps, chests, doors, shops'],['HINTS','Next story step and guide line'],
+ ['BATTLE','Enemies, turn order, boss tips'],['SHOPS','Prices and what beats your gear'],['JOURNAL','Story recaps, bestiary, stats'],['3D','Rooms in 3D and EYE (SETTINGS)']];
 /* the first-launch screen: how to link, what the app does, START */
 function startScreen(){var h='<div class="st-top"><img class="st-logo" src="img/title.png"><div class="st-how">'
   +'<div class="row">'+T('Xenogears Link','y')+'<span class="sp"></span>'+T(VERSION,'g')+'</div>'
@@ -478,9 +478,9 @@ function startScreen(){var h='<div class="st-top"><img class="st-logo" src="img/
   +'<div class="row">'+T('4 ','y')+T('Run the game, tap START')+'</div>'
   +'<div class="row">'+T('PC: ','c')+T('XenogearsRecomp with Link','g')+'</div></div></div>';
  var o='<div class="row">'+T('A SECOND SCREEN FOR XENOGEARS','y')+'</div>';
- wrap('A utility that hooks with the emulator to display useful information.',40).forEach(function(l){o+='<div class="row">'+T(l,'g')+'</div>'});
+ wrap('It reads the game from the emulator and shows what helps as you play.',40).forEach(function(l){o+='<div class="row">'+T(l,'g')+'</div>'});
  START_ABOUT.forEach(function(a){o+='<div class="row">'+T(padr(a[0],8),'c')+T(a[1])+'</div>'});
- o+='<div class="row" style="height:13rem"></div><div class="row">'+T('Every switch is in ','g')+T('SETTINGS','c')+T(', and tap names','g')+'</div><div class="row">'+T('and the map for details.','g')+'</div>';
+ o+='<div class="row" style="height:13rem"></div><div class="row">'+T('Every switch is in ','g')+T('SETTINGS','c')+T('. Tap names','g')+'</div><div class="row">'+T('and the map for details.','g')+'</div>';
  h+=win(o,'st-win');
  h+='<div class="st-bot"><span class="st-side" onclick="openSet()">'+T('SETTINGS','g')+'</span>'+win(T('START','y'),'btn boot','onclick="bootStart()"')
   +'<span class="st-side" onclick="sv(\'intro\',\''+(CFG.intro?0:1)+'\')"><span class="st-box'+(CFG.intro?' on':'')+'"></span>'+T('SHOW AT START',CFG.intro?'w':'g')+'</span></div>';
@@ -698,7 +698,7 @@ function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';
  var x=e.getContext('2d');x.drawImage(c,0,0);x.font='bold 30px monospace';x.fillStyle='#c8bfa0';x.textAlign='right';x.textBaseline='bottom';x.fillText(ts,e.width-16,e.height-10);
  h.push({date:ts.slice(0,10),clock:ts.slice(11),ts:ts,d:END.d,sig:e.toDataURL('image/png')});h=h.slice(-20);
  var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt){END.msg='Could not save.';sigState();return}
- END.saved=true;END.ts=ts;END.msg='Saved. SIGNED RUNS in settings.';sigState()}
+ END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.';sigState()}
 function endClose(){if(END)END.closed=true;sigPen=null;last={};render()}
 /* SIGNED RUNS (settings): each saved THE END, newest first, with its play time and signature */
 function hallShow(){var L=hallRead().slice().reverse(),o='<div class="row">'+T('SIGNED RUNS','y')+'<span class="sp"></span>'+T(L.length+' SAVED','g')+'</div><div class="sep"></div><div class="hall">';
@@ -1004,8 +1004,8 @@ function statusTag(s){var l=statusList(s);if(!l.length)return '';return '<span s
 var BOSSTIP=[
  ['Rankar Dragon','Fei barely scratches it alone. Heal and hold on until Citan brings Weltall, then use 30-fuel attacks.'],
  ['Rankar R','Easy: 30-fuel attacks and Level 1 combos.'],
- ['Wyrm','Shrugs off normal hits. Build to Level 1 with 10-fuel attacks and combo, or use Guided Shot about three times.'],
- ['Calamity','Its missiles hit for about 500 near the end. Best frames, engines and armor first, Wild Smile, then 30-fuel attacks and combos.'],
+ ['Wyrm','Shrugs off normal hits. Build to Attack Level 1 with 10-fuel attacks, then combo, or use Guided Shot about three times.'],
+ ['Calamity','Its missiles hit for about 500 near the end. Fit your best frames, engines and armor before it. Open with Wild Smile, then 30-fuel attacks and combos.'],
  ['Swordknight','Hits hard, so take it out first. 30-fuel attacks and combos, Booster and a Frame HP if needed.'],
  ['Swordknight R','Hits Weltall hard, take it out quickly. Booster, and a Frame HP if HP runs low.'],
  ['Aegisknight','Very high defense. 30-fuel attacks and Level 1 combos, two combos usually do it.'],
@@ -1017,13 +1017,13 @@ var BOSSTIP=[
  ['Schpariel','Open with Wild Smile. Ground Breaker hits for 250-300 and Electric lowers defense.'],
  ['Gonzalez','He goes berserk only after a deathblow. Inner Healing if Fei gets low.'],
  ['Big Joe','The crowd heals him and throws cans. Charge to 28 AP and finish him in one combo.'],
- ['Scud','Heals himself 200 HP. A 28 AP combo or three Guided Shots win. Poison Guard stops his poison.'],
- ['Dan','SuperBeam hits for 80-90 but is rare, heal right after. Deathblows do the rest.'],
+ ['Scud','He heals himself for 200 HP. A 28 AP combo or three Guided Shots win. Poison Guard stops his poison.'],
+ ['Dan','SuperBeam hits for 80-90 but is rare: heal right after it. Deathblows do the rest.'],
  ['Wiseman','You cannot hit him and he never attacks. Wait a few turns.',0,100],
  ['Wiseman','Win or lose, it does not matter. A 28 AP combo can win it.',101,999],
  ['Ramsus','Never attack him in Mirror Stance. Defend or heal until it ends, then a 28 AP combo.',0,100],
  ['Ramsus','Never attack on Mirror Predict or Counter: charge or heal until he uses Nereid Cyclone on his own. Booster.',101,170],
- ['Ramsus','Miang heals him, so burst him: three Level 2 or 3 combos in a row. Wyvern hits one gear for about 1500.',171,999],
+ ['Ramsus','Miang heals him, so beat him fast: three Level 2 or 3 combos in a row. Wyvern hits one gear for about 1500.',171,999],
  ['Hecht','When it mounts the big cannon in front of Dominia, beat it fast: Super Aerod hits both gears for 1000-1500.'],
  ['Dominia','When the Hecht mounts its big cannon, beat her fast: Super Aerod hits both gears for 1000-1500.',0,140],
  ['Dominia','Kill her quickly. Use Booster, she is very agile. 10-fuel attacks land better.',141,280],
@@ -1045,10 +1045,10 @@ var BOSSTIP=[
  ['Bladegash','Very agile, Booster is a must. 10-fuel attacks land better than 30. With Marinebasher, Flare Rod on Vierge.'],
  ['Giant Wels','High defense: Billy\'s 20-fuel attack works. Each Ether spell makes it stronger but lowers its defense.'],
  ['Tolone','Hits hardest: take her first. Billy\'s Holy Light keeps the party up.',0,200],
- ['Tolone','Earth deathblows (Chikei, Rumble Earth, Terra Charge, Land Break). Third, after Kelvena and Seraphita.',201,999],
+ ['Tolone','Earth deathblows (Chikei, Rumble Earth, Terra Charge, Land Break). Beat her third, after Kelvena and Seraphita.',201,999],
  ['Seraphita','Fewer HP than Tolone. Billy\'s Holy Light and Rosesols keep you going.',0,200],
- ['Seraphita','Steals EP. Water deathblows (Suikei, Crystal Water, Aqua Frost, Tornado), second after Kelvena.',201,999],
- ['Kelvena','The healer: first. Fire deathblows (Kakei, Haze of Fire, Thermo Thump, Prominence).'],
+ ['Seraphita','Steals EP. Water deathblows (Suikei, Crystal Water, Aqua Frost, Tornado), beat her second, after Kelvena.',201,999],
+ ['Kelvena','The healer: beat her first. Fire deathblows (Kakei, Haze of Fire, Thermo Thump, Prominence).'],
  ['Alkanshel','Invincible until Jessie breaks the barrier, so charge until then. Mass Limit halves HP. Fuel runs tight.'],
  ['Seibzehn','Easy. Finish it with Level 1 combos once it starts healing.'],
  ['Solaris Guard','Use Vierge: Aerods clear the Guards, then fuel attacks on the Littlefoots.'],
@@ -1064,7 +1064,7 @@ var BOSSTIP=[
  ['Skyghene','Take it out first. Booster.'],
  ['Grandgrowl','After Skyghene: 30-fuel attacks and Level 1 combos.'],
  ['Crescens','30-fuel attacks often miss: use 10-fuel attacks and Level 1 combos with Booster.'],
- ['Executioner','Kill her first: a party-wide attack and an instant kill.'],
+ ['Executioner','Kill her first: she has a party-wide attack and an instant kill.'],
  ['Grahf','Beat the Executioner first, then your strongest deathblows.',0,300],
  ['Vendetta','System Id and three Infinity combos. Blaze Pose hits for about 3000.'],
  ['Ft. Hurricane','The Ygg Cannon option deals 9999 damage.'],
@@ -1079,7 +1079,7 @@ var BOSSTIP=[
  ['Id','Turn on Booster and hit him with your best attacks.',301,999],
  ['True Weltall','Xenogears reaches Infinity easily. Booster, 30-fuel attacks and combos, keep HP above 3000.'],
  ['Harlute','Heavenly Anointment weakens everyone and hits for about 6000. Booster and fuel attacks.'],
- ['Marlute','Tank Guards stop its fuel drain. No combos here: 30-fuel attacks, and heal and charge.'],
+ ['Marlute','Fitting Tank Guards stops its fuel drain. No combos here: 30-fuel attacks, and heal and charge.'],
  ['Metatron','Strong all-gear attacks. Booster and combos with gears you will not need against Deus.'],
  ['Sundel','The gear it marks must not attack it, or the party takes about 6000. The others keep hitting.'],
  ['Urobolus','Keep HP above 7000. Booster, then Level 1 combos (about 6000 each) or Infinity combos.'],
@@ -1283,7 +1283,7 @@ function dbRows(id){var t=window.DBLOW&&DBLOW[id];if(!t)return null;var b=A.CHAR
   out.push({i:i,n:n,got:got,need:need,have:have,lv:t.l?t.l[i]:0,lock:!got&&!!t.l&&t.l[i]>lv,q:q,pts:pts,clv:lv})}
  return out}
 /* the deathblow list for a character on foot (name, button sequence when switched on, progress) */
-function dbList(id){var rows=dbRows(id),h='';if(rows)rows=rows.filter(function(d){return d.got||CFG.dball});if(!rows||!rows.length)return empty('fist','NO DEATHBLOWS YET','Use attack combos: each one learns as its attack points fill. SHOW ALL in settings lists the locked ones.');
+function dbList(id){var rows=dbRows(id),h='';if(rows)rows=rows.filter(function(d){return d.got||CFG.dball});if(!rows||!rows.length)return empty('fist','NO DEATHBLOWS YET','Use attack combos. A deathblow is learned once its attack points fill. LOCKED DEATHBLOWS in SETTINGS lists the rest.');
  rows.forEach(function(d){var pc=Math.min(99,Math.floor(d.have*100/d.need)),cb=combo(d.i);
   h+='<div class="row'+(d.got?'':d.lock?' dim':' dm')+'" onclick="showMove('+id+','+d.i+')">'+T(d.n,d.got?'w':'g')+'<span class="sp"></span>'+(CFG.seq?cb.h:'')+(d.got?T(pad(cb.ap,3),'c'):d.lock?T('L'+pad(d.lv,2),'g'):T(pad(pc,2)+'%','g'))+'</div>'});
  return h}
@@ -2058,14 +2058,15 @@ function statPairs(kind,id){var t=window.STATS&&STATS[kind],r=t&&t[id],o=[],who=
  return{p:o,who:who}}
 /* The four elemental rings set the same "defended" bits as Billy's elemental shields, whose own text says they block the opposite element
    (Fire Shield: "Blocks Water Attack"). So the pop-up adds what the battle code does with each ring next to the game's own description. */
-var RINGNOTE={128:'Code: blocks Earth, +30% from Wind',129:'Code: blocks Wind, +30% from Earth',130:'Code: blocks Water, +30% from Fire',131:'Code: blocks Fire, +30% from Water'};
+/* 4 Dec: it said "Code: blocks Earth, +30% from Wind" ("Code" meaning the battle code), which read as a puzzle */
+var RINGNOTE={128:'By the game\'s code: blocks Earth, but Wind hits 30% harder.',129:'By the game\'s code: blocks Wind, but Earth hits 30% harder.',130:'By the game\'s code: blocks Water, but Fire hits 30% harder.',131:'By the game\'s code: blocks Fire, but Water hits 30% harder.'};   /* docs/RAM_map.md; not tried in the game */
 /* description pop-up for an item, piece of equipment or gear part (qty = how many are in the bag) */
 function showDesc(kind,id,qty){var nm=gearName(kind,id);if(!nm)return;var d=gearDesc(kind,id);
  var h='<div class="row">'+T(nm,'y')+(qty?'<span class="sp"></span>'+T('x'+qty,'c'):'')+'</div>';
  var st=statPairs(kind,id);
  (d?wrap(d,30):(st.p.length?[]:['No description.'])).forEach(function(l){h+='<div class="row">'+T(l,d?'w':'g')+'</div>'});
  for(var i=0;i<st.p.length;i+=2){h+='<div class="row">';for(var k=i;k<i+2&&k<st.p.length;k++)h+=T(st.p[k][0],'c')+(st.p[k][1]===''?'':T(' '+st.p[k][1]))+(k===i&&k+1<st.p.length?'<span class="sp"></span>':'');h+='</div>'}
- if(kind==='equipment'&&RINGNOTE[id])h+='<div class="row">'+T(RINGNOTE[id],'o')+'</div>';
+ if(kind==='equipment'&&RINGNOTE[id])wrap(RINGNOTE[id],30).forEach(function(l){h+='<div class="row">'+T(l,'o')+'</div>'});
  if(st.who)wrap(st.who,30).forEach(function(l){h+='<div class="row">'+T(l,'n')+'</div>'});
  popup(h,200)}
 /* ================= deathblow progress pop-up =================
@@ -2205,11 +2206,11 @@ function rpsView(){if(!CFG.rps||u32(A.SIG)!==4||(u16(A.FIELD)&0x7FF)!==7)return 
  o+='<div class="row">'+T('RPS HELPER','y')+'<span class="sp"></span>'+(DIRECT?'':T('DEV','g'))+'</div><div class="sep"></div>';
  o+='<div class="row">'+T('HE THROWS','c')+'<span class="sp"></span>'+T(N[h],'w')+'</div>';
  if(c[w]<3)o+='<div class="row">'+T('PICK','c')+'<span class="sp"></span>'+T(N[w],'n')+'</div>';
- else if(c[h]<3)o+='<div class="row">'+T('PICK','c')+'<span class="sp"></span>'+T(N[h]+' (DRAW)','o')+'</div><div class="row">'+T(N[w]+' 4 times running loses','g')+'</div>';
+ else if(c[h]<3)o+='<div class="row">'+T('PICK','c')+'<span class="sp"></span>'+T(N[h]+' (DRAW)','o')+'</div><div class="row">'+T('A 4th '+N[w]+' in a row loses','g')+'</div>';
  else o+='<div class="row">'+T('ANY PICK LOSES','r')+'</div><div class="row">'+T('Cancel the menu (15 G).','g')+'</div>';
  o+='<div class="row">'+T('WINS IN A ROW','c')+'<span class="sp"></span>'+T(Math.min(st,5)+'/5','w')+'</div>';
  if(bd!=null&&(bd>>15&1))o+='<div class="row">'+T('RPS BADGE: GOT','n')+'</div>';else if(rd2>29)o+='<div class="row">'+T('BADGE READY: TALK TO HIM AGAIN','y')+'</div>';
- o+='<div class="row">'+T('Read it once the hand menu is up.','g')+'</div>';
+ o+='<div class="row">'+T('Check this once the hand menu is up.','g')+'</div>';
  return '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%">'+win('<div style="display:flex;flex-direction:column;gap:3rem;width:100%">'+o+'</div>','card')+'</div>'}
 /* SPEED HELPER (v2.0.0.6, DEV OPTIONS, off unless switched on): the card game Speed (Thames, and Kanna in the Snowfield hideout for
    the Emer Jr. and Elly Jr. dolls) is the script of room 321, the Game Table (see the RAM map). Both decks are shuffled and dealt in
@@ -2243,29 +2244,42 @@ function speedView(){if(!CFG.speed||u32(A.SIG)!==4||(u16(A.FIELD)&0x7FF)!==321)r
    the part it talks about (the rest dimmed). The frame follows the part's place every quarter second, as the page redraws often.
    WELCOME BACK: when the game is linked after 8 hours or more away, one card with the chapter, where you are, the play time, the
    party and the next hint. LS 'seen' is the last time the game was linked, written every half minute. */
-var TOUR=[[null,null,'TWO SCREENS',DIRECT?'This screen follows the game as you play. Glance over at it whenever you like.':'This screen follows your game live. Keep it beside the emulator and glance over as you play.'],   /* the first is Xenogears Dual's: one app, no emulator beside it */
- ['#loc',null,'CHAPTER','The chapter you are in. Tap it for a hint on where to go next, room by room.'],
- ['#clock',null,'PLAY TIME AND GOLD','Read straight from the game, always up to date.'],
- ['#gearbtn',null,'SETTINGS','Text size, all the on/off options, the 3D map and the developer tools.'],
- ['#bot .btn:nth-child(1)','status','STATUS','Your party: HP, EP, Gears and fuel. Tap a character to see their deathblows.'],
- ['#bot .btn:nth-child(2)','equip','EQUIP AND ITEMS','What everyone wears and what you carry: the two buttons at the top switch. Tap anything to read about it.'],
- ['#main','map','MAP','The room you are in: chests, gifts, doors, shops and the green guide line to the next hint. The side buttons list treasure and enemies.'],
- ['#bot .btn:nth-child(4)','journal','JOURNAL','Your progress chapter by chapter, and a bestiary of every enemy you have fought.'],
- ['#bot .btn:last-child',null,'FF',DIRECT?'Fast-forward the game. Tap again for normal speed.':'Fast-forward the emulator (RetroArch).'],
- [null,null,'ON ITS OWN','In battle, this screen shows the enemies, turn order and boss tips. In shops, it compares gear. It dims during cutscenes. Enjoy the game.']];
+/* 4 Dec (Jack: "Let's go over the app tour again, making sure it covers all features and where to tap"): 13 cards, each saying what
+   to tap. Added: the battle countdown bar, SIZE and save states, tapping the map and doors, the map's side buttons, the hint's pages,
+   LOG's four pages, the battle screen's taps, the welcome-back card and (Dual) the panel's arrow and the minigame helpers. A card
+   whose part isn't on screen (no side buttons, a hint with one page) shows without a frame, so each text reads on its own. */
+var TOUR=[[null,null,'TWO SCREENS',DIRECT?(PANEL?'This panel follows the game as you play. Tap the arrow on the right edge to slide it in and out.':'This screen follows the game as you play. Glance over at it whenever you like.'):'This screen follows your game live. Keep it beside the emulator and glance over as you play.'],   /* Dual: one app, no emulator beside it */
+ ['#loc',null,'CHAPTER','The chapter you are in. Tap it for the story hint: where to go next, room by room.'],
+ ['#clock,#gold',null,'PLAY TIME AND GOLD','Read straight from the game. Where random battles happen, a thin bar under this line shrinks as the next one gets closer.'],
+ ['#gearbtn',null,'SETTINGS',(DIRECT?'Save states, ':'')+'SIZE to make things easier to tap, every on/off switch, the 3D map, and this tour again.'],
+ ['#bot .btn:nth-child(1)','status','STATUS','Your party: HP, EP, Gears and fuel. Tap a character for their deathblows and how close the next ones are.'],
+ ['#bot .btn:nth-child(2)','equip','EQUIP AND ITEMS','What everyone has on, and what you carry. The EQUIP and ITEMS buttons at the top switch between them. Tap any name to read about it.'],
+ ['#main','map','MAP','The room you are in: chests, doors, shops and the green line to where the story goes next. Tap the map to zoom, or tap a door to see where it leads.'],
+ ['#main .mside:not(.r)','map','MAP BUTTONS','The buttons on the left list this room\'s treasure (taken / all, and what can be missed), enemies, shops and Memory Cubes. LV picks a floor.'],
+ ['#main .hpgr','map','HINT PAGES','When the story hint covers several rooms, the arrows at the bottom right of the map step through them, and the line follows.'],
+ ['#bot .btn:nth-child(4)','journal','LOG','Four pages: PROGRESS by chapter, RECAP (tap a chapter for what happened), BESTIARY (tap an enemy for its card) and STATS from your fights.'],
+ ['#bot .btn:last-child',null,'FF',DIRECT?'Fast-forward the game. Tap again for normal speed.':'Fast-forward RetroArch. Tap again for normal speed.'],
+ [null,null,'IN BATTLE','This screen shows the enemies, their HP and who moves next. Tap an enemy for its drops, weaknesses and a boss tip. Tap a fighter to list their deathblows.'],
+ [null,null,'ON ITS OWN','In shops it shows what each piece of gear adds. It dims during talk and cutscenes. After 8 hours away, it shows where you left off.'+(DIRECT?' In the RPS and speed minigames, it helps you win.':'')+' Enjoy the game.']];
 var tourAt=-1,tourT=0,tourTab=null;
 function tourGo(i){if(i<0)i=0;if(i>=TOUR.length){tourEnd();return}if(tourAt<0)tourTab=tab;tourAt=i;var st=TOUR[i];closePop();if(st[1]&&tab!==st[1])setTab(st[1]);
- var h='<div class="row">'+T(st[2],'y')+'<span class="sp"></span>'+T((i+1)+'/'+TOUR.length,'g')+'</div><div class="sep"></div>';
+ var ttl=st[2]==='LOG'&&remSize()[0]>=380?'JOURNAL':st[2];   /* the card is called what its button says */
+ var h='<div class="row">'+T(ttl,'y')+'<span class="sp"></span>'+T((i+1)+'/'+TOUR.length,'g')+'</div><div class="sep"></div>';
  wrap(st[3],Math.max(22,Math.min(34,Math.floor((remSize()[0]-40)/10)))).forEach(function(l){h+='<div class="row">'+T(l,'w')+'</div>'});
  h+='<div class="row" style="height:16rem">'+(i>0?chip('< BACK',false,'tourGo('+(i-1)+')'):chip('SKIP',false,'tourEnd()'))+'<span class="sp"></span>'+chip(i<TOUR.length-1?'NEXT >':'DONE',true,'tourGo('+(i+1)+')')+'</div>';
  var t=document.getElementById('tour');t.innerHTML=win(h);t.style.display='flex';clearInterval(tourT);tourPlace();tourT=setInterval(tourPlace,250)}
-function tourPlace(){var st=TOUR[tourAt],hi=document.getElementById('tourhi'),t=document.getElementById('tour'),app=document.getElementById('app').getBoundingClientRect(),el=st&&st[0]?document.querySelector(st[0]):null;
+function tourPlace(){var st=TOUR[tourAt],hi=document.getElementById('tourhi'),t=document.getElementById('tour'),app=document.getElementById('app').getBoundingClientRect(),r=null;
  if(!st){hi.style.display='none';return}
- if(!el){hi.style.display='none';t.style.top='';t.style.bottom='';t.style.top='30%';return}
- var r=el.getBoundingClientRect(),sc=app.width/document.getElementById('app').offsetWidth||1;
+ /* the frame goes round everything the card's selector matches (PLAY TIME AND GOLD: both) */
+ if(st[0])document.querySelectorAll(st[0]).forEach(function(e){var q=e.getBoundingClientRect();if(!q.width||!q.height)return;r=r?{left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}:{left:q.left,top:q.top,right:q.right,bottom:q.bottom}});
+ if(!r){hi.style.display='none';t.style.top='';t.style.bottom='';t.style.top='30%';return}
+ r.width=r.right-r.left;r.height=r.bottom-r.top;var sc=app.width/document.getElementById('app').offsetWidth||1;
  hi.style.display='block';hi.style.left=(r.left-app.left)/sc-3+'px';hi.style.top=(r.top-app.top)/sc-3+'px';hi.style.width=r.width/sc+6+'px';hi.style.height=r.height/sc+6+'px';
  var mid=(r.top+r.height/2-app.top)/app.height;   /* the card goes to the half of the screen the framed part is not in */
- if(st[0]==='#main'){t.style.top='';t.style.bottom='8%'}else if(mid<0.5){t.style.bottom='';t.style.top='40%'}else{t.style.top='';t.style.bottom='30%'}}
+ /* and clear of the part where it can be (4 Dec: the map's side buttons run below the 40% line on the Pocket Duo): just under it, or
+    just over it, kept on screen */
+ var ah=document.getElementById('app').offsetHeight,ch=t.offsetHeight,pt=(r.top-app.top)/sc,pb=(r.bottom-app.top)/sc;
+ if(st[0]==='#main'){t.style.top='';t.style.bottom='8%'}else if(mid<0.5){t.style.bottom='';t.style.top=Math.max(0,Math.min(ah-ch-4,Math.max(ah*0.4,pb+6)))+'px'}else{t.style.top='';t.style.bottom=Math.max(0,Math.min(ah-ch-4,Math.max(ah*0.3,ah-pt+6)))+'px'}}
 function tourEnd(){tourAt=-1;clearInterval(tourT);document.getElementById('tour').style.display='none';document.getElementById('tourhi').style.display='none';LS.set('tourDone','1');if(tourTab&&tourTab!==tab)setTab(tourTab)}
 var RECAP={done:false,seenAt:0,okSince:0};
 /* the tour and the welcome-back card wait for real play: the plain map or world map, no talk, cutscene, battle or menu, held for 3 s.
@@ -2294,7 +2308,7 @@ var ffOn=false;
    stage and the next start shows it (Native.lastHang), so a freeze can be traced to the part of the app that caused it */
 var STG='';function hwStage(s){STG=s;if(HAS_NATIVE&&window.Native.beat)try{window.Native.beat(s+' @'+(u32(A.SIG)||0)+'/'+((u16(A.FIELD)||0)&0x7FF))}catch(e){}}
 var hangShown=false;function hangReport(){if(hangShown||!HAS_NATIVE||!window.Native.lastHang)return;hangShown=true;var h='';try{h=window.Native.lastHang()}catch(e){}if(!h)return;
- var q=h.split('|'),at=+q[1],wh=at?new Date(at):null;setTimeout(function(){popup('<div class="row">'+T('THE APP FROZE LAST TIME','r')+'</div><div class="sep"></div>'+wrap('It stopped while: '+q[0]+(wh?' ('+wh.toLocaleString()+')':'')+'. Send a photo of this to Claude.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join(''),260)},1500)}
+ var q=h.split('|'),at=+q[1],wh=at?new Date(at):null;setTimeout(function(){popup('<div class="row">'+T('THE APP FROZE LAST TIME','r')+'</div><div class="sep"></div>'+wrap('It stopped while: '+q[0]+(wh?' ('+wh.toLocaleString()+')':'')+'. Send a photo of this to the developer.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join(''),260)},1500)}
 function render(){renderInner();if(RAIL)railDraw();if(STG!=='idle')hwStage('idle')}
 function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}

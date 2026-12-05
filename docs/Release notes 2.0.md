@@ -449,3 +449,48 @@ Dual's own.
     names (tb, tr) taken out of the new side and the SIZE row out of both, nothing differs, and there are no page errors. One map
     picture (R536 in Dual's host) differed once and not in three runs on its own.
   - Not yet seen on a device.
+- **The app tour covers every part, and where to tap** (Jack, 4 Dec: "Let's go over the app tour again, making sure it covers all
+  features and where to tap, etc. Then do a pass on the generated text looking for awkward english or confusing statments").
+  - 13 cards, up from 10.
+  - New cards: MAP BUTTONS (treasure, missables, enemies, shops and Memory Cubes, LV for floors), HINT PAGES (the arrows on the map)
+    and IN BATTLE (tap an enemy for its card, a fighter for their deathblows).
+  - The cards that stayed say more:
+    - the chapter name opens the story hint;
+    - the battle countdown bar under the top line;
+    - SETTINGS has SIZE, save states (Dual) and this tour;
+    - STATUS: tap a character for their deathblows and how close the next ones are;
+    - MAP: tap to zoom, tap a door to see where it leads;
+    - LOG's four pages (the card is called LOG or JOURNAL, as its button is);
+    - the welcome-back card after 8 hours;
+    - Dual's minigame helpers;
+    - in Dual's panel layout, the arrow that slides it in and out.
+  - A card can frame several parts: PLAY TIME AND GOLD frames both.
+  - A card sits clear of what it frames where the screen allows. On the Pocket Duo the map's side buttons ran under the card.
+  - Checked headless on the Thor's and Pocket Duo's Link screens, Dual's panel and Link's Android app, every card: inside the screen,
+    framed when its part shows, not over the framed part, every letter in the game's font, DONE ends it.
+- **Wording** (the same request): the app's own text, not the story hints or RECAP's recaps (Jack's edits), read for awkward English
+  and confusing statements.
+  - The start screen (Link's own apps):
+    - "A utility that hooks with the emulator to display useful information." is now "It reads the game from the emulator and shows
+      what helps as you play.";
+    - "Every switch is in SETTINGS, and tap names and the map for details." is now two sentences;
+    - EQUIP's line said "Gear, deathblows, descriptions" (deathblows are on STATUS), and JOURNAL's said only "Story progress and
+      bestiary".
+  - A fight's empty deathblow list named a switch that no longer exists ("SHOW ALL in settings"; it's LOCKED DEATHBLOWS, found in
+    Xenogears Dual's smoke test of 29 Nov), and "each one learns as its attack points fill" is now "A deathblow is learned once its
+    attack points fill".
+  - The four elemental rings' note said "Code: blocks Earth, +30% from Wind". It now says "By the game's code: blocks Earth, but Wind
+    hits 30% harder." (from `docs/RAM_map.md`, not tried in the game).
+  - THE END's message after signing: "Saved: SETTINGS, SIGNED RUNS."
+  - The frozen-app card asked for "a photo of this to Claude"; it now says "to the developer".
+  - The RPS helper: "A 4th ROCK in a row loses", "Check this once the hand menu is up".
+  - Boss tips, wording only:
+    - "Heals himself 200 HP" is now "He heals himself for 200 HP";
+    - "Best frames, engines and armor first, Wild Smile" is now "Fit your best frames, engines and armor before it. Open with Wild
+      Smile";
+    - "so burst him" is now "so beat him fast";
+    - three of the Elements' tips say "Beat her first / second / third";
+    - "Fitting Tank Guards" (a Gear part);
+    - and three more like these.
+  - `link_compare.py`, e972b17 against this, all 228 states in the four hosts: one state differs (ram_gd, a fight where a character has
+    no deathblows yet: the empty list's new text), no page errors. The tour, SIZE and save-state tests and STORY's 93 checks pass.
