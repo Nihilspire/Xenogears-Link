@@ -98,6 +98,19 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .stb.foc,#set .chip.foc{outline:1rem solid #ffd866;outline-offset:1rem}
 .stln{min-height:19rem;display:flex;flex-direction:column;justify-content:center}
 #stnote{position:absolute;left:0;right:0;top:30rem;display:none;justify-content:center;z-index:6;pointer-events:none}#stnote.show{display:flex}#stnote .in{padding:1rem 4rem}
+/* SETTINGS > SIZE (4 Dec): --rb is how much taller the tappable rows are, 1 (as before), 1.5 or 2; fit() sets it. Only rows a tap opens
+   something from grow: ITEMS and shop rows, EQUIP's name rows, RECAP's chapters, a fight's move lists, SETTINGS' rows and switches and
+   LOG's page row. All of them are in pages that scroll. */
+:root{--rb:1}
+.it{min-height:calc(8rem * var(--rb));align-items:center}
+.card .row.tr,.jr .row.tr,#dbl .row[onclick]{height:calc(9rem * var(--rb))}
+.jr .jtab{height:calc(11rem * var(--rb))}
+.opt{min-height:calc(14rem * var(--rb))}
+.chip{padding:calc(8rem * var(--rb) - 5rem) 4rem}
+/* Tap bands (4 Dec, touch report item 3): MAP's hint arrows reach a little over the map to be at least 24 CSS px, outward from the counter.
+   The other small targets (class tb) take near taps on nothing through tbTap. */
+.hpgr>.ha{position:relative}.hpgr>.ha::after{content:'';position:absolute;left:0;right:0;top:min(0px,calc(9.5rem - 12px));bottom:min(0px,calc(9.5rem - 12px))}
+.hpgr>.ha:first-child::after{left:min(0px,calc(19rem - 24px))}.hpgr>.ha:last-child::after{right:min(0px,calc(19rem - 24px))}
 input{background:#100808;color:#efefef;border:1rem solid #8c7352;font:8rem monospace;padding:2rem;width:110rem;user-select:text;-webkit-user-select:text}
 .list{flex:1;min-height:0;overflow-y:auto}
 .list .in{margin:1rem 2rem;display:grid;grid-template-columns:1fr 1fr;column-gap:8rem;row-gap:3rem}
@@ -169,6 +182,9 @@ html.panelonly #railL,html.panelonly #railR{display:none}
 html.panelonly #railBtn{right:0;bottom:auto;top:calc(50% - 22rem);width:26rem;height:44rem;opacity:.55;transition:right .26s ease-out,opacity .26s}
 html.panelonly.railopen #railBtn{right:320rem;width:26rem;opacity:.85}
 html.panelonly #railBtn svg{width:12rem;height:12rem}
+/* the arrow takes taps in at least 48 x 64 CSS px (4 Dec, touch report item 7): an invisible band, centred on it, reaching left into
+   the game. fit() reports that size in railGeom, and Dual passes taps inside it to the page */
+html.panelonly #railBtn::after{content:'';position:absolute;right:-6rem;top:50%;width:max(26rem,48px);height:max(44rem,64px);transform:translateY(-50%)}
 </style></head><body>
 <div id="app">
  <div class="win" id="top"><div class="in"><span id="dot"></span><span id="loc"></span><span class="sp"></span><span id="clock"></span><span class="sp"></span><span id="gold"></span><span id="gearbtn"></span></div><div id="enc"></div></div>
@@ -226,7 +242,7 @@ var CFG={
  /* the link */
  host:okHost(LS.get('host','127.0.0.1')),port:okPort(LS.get('port','55355')),mode:LS.get('mode','auto'),poll:okNum(LS.get('poll','300'),100,2000,300),fast:LS.get('fast','1')==='1',
  /* look */
- scale:okNum(LS.get('scale','100'),50,200,100),dot:LS.get('dot','1')==='1',intro:LS.get('intro','1')==='1',dev:LS.get('dev','0')==='1',
+ size:okNum(LS.get('size',okNum(LS.get('scale','100'),50,200,100)>100?'1':'0'),0,2,0),dot:   /* SIZE: 0 NORMAL, 1 LARGER, 2 LARGEST (until 4 Dec 'scale', 70-120%: above 100 becomes LARGER) */LS.get('dot','1')==='1',intro:LS.get('intro','1')==='1',dev:LS.get('dev','0')==='1',
  /* hiding during dialogue (dlg) and scenes (cut); grace = how long after the last text box before the party screen returns, fixed at one second */
  quiet:QUIET,dlg:QUIET,cut:QUIET,grace:1000,
  /* map */
@@ -303,7 +319,18 @@ genLoad();
 var PANEL=location.hash==='#panel'||!!(window.Native&&Native.panelOn&&Native.panelOn());   /* Xenogears Dual, panel only: the game fills the screen, an arrow slides Link in */
 var RAIL=PANEL||location.hash==='#rail'||!!(window.Native&&Native.railOn&&Native.railOn());   /* Xenogears Dual: the single-screen layouts (see railDraw) */
 if(RAIL)document.documentElement.classList.add('rail');if(PANEL)document.documentElement.classList.add('panelonly');
-function fit(){var u=PANEL?Math.min(innerWidth,innerHeight)/320:RAIL?innerHeight/360:Math.min(innerWidth/320,innerHeight/240)*CFG.scale/100,d=window.devicePixelRatio||1,n=Math.floor(u*d+0.001);if(n>=2)u=n/d;var ds=document.documentElement.style;ds.fontSize=u+'px';if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{Native.railGeom(320*u/innerWidth,(PANEL?26:30)*u/innerWidth,44*u/innerHeight)}catch(e){}}}
+/* SETTINGS > SIZE (4 Dec, Jack: "change scaling to be like Shante and the others: Normal, Larger, Largest"; it was 70-120%). The page
+   draws in whole screen pixels per Link pixel, so a percentage often changed nothing (the Pocket Duo's Link screen is exactly 4 per
+   Link pixel already). NORMAL is the page as before. Each step up draws the page one screen pixel bigger per Link pixel while it still
+   has at least SIZEW x SIZEH Link pixels (the Thor's Link screen: 3 to 4, everything a third bigger, 310 x 270); a step that can't
+   (the Pocket Duo: 5 would leave 256 x 192, too small) makes the tappable rows 1.5 times as tall instead, and the next 2 times (--rb).
+   The panel layouts keep their size and take the taller rows. */
+var SIZEW=300,SIZEH=230,sizeZoom=0,sizeRows=1;
+function fit(){var u=PANEL?Math.min(innerWidth,innerHeight)/320:RAIL?innerHeight/360:Math.min(innerWidth/320,innerHeight/240),d=window.devicePixelRatio||1,n=Math.floor(u*d+0.001),st=CFG.size|0;sizeZoom=0;
+ if(n>=2){if(!RAIL)while(sizeZoom<st&&innerWidth*d/(n+1)>=SIZEW&&innerHeight*d/(n+1)>=SIZEH){n++;sizeZoom++}u=n/d}
+ sizeRows=[1,1.5,2][st-sizeZoom]||1;var ds=document.documentElement.style;ds.fontSize=u+'px';ds.setProperty('--rb',String(sizeRows));
+ /* the slide-out arrow: Dual passes taps to the page in this box, centred half way up against the panel's edge (with its band, 48 x 64 CSS px at least) */
+ if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{Native.railGeom(320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}}
 addEventListener('resize',fit);fit();
 /* ================= bitmap font from the game's menu atlas ================= */
 var GL={},FONT={};
@@ -764,14 +791,14 @@ function equipCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','g
  var eq=c.eq.map(function(e){return TABLES.equipment[e]||'-'});
  var h='<div class="row">'+T(padr(cname(id),10),'y')+'<span class="sp"></span>'+T('HIT','o')+T(pad(c.hit,3))+T(' EVD','o')+T(pad(c.ev,3))+'</div>';
  function tap(k){return '<span onclick="showDesc(\'equipment\','+c.eq[k]+')">'+T(padr(eq[k],13))+'</span>'}
- h+='<div class="row">'+tap(0)+tap(1)+'</div><div class="row">'+tap(2)+'</div>';
+ h+='<div class="row tr">'+tap(0)+tap(1)+'</div><div class="row tr">'+tap(2)+'</div>';   /* tr: taller at SIZE LARGER and LARGEST */
  h+='<div class="sep"></div>';
  if(g&&g.mhp){h+='<div class="row">'+T(padr(gname(c.gear),10),'n')+'<span class="sp"></span>'+T('FUEL','c')+T(pad(g.fuel,5),g.mfuel&&g.fuel*4<=g.mfuel?'r':'w')+T('/','g')+T(pad(g.mfuel,5))+'</div>';
   h+='<div class="row">'+T('HP','c')+bar('hp',g.hp,g.mhp)+T(pad(g.hp,6),hpCol(g.hp,g.mhp))+T('/','g')+T(pad(g.mhp,6))+'</div>';
   function gt(k,id){return '<span onclick="showDesc(\''+k+'\','+id+')">'+T(padr(gearName(k,id)||'-',13),k==='gear_parts'?'w':'o')+'</span>'}
-  h+='<div class="row">'+gt('gear_frames',g.frame)+gt('gear_engines',g.engine)+'</div>';
-  h+='<div class="row">'+gt('gear_armor',g.armor)+gt('gear_parts',g.acc[0])+'</div>';
-  h+='<div class="row">'+gt('gear_parts',g.acc[1])+gt('gear_parts',g.acc[2])+'</div>'}
+  h+='<div class="row tr">'+gt('gear_frames',g.frame)+gt('gear_engines',g.engine)+'</div>';
+  h+='<div class="row tr">'+gt('gear_armor',g.armor)+gt('gear_parts',g.acc[0])+'</div>';
+  h+='<div class="row tr">'+gt('gear_parts',g.acc[1])+gt('gear_parts',g.acc[2])+'</div>'}
  else h+='<div class="row">'+T('NO GEAR','g')+'</div>';
  return win(portrait(id)+'<div class="col">'+h+'</div>','card')}
 /* EQUIP and ITEMS share the EQUIP tab (Nov 2026, Jack: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did): two
@@ -1770,7 +1797,7 @@ function bestNote(list){if(!list.length||Date.now()-bstart<1500)return;jload();v
   var q=reward(e.s);if(!q)return;bestNow[e.name]=1;if(!o)o=BEST[e.name]={h:0,x:q.exp,g:q.gold,d:[],s:st,n:0};
   if(first)o.n++;if(first?hp>=o.h:hp>o.h){o.h=hp;o.x=q.exp;o.g=q.gold;o.d=q.drops.map(function(d){return [d.n,d.p]});o.s=st}ch=true});if(ch)LS.set('best',JSON.stringify(BEST))}
 function fmtT(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)}
-function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'+[['prog','PROGRESS'],['story','RECAP'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div>';
+function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'+[['prog','PROGRESS'],['story','RECAP'],['best','BESTIARY'],['stat','STATS']].map(function(t){return '<span class="tb" onclick="jsub(\''+t[0]+'\')">'+T(JSUB===t[0]?'['+t[1]+']':' '+t[1]+' ',JSUB===t[0]?'y':'g')+'</span>'}).join('')+'</div>';
  var v=u16(A.STORY),c=window.CHAPTERS||[];
  if(JSUB==='prog'){var pct=v==null?0:Math.min(100,Math.round(v*100/350)),ci=-1;for(var i=0;i<c.length&&v!=null&&c[i][0]<=v;i++)ci=i;var pt=u32(A.PTIME);
   h+='<div class="row">'+T(v!=null&&v>=249?'DISC 2':'DISC 1','c')+T('  '+(ci>=0?c[ci][1]:'-'))+'<span class="sp"></span>'+T(pct+'%','n')+'</div>';
@@ -1802,7 +1829,7 @@ function storyRows(v,c){var ci=storyAt(v,c),h='<div class="row">'+T('CHAPTER','c
  for(var k=0;k<c.length;k++){
   if(k===0||c[k][0]===249)h+='<div class="sep"></div><div class="row">'+T(k?'DISC 2':'DISC 1','c')+'</div>';
   var now=k===ci,seen=k<=ci;
-  h+='<div class="row"'+(now?' id="stnow"':'')+(seen?' onclick="storyPop('+k+')"':'')+'>'+T(pad(k+1,2)+' ','g')+T(seen?c[k][1]:'?????',now?'y':seen?'w':'g')+'<span class="sp"></span>'+(now?T('NOW','y'):'')+'</div>'}
+  h+='<div class="row tr"'+(now?' id="stnow"':'')+(seen?' onclick="storyPop('+k+')"':'')+'>'   /* tr: every chapter row grows alike at SIZE LARGER and LARGEST */+T(pad(k+1,2)+' ','g')+T(seen?c[k][1]:'?????',now?'y':seen?'w':'g')+'<span class="sp"></span>'+(now?T('NOW','y'):'')+'</div>'}
  /* coming back to the tab, or when the chapter changes (another save loaded), the list is scrolled to the chapter the story is in */
  var t=Date.now();if(ci>=0&&(t-stSeen>1500||ci!==stCi))setTimeout(function(){var e=document.getElementById('stnow'),m=document.getElementById('main');if(!e||!m)return;
   var mr=m.getBoundingClientRect(),sc=mr.height/m.offsetHeight||1;   /* rects are scaled with the app, scrollTop isn't */
@@ -2122,7 +2149,7 @@ function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint)return;va
 /* the < 3/7 > on the room map: change the page the line follows without opening the hint */
 function hintStep(ev,dd){if(ev)ev.stopPropagation();var hn=hintNext();if(!hn)return;hintSetPage(hn,(hintSavedPage(hn)||0)+dd,false);last={};render();drawMap()}
 function hintPager(){if(!CFG.hint||!CFG.route)return '';var hn=hintNext();if(!hn)return '';var n=hintPages(hn);if(n<2)return '';var cp=hintSavedPage(hn)||0;
- var ar=function(d,on){return '<span class="ha" onclick="hintStep(event,'+d+')"><svg viewBox="0 0 6 8" style="width:7rem;height:9rem;display:block"><path d="'+(d<0?'M5 0L1 4L5 8Z':'M1 0L5 4L1 8Z')+'" fill="'+(on?'#efefef':'#5a5a6a')+'"/></svg></span>'};
+ var ar=function(d,on){return '<span class="ha tb" onclick="hintStep(event,'+d+')"><svg viewBox="0 0 6 8" style="width:7rem;height:9rem;display:block"><path d="'+(d<0?'M5 0L1 4L5 8Z':'M1 0L5 4L1 8Z')+'" fill="'+(on?'#efefef':'#5a5a6a')+'"/></svg></span>'};
  return '<div class="hpgr">'+ar(-1,cp>0)+T((cp+1)+'/'+n,'y')+ar(1,cp<n-1)+'</div>'}
 /* the rooms of a hint in visiting order, as the pop-up pages them: [room, [[x, z]...], 2 talk / 3 go / else scene] */
 function hintRooms(hn){var path=hn.path,pre=window.HPRE&&HPRE[hn.step]||[];
@@ -2276,10 +2303,10 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
  var hfl=linked&&!bt&&CFG.follow&&Date.now()-HF.flash<2500&&hintNext(),loc=!linked?'NO LINK':hfl?'HINT '+((hintSavedPage(hfl)||0)+1)+'/'+hintPages(hfl):ed?'THE END':bt?'BATTLE':inBattling()?'BATTLER':chapter()||(sig===5?'WORLD MAP':ar?ar.s:'');   /* the MAP tab names the place, so the bar names the chapter */
  var rg=linked&&!bt&&!bl&&!ed&&anyRiding(),rgt=rg?' '+T('GEAR','n'):'';   /* someone is in a Gear outside battle */
- put('loc',hfl?'<span onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y'))+rgt);   /* tap the chapter name for a story hint */
+ put('loc',hfl?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y'))+rgt);   /* tap the chapter name for a story hint */
  var pt=u32(A.PTIME),pts=pt==null?null:Math.floor(pt/60),hh=pts==null?null:Math.floor(pts/3600),mm=pts==null?null:Math.floor(pts/60)%60,ss=pts==null?null:pts%60;   /* the play time itself (vertical blanks); the clock bytes can be stale after a load */put('clock',hh==null?'':T(p2(hh)+':'+p2(mm)+(loc.length+(rg?5:0)>8?'':':'+p2(ss))));
  var g=u32(A.GOLD);put('gold',g==null?'':T(cm(g))+T(' G','y'));
- put('gearbtn','<span onclick="openSet()" style="padding:3rem 0 3rem 6rem;display:flex">'+GEAR_ICON+'</span>');
+ put('gearbtn','<span class="tb" onclick="openSet()" style="padding:3rem 0 3rem 6rem;display:flex">'+GEAR_ICON+'</span>');
  if(mv){document.getElementById('main').className='';put('main',win('<img class="ttl" src="img/title.png">'+T('FF',ffOn?'n':'w'),'btn big'+(ffOn?' on':''),'onclick="ff()"'));put('bot','');encDraw();moreHint();return}
  document.getElementById('main').className=pk||ed||de||(!dl&&!bt&&!sh&&(tab==='equip'||tab==='journal'))?'scroll':'';if(!bt)journalTick();
  var shs=sh&&document.querySelector('.shop'),shy=shs?shs.scrollTop:0;   /* the shop list and the deathblow list keep their scroll place across a redraw */
@@ -2348,7 +2375,7 @@ function devTap(){if(CFG.dev||DIRECT)return;   /* Xenogears Dual: the Konami cod
    the bestiary, LOG > STATS and the rooms seen, which he expected it to clear). Kept: the link (host, port), THE END's signed runs, and the
    tour as done. TRACK_KEYS: the journal, the bestiary, the stats, rooms and floors seen, the disc 1 time, the welcome-back time, the hint
    page, the story snapshot's last one, and the tab, sub-tab and zoom each page was left on. */
-var SET_KEYS=['mode','poll','fast','dot','intro','dev','scale','maprot','plan','hdot','tre','gift','enl','hint','exits','places','x3d','xeye','route','follow','advise','boss','smooth','sky','enc','turns','seq','dball','xlog','rps','speed','quiet','map3d','map3eye','setc'];
+var SET_KEYS=['mode','poll','fast','dot','intro','dev','scale','size','maprot','plan','hdot','tre','gift','enl','hint','exits','places','x3d','xeye','route','follow','advise','boss','smooth','sky','enc','turns','seq','dball','xlog','rps','speed','quiet','map3d','map3eye','setc'];
 var TRACK_KEYS=['jlog','best','stats','visited','layers','d1time','seen','hintpg','snapprev','tab','esub','jsub','mapzoom'];
 function setReset(){popup('<div class="row">'+T('RESET ALL','y')+'</div><div class="sep"></div>'+wrap('Every switch goes back to how the app ships, and what the app has recorded is cleared: the journal, the bestiary, the stats and the rooms seen on the map. Kept: the link (host and port) and the signed runs. Game saves are not touched.',30).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join('')
  +'<div class="row" style="height:16rem">'+chip('CANCEL',false,'event.stopPropagation();closePop()')+'<span class="sp"></span>'+chip('RESET',true,'event.stopPropagation();setResetGo()')+'</div>',240);document.getElementById('pop').style.zIndex=6}
@@ -2366,7 +2393,7 @@ function drawSet(){
  if(DIRECT){h+=setHd('SAVE STATES');var ss=stInfo(),nw=0;for(var si=1;si<=4;si++)if(ss[si-1]&&(!nw||ss[si-1]>ss[nw-1]))nw=si;
   h+='<div class="opt">'+chip('SAVE / LOAD',false,'stOpen()')+T(nw?'SLOT '+nw+' '+stWhen(ss[nw-1]).join(' '):'NO SAVES YET','g')+'</div>'}
  h+=setHd('GENERAL');
- h+='<div class="opt">'+T('SIZE','c')+[70,80,90,100,110,120].map(function(s){return chip(String(s),CFG.scale===s,"sv('scale',"+s+")")}).join('')+'</div>';
+ h+='<div class="opt">'+T('SIZE','c')+['NORMAL','LARGER','LARGEST'].map(function(s,i){return chip(s,CFG.size===i,"sv('size',"+i+")")}).join('')+'</div>';
  h+='<div class="opt">'+(DIRECT?'':sw('START SCREEN','intro'))+chip('APP TOUR',false,'closeSet();tourGo(0)')+chip('RESET ALL',false,'setReset()')+'</div>';
  if(hallRead().length)h+='<div class="opt">'+T('THE END','c')+chip('SIGNED RUNS',false,'closeSet();hallShow()')+'</div>';   /* the runs signed on THE END's card */
  h+=setHd('BATTLE');
@@ -2532,6 +2559,21 @@ function stKey(k){if(!stPage||!setOpen())return false;
  var r=stFoc===8?2:stFoc>>2,c=stFoc===8?stCol:stFoc&3;
  if(k==='left'&&r<2)c=Math.max(0,c-1);else if(k==='right'&&r<2)c=Math.min(3,c+1);else if(k==='up')r=Math.max(0,r-1);else if(k==='down')r=Math.min(2,r+1);else if(k!=='left'&&k!=='right')return false;
  stCol=c;stFoc=r===2?8:r*4+c;stRedraw();return true}
+/* Tap bands (4 Dec, Jack picked item 3 of the touch report, `Touch point evaluation 2026-12-04`): the small targets marked tb (the
+   settings gear, the chapter name that opens the hint, MAP's hint arrows, LOG's page row) take a tap that lands just beside them on
+   nothing. A tap on anything with an onclick is never moved. Otherwise the nearest target of any kind is found; if it is a tb, the tap
+   is within its reach (a 48 CSS px area round it, or its own size if bigger) and nothing covers it, it is clicked. No layout changes.
+   The hint arrows also reach a little over the map (CSS, .hpgr>.ha::after), as the map is a target. */
+function tbHits(n){for(;n&&n.nodeType===1;n=n.parentNode)if(n.hasAttribute('onclick'))return true;return false}
+function tbTap(x,y){var best=null,bd=1e9;
+ document.querySelectorAll('[onclick]').forEach(function(el){var r=el.getBoundingClientRect();if(r.width<1||r.height<1)return;
+  var dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),dd=dx*dx+dy*dy;if(!dd)return;   /* the tap is in its box but didn't hit it: covered there (the map under the hint arrows' counter) */
+  if(dd<bd){bd=dd;best={el:el,r:r,dx:dx,dy:dy}}});
+ if(!best||!best.el.classList.contains('tb'))return null;var r=best.r;
+ if(best.dx>Math.max(0,(48-r.width)/2)||best.dy>Math.max(0,(48-r.height)/2))return null;
+ var c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!c||(c!==best.el&&!best.el.contains(c)))return null;   /* under the settings sheet or a pop-up */
+ return best.el}
+document.addEventListener('click',function(e){if(!e.isTrusted||tbHits(e.target))return;var el=tbTap(e.clientX,e.clientY);if(el){e.stopPropagation();el.click()}},true);
 document.addEventListener('keydown',function(e){if(!stPage)return;var k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back'}[e.key];if(k&&stKey(k))e.preventDefault()});
 /* change one setting: clean the value, store it, apply it, redraw */
 /* experimental switches: a warning first, ENABLE to switch on (shown above the settings panel) */
@@ -2539,10 +2581,10 @@ function expAsk(k){var nm=k==='x3d'?'3D MAP':'EYE MODE',h='<div class="row">'+T(
  wrap((k==='x3d'?'Adds a 3D button to the map that draws the room from your disc image.':'Adds an EYE button to the 3D map: a first-person view at the party.')+' Frame rates may be low, and the app is more likely to stop responding or crash, mostly on Android. Switch it off here if that happens.',34).forEach(function(l){h+='<div class="row">'+T(l,'w')+'</div>'});
  h+='<div class="row" style="height:16rem">'+chip('CANCEL',false,'event.stopPropagation();closePop()')+'<span class="sp"></span>'+chip('ENABLE',true,"event.stopPropagation();closePop();sv('"+k+"','1')")+'</div>';
  popup(h,240);document.getElementById('pop').style.zIndex=6}
-function sv(k,v){if(k==='host')v=okHost(v);if(k==='port')v=okPort(v);LS.set(k,v);if(k==='scale')v=+v;if(k==='quiet'){v=String(v)==='1';CFG.quiet=CFG.dlg=CFG.cut=v}
+function sv(k,v){if(k==='host')v=okHost(v);if(k==='port')v=okPort(v);LS.set(k,v);if(k==='size')v=okNum(v,0,2,0);if(k==='quiet'){v=String(v)==='1';CFG.quiet=CFG.dlg=CFG.cut=v}
  if(k==='dot'||k==='maprot'||k==='mapmir'||k==='plan'||k==='dev'||k==='enc'||k==='tre'||k==='turns'||k==='places'||k==='seq'||k==='dball'||k==='gift'||k==='enl'||k==='hint'||k==='exits'||k==='fast'||k==='intro'||k==='hdot'||k==='x3d'||k==='xeye'||k==='xlog'||k==='route'||k==='follow'||k==='rps'||k==='speed'||k==='advise'||k==='boss'||k==='smooth'||k==='sky')v=String(v)==='1';if(k==='route'||k==='smooth'||k==='sky'){var mc=document.getElementById('mapcv');if(mc)mc._sig=null}CFG[k]=v;
  if((k==='x3d'||k==='xeye')&&!v){if(k==='x3d'&&map3on){map3on=false;LS.set('map3d','0')}if(map3eye){map3eye=false;LS.set('map3eye','0')}last={};render()}
- if(k==='mode'){linkMode=v==='auto'?null:v;probeIdx=0}if(k==='scale')fit();if(k==='dev'){last={};render()}if(!booted)bootStep();if(setOpen())drawSet()}
+ if(k==='mode'){linkMode=v==='auto'?null:v;probeIdx=0}if(k==='size'){fit();last={};render()}if(k==='dev'){last={};render()}if(!booted)bootStep();if(setOpen())drawSet()}
 setInterval(function(){if(Date.now()-pollAt>=CFG.poll-30)poll();if(setOpen()&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))drawSet()},CFG.poll);
 poll();
 </script></body></html>

@@ -396,3 +396,56 @@ The save-state page (the first entry) is Xenogears Dual's only.
     `link_best_test.py` passes. Not yet seen live.
   - Seen on the way, not changed: the second flashback scene shows a "Rankar Dragon" with 99,999 HP and the Rankar Dragon's tip (the
     game's stand-in record for that scene).
+
+## Next (not released yet)
+
+From Xenogears Dual's touch report (`Touch point evaluation 2026-12-04\README.md`, 4 Dec), Jack picked items "1, 3,7, 6. Also change
+scaling to be like Shante and the others: Normal, Larger, Largest etc". Items 3 and 7 and the scaling are on this page; 1 and 6 are
+Dual's own.
+
+- **SETTINGS > SIZE is NORMAL, LARGER, LARGEST** (it was 70 to 120%).
+  - Why it changed: the page draws in whole screen pixels per Link pixel, so a percentage often did nothing. On the Pocket Duo's Link
+    screen nothing above 100% changed anything.
+  - NORMAL is the page as before.
+  - Each step up first draws the page one screen pixel bigger per Link pixel, if it still has at least 300 x 230 Link pixels.
+    - On the Thor's Link screen LARGER goes from 3 to 4: everything is a third bigger, text too (310 x 270).
+  - A step that can't zoom makes the rows you tap 1.5 times as tall, and the next step 2 times. That covers:
+    - ITEMS and shop rows, EQUIP's names and RECAP's chapters;
+    - a fight's move lists, and LOG's page row;
+    - SETTINGS' rows and switches.
+    - On the Pocket Duo, LARGER means taller rows (SETTINGS' switches 48 CSS px) and LARGEST twice as tall.
+    - On the Thor, LARGEST is the zoom plus rows 1.5 times as tall.
+    - Dual's slide-out panel keeps its size and takes the taller rows.
+  - In view at NORMAL / LARGER / LARGEST:
+
+    | Screen | ITEMS rows | SETTINGS switches | RECAP chapters |
+    |---|---|---|---|
+    | Pocket Duo | 26 / 20 / 14 | 13 / 7 / 5 | 10 / 7 / 5 |
+    | Thor | 40 / 32 / 24 | 26 / 15 / 9 | 17 / 12 / 8 |
+
+  - An old SCALE above 100% opens as LARGER. RESET ALL puts SIZE back to NORMAL.
+- **Small targets take a tap just beside them** (touch report item 3), with no change to how anything looks or where it sits.
+  - The targets: the settings gear (15 CSS px on the Thor), the chapter name that opens the hint (9 px tall), MAP's hint arrows (19 px)
+    and LOG's page row (8 px tall).
+  - A tap that lands on nothing goes to the nearest target, if that is one of these and the tap is inside a 48 CSS px area round it.
+  - A tap on any target is never moved.
+  - The hint arrows sit on the map, which is a target, so they also take taps over a band reaching a little over the map, to be at
+    least 24 x 24 CSS px (the Thor: 2.5 px above and below, 5 px outward). On the Thor a tap on the counter between them goes to the
+    nearer arrow.
+- **Dual's slide-out arrow takes taps over at least 48 x 64 CSS px** (touch report item 7). Before, it was its own 26 x 44 Link px,
+  about 5 x 9 mm. Now an invisible band, centred on the arrow, reaches left into the game. `railGeom` reports that box, so Dual passes
+  taps in it to the page (no change in Dual's app). The cost is that strip of the camera drag beside the arrow.
+- Checked headless.
+  - The tap bands, by clicking a 9 x 9 grid over each target's 48 px area on the Thor's and Pocket Duo's Link screens:
+    - every tap on a target still reaches it;
+    - no tap on another target is taken;
+    - the gear takes 38 of 47 near taps on nothing on the Thor (the rest are nearer another target);
+    - the hint arrows take a tap 1 px above their panel on the Thor (on the map), and not on the Pocket Duo, where they are 38 px.
+  - The arrow: every click in its 48 x 64 box, closed and open, on the Thor's and Pocket Duo's top screens.
+  - SIZE: the rem and row factor of each step on the Thor, the Pocket Duo and the panel, with the gear, gold and tab bar on screen in
+    every view.
+  - STORY's 93 checks and the save-state test's 64 pass.
+  - `link_compare.py`, 8c00937 against this at NORMAL, in the four hosts, all 228 saved states in batches of 38: with the new class
+    names (tb, tr) taken out of the new side and the SIZE row out of both, nothing differs, and there are no page errors. One map
+    picture (R536 in Dual's host) differed once and not in three runs on its own.
+  - Not yet seen on a device.
