@@ -506,3 +506,18 @@ Dual's own.
     dangling phrase is fixed ("On his way down the Mountain Path, a Gear battle..."), and capitals made consistent (Gear, red Gear,
     gate generators). They went in through `tools/story/story_text.py import`, which checks steps, order, letters and length.
   - The Story Hint Editor is rebuilt; only its hint text line changed. STORY's 93 checks pass.
+- **A fight lists only the enemies that are in it** (Jack, 6 Dec, in the Xenogears Dual chat: "Acid frogs show way too many since they
+  can call for help, and Lucre bug shows its alt form even if it's not active yet"). Found by the Xenogears Dual session on his Pocket
+  Duo save states from the Kislev sewers.
+  - The page now reads the game's own "waiting" byte for each enemy slot (`0x800C3EB4 + slot x 0x1C + 3`, from the exmachina decomp).
+    The game sets it from the fight's line-up and clears it when an enemy is called in or changes form, and only enemies with it clear
+    are drawn, targeted or given turns.
+  - Before, the page guessed from the enemy's sprite, its height and the first 3 seconds of the fight. Copies of a same-named enemy
+    were always listed, so all six Acid Frogs showed while two were still waiting to be called (EXP 5,310; now 3,540 for the four in
+    the fight). The Lucre Bug's other form, the Nolucre Bug, stayed listed if its sprite read as drawn in the first seconds (EXP
+    3,550; now 1,790).
+  - The old guesses stay only for the moment before the byte has been read.
+  - Checked headless, before and after: the Acid Frogs and the Lucre Bug change as above. The same as before: Hecht with the Super
+    Aerod waiting, Fis-6 with the four Mechanics waiting and after they come in, the Gigafoot, the Shakhan Guards at Shevat (Margie
+    in an enemy slot) and Weltall against the Avalanche and two White Knights.
+  - Not yet seen live.
