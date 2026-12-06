@@ -71,7 +71,7 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .btn.on{filter:brightness(1.5)}
 .btn.nar{flex:none;width:40rem}
 #app.quiet #top{visibility:hidden}
-#app.stale #main,#app.stale #bot{opacity:.4}.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:10rem 4rem;flex:1;min-height:0;max-height:100%;text-align:center}.emp svg{width:30rem;height:30rem;margin-bottom:3rem;min-height:0;flex-shrink:1}.emp .row{justify-content:center}.emp .row.wr{flex-wrap:wrap;height:auto;min-height:9rem;padding:.5rem 0;max-width:288rem;flex-shrink:0;align-content:center;column-gap:8rem;row-gap:3rem}#lost{position:absolute;left:8rem;right:8rem;top:30rem;display:none;z-index:5;justify-content:center}#lost .win{max-width:330rem;width:100%}.lh{display:flex;flex-direction:column;padding:2rem 4rem;width:100%;box-sizing:border-box}.lhb{height:16rem;margin-top:3rem}#bootin .lh{width:310rem}#app.stale #enc{visibility:hidden}
+#app.stale #main,#app.stale #bot{opacity:.4}.row.wr{flex-wrap:wrap;height:auto;min-height:9rem;column-gap:8rem;row-gap:1rem}.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:2rem;padding:10rem 4rem;flex:1;min-height:0;max-height:100%;text-align:center}.emp svg{width:30rem;height:30rem;margin-bottom:3rem;min-height:0;flex-shrink:1}.emp .row{justify-content:center}.emp .row.wr{flex-wrap:wrap;height:auto;min-height:9rem;padding:.5rem 0;max-width:288rem;flex-shrink:0;align-content:center;column-gap:8rem;row-gap:3rem}#lost{position:absolute;left:8rem;right:8rem;top:30rem;display:none;z-index:5;justify-content:center}#lost .win{max-width:330rem;width:100%}.lh{display:flex;flex-direction:column;padding:2rem 4rem;width:100%;box-sizing:border-box}.lhb{height:16rem;margin-top:3rem}#bootin .lh{width:310rem}#app.stale #enc{visibility:hidden}
 .sep{height:1rem;margin:1rem 0;background:#524a31}
 #more{position:absolute;left:50%;bottom:27rem;margin-left:-5rem;width:0;height:0;border:5rem solid transparent;border-top-color:#ffd866;border-bottom:0;display:none;z-index:2;filter:drop-shadow(0 0 1rem #000)}
 #app.movie #top,#app.movie #bot{display:none}
@@ -333,7 +333,11 @@ function fit(){var u=PANEL?Math.min(innerWidth,innerHeight)/320:RAIL?innerHeight
  if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{Native.railGeom(320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}}
 addEventListener('resize',fit);fit();
 /* ================= bitmap font from the game's menu atlas ================= */
-var GL={},FONT={};
+var GL={},FONT={},FONTC={};
+/* text in the game's font on a canvas (Dec 6: the map's door label, which was a plain monospace): letter by letter from colour col's
+   sheet, sc canvas pixels to a font pixel, top-left at x, y */
+function glText(g,s,x,y,sc,col){var c=FONTC[col||'w'];if(!c)return;var sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+ for(var i=0;i<s.length;i++){var q=GL[s[i]];if(q)g.drawImage(c,q[0]*8,q[1]*8,8,8,x+i*8*sc,y,8*sc,8*sc)}g.imageSmoothingEnabled=sm}
 (function(){var s='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz/.';for(var i=0;i<s.length;i++)GL[s[i]]=[i%16,i>>4];
  GL['%']=[2,12];GL['+']=[3,12];GL['-']=[4,12];GL['!']=[5,12];GL[':']=[12,13];GL["'"]=[13,13];GL[',']=[14,13];GL['(']=[0,14];GL[')']=[1,14];GL['&']=[2,14];GL['?']=[3,14];GL['*']=[4,14];GL['"']=[5,14];GL['#']=[6,14];GL['<']=[7,14];GL['>']=[8,14];GL['[']=[9,14];GL[']']=[10,14];GL['=']=[11,14];})();
 var COLORS={w:null,y:'#ffd866',c:'#7fd8ff',r:'#ff6a5a',g:'#8a8a9a',n:'#9cf58a',o:'#e0a878'};
@@ -350,7 +354,7 @@ var fontReady=false;
   .forEach(function(g,ci){g.split(' ').forEach(function(r,y){for(var x=0;x<r.length;x++)if(r[x]==='#')px(ci,14,x+1,y)})});
  Object.keys(COLORS).forEach(function(k){var c=document.createElement('canvas');c.width=128;c.height=120;var x=c.getContext('2d');
   x.drawImage(base,0,0);if(COLORS[k]){x.globalCompositeOperation='multiply';x.fillStyle=COLORS[k];x.fillRect(0,0,128,120);x.globalCompositeOperation='destination-in';x.drawImage(base,0,0)}
-  FONT[k]=c.toDataURL()});
+  FONT[k]=c.toDataURL();FONTC[k]=c});
  var st=document.createElement('style');st.textContent=Object.keys(FONT).map(function(k){return '.f'+k+' .g{background-image:url('+FONT[k]+')}'}).join('');
  document.head.appendChild(st);fontReady=true;last={};};im.src=window.FONT_PNG})();
 /* text drawn with the game's font: one span per letter, in colour col (see COLORS) */
@@ -554,15 +558,36 @@ var evtSince=0,evtFree=0,evtOn=false;
 function rawEvent(){if(u32(A.SIG)!==4)return false;if(u8(A.EVT)===1)return true;
  var cam=u16(A.CAMMODE),lk=u16(A.EVT2)===0xFFFF;if(lk&&(cam===1||boxOpen()))return true;
  if(cam){var d=playerData(),f=d!=null?u32(d):null;if(f!=null&&!(f&0x4000))return true}return false}
+/* Dec 6, from the every-feature sizzle clips (Dual 0.50's core, logged frame by frame on the Mountain Path, room 15):
+   - Opening a chest locks the menu (0x800B21D0 = 1) for about 2 s, the "Received" box and all, so the page went to its splash for
+     1.6 s (clip 13). The game sets the chest's flag (story variable 0x1C0 bit 3 there) 2 frames after the lock starts. So a lock that
+     starts as one of the room's chests turns taken is a pickup, not a scene: PICK.at is when the count of taken chests last went up.
+   - The room number (0x8006F94E) changes the moment Fei reaches a door, but the game shows the old room for about 2.8 s more while he
+     walks out; only then does it load the new one (room change 0x800AFD04 = 1 for about 1 s), and an arrival scene starts as it
+     fades in. The page drew the new room's map at once, between a splash for the door's lock and a splash for the scene (clip 10).
+     Now, from the room number changing until the new room is loaded (TR), the page stays on its splash, and a scene running then
+     carries on with no gap. Only a change made through a door counts: the menu is locked as it happens (the door's walk) and the
+     play time runs on. A save state jumps the play time, or Dual tells the page it loaded one; a 6 s limit ends it otherwise. */
+var PICK={f:null,n:-1,at:0},TR={f:null,on:false,since:0,load:false,pt:null,at:0,lock:false};
+function pickTick(f){var l=f!=null&&window.TREASURE&&TREASURE[f];if(!l){PICK.f=f;PICK.n=-1;return}var n=0;
+ for(var i=0;i<l.length;i++){var t=l[i];if(t.length>5&&t[6]!==1){var g=treGot(t[0],t[1]);if(g==null)return;if(g)n++}}
+ if(PICK.f!==f||n<PICK.n){PICK.f=f;PICK.n=n;return}if(n>PICK.n)PICK.at=Date.now();PICK.n=n}
+function pickLock(){return PICK.at>0&&(evtSince>0?PICK.at>=evtSince-1500:Date.now()-PICK.at<5000)}
+function transitTick(){var now=Date.now();if(u32(A.SIG)!==4){TR.f=null;TR.on=false;TR.pt=null;return}var f=u16(A.FIELD);if(f==null)return;f&=0x7FF;pickTick(f);
+ var pt=u32(A.PTIME),lk=u8(A.EVT)===1,jump=pt!=null&&TR.pt!=null&&Math.abs((pt-TR.pt)-(now-TR.at)*0.06)>1200;   /* the play time ran on as it should since the last look */
+ if(TR.f!=null&&f!==TR.f&&CFG.cut&&(lk||TR.lock)&&!jump){TR.on=true;TR.since=now;TR.load=false}
+ TR.f=f;TR.pt=pt;TR.at=now;TR.lock=lk;if(!TR.on)return;
+ var rc=u32(A.ROOMCHG);if(rc===1)TR.load=true;
+ if((TR.load&&rc===0)||jump||now-TR.since>6000){TR.on=false;if(rawEvent()&&!jump){evtOn=true;evtSince=now-600;evtFree=0}}}
 /* in a scripted scene (on for 0.6 s, off again after 0.5 s free, and hiding switched on)? */
 function inEvent(){if(!CFG.cut){evtSince=evtFree=0;return evtOn=false}var now=Date.now();
- if(rawEvent()){evtFree=0;if(!evtSince)evtSince=now;if(now-evtSince>=600)evtOn=true;return evtOn}
+ if(rawEvent()){evtFree=0;if(!evtSince)evtSince=now;if(!evtOn&&pickLock())return false;if(now-evtSince>=600)evtOn=true;return evtOn}
  evtSince=0;if(!evtOn)return false;if(!evtFree)evtFree=now;if(now-evtFree>=500){evtOn=false;evtFree=0}return evtOn}
 /* should the screen go quiet: scene, text box open, or within the return delay after one */
 /* v2.0.0.7: only text shown while the player is locked (a cutscene, or a story talk that runs FE54) goes quiet. Walk-away talk
    (townsfolk, shopkeepers: a box with the menu still unlocked, which closes when its speaker goes off screen) keeps the screen
    as it is; see "Dialogue: walk-away talk vs cutscenes" in the RAM map. */
-function inDialogue(){if(u32(A.SIG)!==4){evtOn=false;evtSince=evtFree=0;return false}if(inEvent())return true;if(!CFG.dlg)return false;var now=Date.now();if(rawDialogue()&&rawEvent()){dlgSeen=now;return true}return now-dlgSeen<CFG.grace}
+function inDialogue(){if(u32(A.SIG)!==4){evtOn=false;evtSince=evtFree=0;return false}if(TR.on)return true;if(inEvent())return true;if(!CFG.dlg)return false;var now=Date.now();if(rawDialogue()&&rawEvent()&&!pickLock()){dlgSeen=now;return true}return now-dlgSeen<CFG.grace}
 /* is a text box open right now (the box records, or most of the taught bytes)? */
 function rawDialogue(){return boxOpen()}
 /* ================= game state ================= */
@@ -726,7 +751,8 @@ function plan(set){tick++;var key=u32(A.SIG)+'/'+u16(A.FIELD);
   var room=u32(A.SIG)===4;   /* everything from here to the end of plan() lives in the room program's memory and is only read in a room */
   if(u32(A.SIG)===5){if(CFG.enc||setOpen()){want(set,A.WENCW,4);want(set,A.WENCN,4);want(set,A.WENCC,4);want(set,A.WENCS,32);want(set,A.WENCON,4)}}
   else if(room&&(CFG.enc||setOpen()||tab==='map')){want(set,A.ENC,0x4C);if(tab==='map'||setOpen())want(set,A.FORM,0x210)}   /* the countdown bar, and the MAP tab's enemy list */
-  if(CFG.tre&&room){var trf=u16(A.FIELD),trl=trf==null?null:window.TREASURE&&TREASURE[trf&0x7FF];if(trl)for(var tri=0;tri<trl.length;tri++)want(set,A.SVAR+trl[tri][0],2);var trx=trf==null?null:window.MISS&&MISS.extra[trf&0x7FF];if(trx)trx.forEach(function(e){if(e[0]<0){want(set,A.IQTY,150);want(set,A.IID,150)}else want(set,A.SVAR+e[0],2)})}
+  if(room){want(set,A.ROOMCHG,4);var trf=u16(A.FIELD),trl=trf==null?null:window.TREASURE&&TREASURE[trf&0x7FF];if(trl)for(var tri=0;tri<trl.length;tri++)want(set,A.SVAR+trl[tri][0],2);   /* the chests' flags also tell a pickup from a scene (pickTick), so they are read with TREASURE off too */
+   var trx=CFG.tre&&trf!=null&&window.MISS&&MISS.extra[trf&0x7FF];if(trx)trx.forEach(function(e){if(e[0]<0){want(set,A.IQTY,150);want(set,A.IID,150)}else want(set,A.SVAR+e[0],2)})}
   if(room&&CFG.speed&&(u16(A.FIELD)&0x7FF)===321){want(set,A.SVAR+2,2);want(set,A.SVAR+0x194,2);want(set,A.SVAR+0x412,0x18);want(set,A.SVAR+0x4B6,0x6C)}
   if(room&&CFG.rps&&(u16(A.FIELD)&0x7FF)===7){want(set,A.SVAR+0x408,12);want(set,A.SVAR+0x2CE,2);want(set,A.SVAR+0x2DE,2)}
   if(room){want(set,A.EVT,1);want(set,A.EVT2,2);want(set,A.CAMMODE,2);want(set,A.MENU,4);want(set,A.MARG,1);if(shopOpen())want(set,A.INV,0x578);if(discEndOpen()){want(set,A.SVAR,0x400);for(var dj=0;dj<=10;dj++)want(set,A.CHAR+dj*REC,REC)}var ppk=partyPickOpen();if(ppk)ppk.forEach(function(id){want(set,A.CHAR+id*REC,REC);want(set,A.SKILL+id*0x20,0x20);var g=u8(A.CHAR+id*REC+0xA0);if(g!=null&&g<20)want(set,A.GEAR+g*REC,REC)});if(setOpen()){want(set,A.EVT2,2);want(set,A.SCENEFL,4)}if(snapOn()){want(set,A.SVAR,0x400);want(set,A.WALKB,4)}
@@ -882,7 +908,10 @@ var EMPTY_ICON={
    and the NO DEATHBLOWS YET advice ran past both edges of their boxes (Jack's screenshot of Lahan's Gear fight in Dual's 4:3 panel). */
 function empty(ic,title,line){return '<div class="emp"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+EMPTY_ICON[ic]+'</svg>'
  +wrapRow(title,'c')+wrapRow(line,'g')+'</div>'}
-/* a row of words that wraps at its spaces to fit its box (.emp .row.wr: one letter between words, at most 36 letters a line) */
+/* a row of words that wraps at its spaces to fit its box (.row.wr: one letter between words; in .emp at most 36 letters a line).
+   Dec 6: also the welcome-back card's NEXT line and the STORY HINT card's side column, which were cut at the card's edge ("See if
+   someone at the workshop can" lost "repair", "Go to the green" lost "spot"; the every-feature sizzle clips 18 and 11).
+   .emp centres with "safe center" so a box too short for it (a crowded fight) keeps its title and scrolls, not loses its top. */
 function wrapRow(s,col){return '<div class="row wr">'+String(s).split(' ').map(function(w){return T(w,col)}).join('')+'</div>'}
 /* the main area outside battle: the card or list for the chosen tab */
 /* The party the game's own menu shows: the three party bytes, less anyone whose bit is clear in (members u16 at PARTY-4 AND
@@ -1092,8 +1121,14 @@ var bossDone=false,bossName=null;
 function bossCheck(list){if(!CFG.boss||bossDone||Date.now()-bstart<1500||!list.length)return;bossDone=true;var re=roomEnemies(),rn={};(re||[]).forEach(function(r){rn[r.n]=1});
  var b=null;list.forEach(function(e){if(e.ko)return;var sc=bossTip(e.name)||(re!=null&&!rn[e.name]&&e.mhp>=400);if(sc&&(!b||e.mhp>b.mhp))b=e});
  bossName=b?b.name:null}   /* v2.0.0.11: the card no longer opens by itself (Jack, 19 Oct): the boss's row says TIP, tap it */
+/* Dec 6: the card's HP follows the fight while it is open (it kept the HP of the moment it was tapped: 443 / 480 while the list
+   showed 320, the every-feature clip 21). popEn = the slot whose card is open; battleView puts the new number in #pehp. */
+var popEn=null;
+function enemyHp(s){var ch2=u16(A.BSLOT+s*BREC+0x4C);return u32(A.BSLOT+s*BREC+REC+0x64)>0?u32(A.BSLOT+s*BREC+REC+0x60):ch2}
+function popEnTick(){if(popEn==null)return;var e=document.getElementById('pehp');if(!e||document.getElementById('pop').className!=='show'){popEn=null;return}
+ var v=enemyHp(popEn),h=T(pad(v==null?'-':v,7));if(e._h!==h){e._h=h;e.innerHTML=h}}
 function showEnemy(s,name,mhp,boss){var q=reward(s);if(!q)return;var tip=bossTip(name),h='<div class="row">'+(boss?T('BOSS  ','y'):'')+T(name||'Enemy','r')+'</div>';
- if(mhp){var ch2=u16(A.BSLOT+s*BREC+0x4C),cg=u32(A.BSLOT+s*BREC+REC+0x64)>0?u32(A.BSLOT+s*BREC+REC+0x60):ch2;h+='<div class="row">'+T('HP','c')+T(pad(cg==null?'-':cg,7))+T(' / ','g')+T(String(mhp))+'</div>'}
+ if(mhp){var cg=enemyHp(s);h+='<div class="row">'+T('HP','c')+'<span id="pehp">'+T(pad(cg==null?'-':cg,7))+'</span>'+T(' / ','g')+T(String(mhp))+'</div>'}
  if(tip)wrap(tip,30).forEach(function(l){h+='<div class="row">'+T(l,'n')+'</div>'});
  h+='<div class="row">'+T('EXP','c')+T(pad(cm(q.exp),8))+'<span class="sp"></span>'+T(pad(cm(q.gold),7))+T(' G','y')+'</div>';
  if(q.drops.length)q.drops.forEach(function(d){h+='<div class="row">'+T(padr(d.n,13))+'<span class="sp"></span>'+T(pad(d.p,3)+'%','n')+'</div>'});else h+='<div class="row">'+T('No drops.','g')+'</div>';
@@ -1101,7 +1136,7 @@ function showEnemy(s,name,mhp,boss){var q=reward(s);if(!q)return;var tip=bossTip
  var im=immuneList(s);if(im.length){h+='<div class="row">'+T('IMMUNE TO','c')+'</div>';wrap(im.join(', '),26).forEach(function(l){h+='<div class="row">'+T(l,'o')+'</div>'})}
  var el=elemList(s);if(el&&el.length){h+='<div class="row">'+T('ELEMENTS','c')+'</div>';
   el.forEach(function(e){h+='<div class="row">'+T(padr(e.n,6))+'<span class="sp"></span>'+(e.abs?T('ABSORBS','r'):T('x'+(e.m/10).toFixed(1),e.m>10?'n':'r'))+'</div>'})}
- popup(h,tip||boss?250:180)}
+ popup(h,tip||boss?250:180);popEn=mhp?s:null}
 /* an enemy's picture (ENEMIES p = [file, width, height], one game pixel = 1rem) shrunk to fit a box; gear renders (g...) are smoothed */
 function sprImg(pc,w,h){var k=Math.min(1,w/pc[1],h/pc[2]);return '<img'+(pc[0].charAt(0)==='g'?' class="sm"':'')+' src="spr/'+pc[0]+'.png" style="width:'+Math.max(1,Math.round(pc[1]*k))+'rem;height:'+Math.max(1,Math.round(pc[2]*k))+'rem">'}
 /* Turn order. Every fighter has a countdown to its next turn (u16 at 0x800D2E06 + slot x 2; the ready byte at 0x800D2DE4 + slot is
@@ -1128,6 +1163,13 @@ function timeline(rk,names,enames,tb){if(!rk)return '';var l=Object.keys(rk).map
   else{var pc=names[s-3].p;if(pc)im=sprImg(pc,sw,tb);js='showEnemy('+s+',\''+enames[s]+'\')'}
   h+='<div class="tc'+(i?'':' now')+'" style="width:'+cw+'rem;height:'+tb+'rem;z-index:'+(n-i)+'" onclick="'+js+'">'+(num?'<div class="row">'+T(num,'c')+'</div>':'')+'<span class="ts">'+im+'</span></div>'});
  return win(h,'','id="tline"')}
+/* Dec 6, where a boss's TIP goes. An enemy card's text column is 104 rem (the 150 rem box less its frame, the sprite and the gap), 13
+   letters. At 1280x960 "Rankar Dragon" ran into its TIP ("Rankar DragTIP", the every-feature clip 21; "White Knight" too). TIP stays
+   beside the name when both fit (1); else it goes on the HP row before the number (2), the bar giving way; if that row is full too (a
+   status tag on a 5-digit HP), the name is shortened with a "." (3). */
+var ECW=104;
+function tipAt(e,rk,etag){if(e.name.length*8+8+24<=ECW)return 1;var sl=etag?statusList(e.s):[],tw=sl.length?(sl[0].t.length+(sl.length>1?1:0))*8+4:0;
+ return (rk&&enemyId[e.s]?11:0)+10+tw+28+(etag?String(e.hp).length:5)*8<=ECW?2:3}
 /* the enemy's number in front of its HP bar: the same number stands beside its sprite in the timeline (shown only with the timeline) */
 function idTag(r,s){return r&&enemyId[s]?T(String(enemyId[s]),'c')+'<span style="width:3rem;flex:none"></span>':''}
 /* the battle screen: enemies with HP bars, the party of three, the acting member's deathblow list, and the turn timeline along the bottom */
@@ -1221,14 +1263,18 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[
  if(ch<18){ch=Math.max(16,Math.min(18,Math.floor(room/n)));tight=true}
  shownE.forEach(function(e){var pc=names[e.s-3].p,im='',etag=e.ko?'':statusTag(e.s);   /* with a tag the HP number is not padded, so the bar keeps some width */
   if(pc)im=sprImg(pc,28,ch-1);
+  var tp=CFG.boss&&bossTip(e.name)?tipAt(e,rk,etag):0,nm=tp===3?e.name.slice(0,Math.floor((ECW-32)/8)-1)+'.':e.name;
   en+='<div class="ec'+(e.ko?' dim':'')+'" style="height:'+ch+'rem" onclick="showEnemy('+e.s+',\''+enm[e.s]+'\','+(e.mhp|0)+','+(e.name===bossName?1:0)+')"><span class="es">'+im+'</span><div class="col">'
-   +'<div class="row">'+T(e.name,'r')+(CFG.boss&&bossTip(e.name)?'<span class="sp"></span>'+T('TIP','y'):'')+'</div><div class="row">'+idTag(rk,e.s)+bar('en',e.hp,e.mhp,'f','e'+e.s)+etag+T(etag?String(e.hp):pad(e.hp,5),hpCol(e.hp,e.mhp))+'</div></div></div>'});
+   +'<div class="row">'+T(nm,'r')+(tp&&tp!==2?'<span class="sp"></span>'+T('TIP','y'):'')+'</div><div class="row">'+idTag(rk,e.s)+bar('en',e.hp,e.mhp,'f','e'+e.s)+etag+(tp===2?T('TIP','y')+'<span style="width:4rem;flex:none"></span>':'')+T(etag?String(e.hp):pad(e.hp,5),hpCol(e.hp,e.mhp))+'</div></div></div>'});
  battleTot=ens.length?[tx,tg]:null;
  var left=win(en||empty('sword','READING THE FIGHT','Enemies show here in a moment.'),tight?'tight':'','id="enemies"'),pr='',ids=[],act=actingSlot(),selGear=-1;
  if(act>=0&&act!==lastAct)dbSel=act;lastAct=act;
- for(s=0;s<3;s++){var pid=u8(A.BPID+s);if(pid!=null&&pid<=10&&rd(A.BSLOT+s*BREC,REC))ids[s]=pid}
+ /* Dec 6: a party slot with no max HP is not filled in yet. As a fight loads, all three read as Fei with HP 0/0 EP 0/0 for about
+    0.8 s (the every-feature clips 23 and 27); they are left out until the game has written them. */
+ function pmhp(s){var b=A.BSLOT+s*BREC,c=readChar(b),g=readGear(b+REC),ing=(u8(b+0x15A)&0x80)!==0;return c?(ing&&g?g.mhp:c.mhp)>0:false}
+ for(s=0;s<3;s++){var pid=u8(A.BPID+s);if(pid!=null&&pid<=10&&rd(A.BSLOT+s*BREC,REC)&&pmhp(s))ids[s]=pid}
  if(ids[dbSel]==null)for(s=2;s>=0;s--)if(ids[s]!=null)dbSel=s;
- for(s=0;s<3;s++){var id=u8(A.BPID+s);if(id==null||id>10)continue;b=A.BSLOT+s*BREC;var c=readChar(b),g=readGear(b+REC),ing=(u8(b+0x15A)&0x80)!==0;if(!c)continue;blogNote(s,cname(id),ing&&g?g.hp:c.hp,ing&&g?g.mhp:c.mhp,u16(b+0x7C),u8(A.BGONE+s));
+ for(s=0;s<3;s++){var id=u8(A.BPID+s);if(id==null||id>10||!pmhp(s))continue;b=A.BSLOT+s*BREC;var c=readChar(b),g=readGear(b+REC),ing=(u8(b+0x15A)&0x80)!==0;if(!c)continue;blogNote(s,cname(id),ing&&g?g.hp:c.hp,ing&&g?g.mhp:c.mhp,u16(b+0x7C),u8(A.BGONE+s));
   var ko=ing?g&&g.hp===0:c.hp===0,sel=s===dbSel;if(sel)selGear=ing?c.gear:-1;stp.push({s:s,id:id,g:!!(ing&&g),hp:ing&&g?g.hp:c.hp});
   var r='<div class="pm'+(ko?' dim':'')+'" onclick="dbSel='+s+';last={};render()">';
   var stg=ko?'':statusTag(s);
@@ -1239,7 +1285,7 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[
   pr+=r+'</div>'}
  var right=win(pr||empty('party','READING THE PARTY','Your fighters show here in a moment.'),'','id="bparty"')+win(ids[dbSel]==null?'':selGear>=0?gdbList(selGear,ids[dbSel]):dbList(ids[dbSel]),'','id="dbl"');
  if(RAIL)RAILB={foes:shownE.map(function(e){return{n:e.name,hp:e.hp,m:e.mhp,ko:e.ko,s:e.s,p:names[e.s-3].p,id:enemyId[e.s]}}),rk:rk,names:names,enm:enm,act:act};
- statBattle(shownE,stp);
+ statBattle(shownE,stp);popEnTick();
  return '<div class="bat"><div class="bl">'+left+'</div><div class="br">'+right+'</div></div>'+timeline(rk,names,enm,tb)}
 /* deathblow list on the battle screen. Every character uses the same button strings, in the order the deathblows are stored:
    T = triangle (weak, 1 AP), S = square (strong, 2 AP), X = cross (fierce, 3 AP); a string's AP cost is the sum.
@@ -1691,8 +1737,10 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  exl.forEach(function(e,i){var pq=EP(e),ex=pq[0],ey=pq[1],q=3.4*dpr;cv._ex.push([ex,ey]);if(ex<-1e4)return;
    g.fillStyle='#100808';g.fillRect(ex-q-dpr,ey-q*1.3-dpr,2*q+2*dpr,2.6*q+2*dpr);g.fillStyle='#e8d8a8';g.fillRect(ex-q,ey-q*1.3,2*q,2.6*q);g.fillStyle='#8c7352';g.fillRect(ex-q+dpr,ey-q*1.3+dpr,2*q-2*dpr,2.6*q-2*dpr);g.fillStyle='#ffd23c';g.fillRect(ex+q*.2,ey-dpr*.5,dpr*1.2,dpr*1.2)});
  if(exitTap!=null&&exitTapF!==f)exitTap=null;
- if(exitTap!=null&&exl[exitTap]){var te=exl[exitTap],tx2=cv._ex[exitTap][0],ty2=cv._ex[exitTap][1],lb=exitText(te[2]);g.font=(7*dpr)+'px monospace';g.textAlign='center';var tw=g.measureText(lb.t).width+6*dpr,lx=Math.max(tw/2,Math.min(W-tw/2,tx2)),ly=ty2-4.5*dpr;if(ly-11*dpr<0)ly=ty2+16*dpr;
-   g.fillStyle='rgba(16,8,8,.9)';g.fillRect(lx-tw/2,ly-11*dpr,tw,9*dpr);g.fillStyle=lb.k?'#efefef':'#9a9a9a';g.fillText(lb.t,lx,ly-4*dpr)}
+ /* the tapped door's label, in the game's font at half the page's letter size (a whole number of screen pixels to a font pixel) */
+ if(exitTap!=null&&exl[exitTap]){var te=exl[exitTap],tx2=cv._ex[exitTap][0],ty2=cv._ex[exitTap][1],lb=exitText(te[2]),sc=Math.max(1,Math.round((parseFloat(document.documentElement.style.fontSize)||1)*dpr/2)),
+   tw=lb.t.length*8*sc+4*sc,th=10*sc,lx=Math.max(tw/2,Math.min(W-tw/2,tx2)),ly=ty2-4.5*dpr-th;if(ly<0)ly=ty2+5*dpr;
+   g.fillStyle='rgba(16,8,8,.9)';g.fillRect(Math.round(lx-tw/2),Math.round(ly),tw,th);glText(g,lb.t,Math.round(lx-tw/2)+2*sc,Math.round(ly)+sc,sc,lb.k?'w':'g')}
  if(!on3&&CFG.exits&&entry&&entry.f===f&&entry.d){var ax=SX(entry.x,entry.z),ay=SY(entry.x,entry.z),ed=DIR(entry.x,entry.z,entry.d[0],entry.d[1]),dx=ed[0],dy=ed[1],l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;var L=7*dpr,Wd=4.5*dpr;
    g.beginPath();g.moveTo(ax+dx*L,ay+dy*L);g.lineTo(ax-dy*Wd,ay+dx*Wd);g.lineTo(ax-dx*L*.3,ay-dy*L*.3);g.lineTo(ax+dy*Wd,ay-dx*Wd);g.closePath();g.fillStyle='#e33';g.fill();g.strokeStyle='#fff';g.lineWidth=dpr;g.stroke()}
  /* v1.99.0.15: the guide line on the flat map too, walked over this map's own triangles (route2d) */
@@ -2191,15 +2239,15 @@ function showHint(lv,pg){var hn=hintNext(),f=u32(A.SIG)===4?u16(A.FIELD):null;f=
   if(CFG.hdot)r[1].forEach(function(q){wd+='<span class="hdot" style="left:'+(full?q[0]/32/1024*100:((q[0]/32-wx)/V+.5)*100)+'%;top:'+(full?q[1]/32/1024*100:((q[1]/32-wz)/V+.5)*100)+'%"></span>'});
   h+='<div class="hone"><div class="hpic big"><img src="world/'+wSel+'.png" style="width:'+(full?100:1024/V*100)+'%;left:'+(full?0:-(wx-V/2)/V*100)+'%;top:'+(full?0:-(wz-V/2)/V*100)+'%">'+wd+'</div>'
    +'<div class="hside"><div class="row">'+T('World map','w')+'</div><div class="row">'+(onWm?T('YOU ARE HERE','n'):'')+'</div>'
-   +'<div class="row">'+T(CFG.hdot&&r[1].length?'Go to the green spot.':rooms.length>1?(pg>=rooms.length-1?'Then here.':pg?'And here.':'Go here.'):'Go here.','c')+'</div></div></div>'}
+   +wrapRow(CFG.hdot&&r[1].length?'Go to the green spot.':rooms.length>1?(pg>=rooms.length-1?'Then here.':pg?'And here.':'Go here.'):'Go here.','c')+'</div></div>'}
  else if(r){var pm=window.PLAN&&PLAN[r[0]],hb=window.HROOM&&HROOM[r[0]]||[0,0,1],dot='';
   if(pm&&CFG.hdot)r[1].forEach(function(q){dot+='<span class="hdot" style="left:'+((((q[0]-pm[0])/pm[2]+.5)-hb[0])/hb[2]*100)+'%;top:'+((((q[1]-pm[1])/pm[2]+.5)-hb[1])/hb[2]*100)+'%"></span>'});
   h+='<div class="hone">';
   if(pm&&mapsReady())h+='<div class="hpic big"><img src="'+asset('plan/'+r[0]+'.'+picExt())+'" onerror="this.style.display=\'none\'" style="width:'+(100/hb[2])+'%;left:'+(-hb[0]/hb[2]*100)+'%;top:'+(-hb[1]/hb[2]*100)+'%">'+dot+'</div>';
   var rn=window.ROOMS&&ROOMS[r[0]];
-  h+='<div class="hside"><div class="row">'+T(ar?ar.n:'Room '+r[0],'w')+'</div>'+(rn?'<div class="row">'+T(rn.length>24?rn.slice(0,23)+'.':rn,'c')+'</div>':'')+'<div class="row">'+T('ROOM '+r[0],'g')+'</div>'
+  h+='<div class="hside"><div class="row">'+T(ar?ar.n:'Room '+r[0],'w')+'</div>'+(rn?wrapRow(rn,'c'):'')+'<div class="row">'+T('ROOM '+r[0],'g')+'</div>'
    +'<div class="row">'+(here?T('YOU ARE HERE','n'):cur&&ar&&cur.n===ar.n?T('In this area','n'):'')+'</div>'
-   +'<div class="row">'+T(CFG.hdot&&r[1].length?(r[2]===2?'Talk at the green spot.':'Go to the green spot.'):rooms.length>1?(pg>=rooms.length-1?'Then here.':pg?'And here.':'Go here.'):(r[2]===2||r[2]===3?'Go to this room.':'A scene starts here.'),'c')+'</div></div></div>'}
+   +wrapRow(CFG.hdot&&r[1].length?(r[2]===2?'Talk at the green spot.':'Go to the green spot.'):rooms.length>1?(pg>=rooms.length-1?'Then here.':pg?'And here.':'Go here.'):(r[2]===2||r[2]===3?'Go to this room.':'A scene starts here.'),'c')+'</div></div>'}
  var txt=parts.length?parts[Math.min(pg,parts.length-1)]:'';
  if(txt)wrap(txt,Math.max(26,Math.min(52,Math.floor((remSize()[0]-64)/8)))).forEach(function(l){h+='<div class="row">'+T(l,unv?'g':'w')+'</div>'});   /* the app's own pixel font (v1.84; 1.80-1.83 used a plain font) */
  if(n>1)h+='<div class="row" style="height:16rem">'+(pg>0?chip('< BACK',false,'event.stopPropagation();showHint(1,'+(pg-1)+')'):'')+'<span class="sp"></span>'+(pg<n-1?chip('NEXT >',true,'event.stopPropagation();showHint(1,'+(pg+1)+')'):'')+'</div>';
@@ -2306,7 +2354,7 @@ function recapShow(away){if(setOpen()||tourAt>=0)return;var hrs=Math.floor(away/
  h+='<div class="row">'+T('YOU ARE IN','c')+'<span class="sp"></span>'+T(sig===5?'World map':((ar?ar.n:'')+(rn?(ar?': ':'')+rn:'')).slice(0,30)||'-','w')+'</div>';
  var pt=u32(A.PTIME),sec=pt==null?null:Math.floor(pt/60);if(sec!=null)h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(Math.floor(sec/3600)+':'+p2(Math.floor(sec/60)%60),'w')+'</div>';
  var pp=shownParty(rd(A.PARTY,3)||[]);if(pp.length)h+='<div class="row">'+T('PARTY','c')+'<span class="sp"></span>'+T(pp.map(function(id){var c=readChar(A.CHAR+id*REC);return cname(id)+(c?' '+c.lv:'')}).join('  '),'w')+'</div>';
- var hn=hintNext();if(hn&&hn.note){var nt=hn.note.charAt(0)==='?'?hn.note.slice(1):hn.note,pr=hintParts(nt)[0]||'';h+='<div class="row">'+T('NEXT','c')+'</div>';wrap(pr,44).slice(0,3).forEach(function(l){h+='<div class="row">'+T(l,'g')+'</div>'})}
+ var hn=hintNext();if(hn&&hn.note){var nt=hn.note.charAt(0)==='?'?hn.note.slice(1):hn.note,pr=hintParts(nt)[0]||'';h+='<div class="row">'+T('NEXT','c')+'</div>'+wrapRow(pr,'g')}
  h+='<div class="row" style="height:16rem"><span class="sp"></span>'+(hn?chip('SHOW THE HINT',false,'event.stopPropagation();showHint()'):'')+chip('OK',true,'closePop()')+'</div>';
  popup(h,240)}
 /* ================= the screen =================
@@ -2319,7 +2367,7 @@ var STG='';function hwStage(s){STG=s;if(HAS_NATIVE&&window.Native.beat)try{windo
 var hangShown=false;function hangReport(){if(hangShown||!HAS_NATIVE||!window.Native.lastHang)return;hangShown=true;var h='';try{h=window.Native.lastHang()}catch(e){}if(!h)return;
  var q=h.split('|'),at=+q[1],wh=at?new Date(at):null;setTimeout(function(){popup('<div class="row">'+T('THE APP FROZE LAST TIME','r')+'</div><div class="sep"></div>'+wrap('It stopped while: '+q[0]+(wh?' ('+wh.toLocaleString()+')':'')+'. Send a photo of this to the developer.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join(''),260)},1500)}
 function render(){renderInner();if(RAIL)railDraw();if(STG!=='idle')hwStage('idle')}
-function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
+function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();transitTick();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
  var lo=document.getElementById('lost'),lsec=Date.now()-lastOk;if(booted&&!TEST&&lsec>3000&&!setOpen()){lo.style.display='flex';var lh=win(linkHelp('LINK LOST',lsec),'card');if(lo._h!==lh){lo._h=lh;lo.innerHTML=lh}}else if(lo.style.display!=='none'){lo.style.display='none';lo._h=''}
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
@@ -2566,7 +2614,7 @@ function stTap(n,what){if(stBusy)return;var used=!!stUsed[n-1],again=!!stArm&&st
 function stGo(n,what){stBusy={n:n,what:what};clearTimeout(stBusyT);stBusyT=setTimeout(function(){if(stBusy){stBusy=null;stMsg=(what==='load'?'LOAD':'SAVE')+' FAILED';stRedraw()}},15000);
  stMsg=(what==='load'?'LOADING':'SAVING')+' SLOT '+n+'...';stRedraw();if(what==='load')Native.stateLoad(n);else Native.stateSave(n)}
 /* the app calls this when a save or load finishes */
-window.onStateDone=function(n,ok,what){var mine=!!stBusy&&stBusy.n===n&&stBusy.what===what;stBusy=null;clearTimeout(stBusyT);
+window.onStateDone=function(n,ok,what){var mine=!!stBusy&&stBusy.n===n&&stBusy.what===what;stBusy=null;clearTimeout(stBusyT);if(what==='load'){TR.f=null;TR.on=false}
  stMsg=ok?(what==='load'?'LOADED SLOT ':'SAVED TO SLOT ')+n:(what==='load'?'LOAD FAILED':'SAVE FAILED');
  if(ok&&what==='load'){fullKey='';last={};if(mine){if(setOpen()){stLeave();closeSet()}stNote(stMsg)}poll()}
  stRedraw()};

@@ -521,3 +521,26 @@ Dual's own.
     Aerod waiting, Fis-6 with the four Mechanics waiting and after they come in, the Gigafoot, the Shakhan Guards at Shevat (Margie
     in an enemy slot) and Weltall against the Avalanche and two White Knights.
   - Not yet seen live.
+- **Nine small fixes found by the every-feature clips** (Jack, 6 Dec: "Fix them all", the page issues the Xenogears sizzle session
+  found while filming each feature on Dual's emulator).
+  - **Welcome-back card:** the NEXT line was cut at 44 letters in a card about 34 wide, so "repair Gears." fell off. It wraps onto
+    as many lines as it needs now.
+  - **STORY HINT card:** the side column lost words the same way ("Go to the green" without "spot."). Its lines wrap now, and the room
+    name is no longer cut at 24 letters.
+  - **Boss card HP follows the fight.** The card kept the HP it had when tapped (443 / 480 while the list showed 320). Its HP now
+    updates while it is open, from the same place as the list.
+  - **No empty party rows as a fight starts.** For about 0.8 s the panel showed three rows of "Fei HP 0/0 EP 0/0" before the game had
+    filled the party's slots. A slot with no max HP yet is left out.
+  - **NO DEATHBLOWS YET keeps its title in a crowded panel.** With six enemies and three fighters the box is short, and the centred
+    text was pushed up past its top. It starts at the top now when it doesn't fit; the rest scrolls, as the list does.
+  - **A tapped door's label on the map is in the game font.** It was drawn in a plain browser font.
+  - **TIP no longer runs into a long name** ("Rankar DragTIP"). TIP stays beside the name when both fit; otherwise it goes on the
+    HP row (White Knight); if neither fits, the name is shortened with a full stop.
+  - **A room change keeps one title screen up.** Walking through a door, the app showed the new room's map about 4.5 s before the
+    game did, and flicked between title screen and map while the room loaded. Now the title screen goes up when the game takes
+    control at the door and stays until the new room has loaded (`0x800AFD04` goes from 1 back to 0), then follows the game as before
+    (an arrival scene keeps it up).
+  - **Opening a chest doesn't put the title screen up.** The game locks the menu for about 2 s while the box shows, which read as a
+    cutscene. When a pickup in the room has just been counted as taken, that lock is ignored.
+  - Checked on Dual's emulator by filming the same clips again with the new page, and headless over the 228 test states.
+  - Not yet seen live.
