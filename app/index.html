@@ -47,7 +47,7 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .pt.ko{filter:grayscale(1) brightness(.5)}
 .pt.dim{opacity:.6}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;width:100%}
-.pick .card.pk>.in{padding:1rem 0}
+.pick .card.pk>.in{padding:1rem 0}.pick.nar .pt{width:30rem;height:30rem}
 .card.on{filter:brightness(1.25)}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:1rem;justify-content:center}
 .bar{margin:0 4rem;width:64rem;height:6rem;border:1rem solid #8c7352;background:#100808;position:relative;flex:none}
@@ -853,16 +853,25 @@ function discEndView(){return endScreen(1)}
 function partyPickOpen(){if(u32(A.SIG)!==4||u32(A.MENU)!==1)return null;var av=u16(A.PARTY-4),fm=u16(A.PARTY-2);if(av==null||fm==null)return null;
  var m=av&fm&0x7FF,o=[];for(var i=0;i<=10;i++)if((m>>i)&1)o.push(i);return o.length?o:null}
 /* PARTY PICK: every member on offer side by side, so the choice can be made without the game's own status pages. The three
-   slots (0x8006F368) change as members are picked, so the ones in the party are lit. */
-function partyPickView(ids){var p=rd(A.PARTY,3)||[],h='';
+   slots (0x8006F368) change as members are picked, so the ones in the party are lit.
+   Dec 8 (Jack: "on party selection screen when swapping, its all jumbled together, especially when gears are listed there"): under
+   400 Link px wide (the Pocket Duo's lower screen is 320, an upright phone about 360) a card's text column is 88 to 108 px, 11 to
+   13 letters, and the rows need up to 17, so every row ran into the next card. There the cards are narrow (nar): a 30 px portrait
+   and five rows of at most 13 letters (name and LV, HP, AT DF, the Gear's name, its HP now / max), with no DB count (tapping the
+   card still lists the deathblows). The Thor's lower screen (413) keeps the wide cards. Measured and tried by the Xenogears Dual
+   session on Jack's R703 state (all eleven on offer) at 320, 360, 413 and 480 wide. */
+function partyPickView(ids){var p=rd(A.PARTY,3)||[],h='',nar=remSize()[0]<400;
  ids.forEach(function(id){var c=readChar(A.CHAR+id*REC);if(!c)return;var inP=p.indexOf(id)>=0,g=c.gear<20?readGear(A.GEAR+c.gear*REC):null,db=dbRows(id),dn=0;
   if(db)db.forEach(function(d){if(d.got)dn++});
   var r1='<div class="row">'+T(padr(cname(id),9),inP?'n':'y')+'<span class="sp"></span>'+T('LV','c')+T(pad(c.lv,3))+'</div>';
   var r2='<div class="row">'+T('HP','c')+T(pad(c.hp,5),hpCol(c.hp,c.mhp))+T('/','g')+T(pad(c.mhp,4))+'</div>';
   var r3='<div class="row">'+T('AT','o')+T(pad(c.at,3))+T(' DF','o')+T(pad(c.df,3))+(db?'<span class="sp"></span>'+T('DB','c')+T(pad(dn,3)):'')+'</div>';
   var r4='<div class="row">'+(g&&g.mhp?T(padr(gname(c.gear),9),'w')+'<span class="sp"></span>'+T('HP','c')+T(pad(g.hp,6),hpCol(g.hp,g.mhp)):T('NO GEAR','g'))+'</div>';
+  if(nar){r1='<div class="row">'+T(padr(cname(id),8),inP?'n':'y')+'<span class="sp"></span>'+T('LV','c')+T(pad(c.lv,3))+'</div>';
+   r3='<div class="row">'+T('AT','o')+T(pad(c.at,3))+T(' DF','o')+T(pad(c.df,3))+'</div>';
+   r4=g&&g.mhp?'<div class="row">'+T(padr(gname(c.gear),13),'w')+'</div><div class="row">'+T('HP','c')+T(pad(g.hp,5),hpCol(g.hp,g.mhp))+T('/','g')+T(pad(g.mhp,5))+'</div>':'<div class="row">'+T('NO GEAR','g')+'</div>'}
   h+=win(portrait(id,inP?'':'dim')+'<div class="col">'+r1+r2+r3+r4+'</div>','card pk'+(inP?' on':''),'onclick="showDB('+id+')"')});
- return '<div class="pick">'+h+'</div>'}
+ return '<div class="pick'+(nar?' nar':'')+'">'+h+'</div>'}
 function shopOpen(){if(u32(A.SIG)!==4)return null;var m=u32(A.MENU),n=u8(A.MARG);if(m==null||n==null||(m!==4&&m!==5)||!window.SHOPS)return null;var st=SHOPS[m===4?'i':'g'][n];return st?{k:m,n:n,st:st}:null}
 /* what the party already has: the five bags (quantity list, ID list, slots; all inside INV..INV+0x578) plus what the three party members and their gears are using */
 var BAGS={weapons:[0x6F36C,0x6F3D0,100],equipment:[0x6F434,0x6F4FC,200],items:[A.IQTY,A.IID,150],gear_weapons:[0x6F6F0,0x6F754,100],gear_parts:[0x6F7B8,0x6F84E,150]};
@@ -2373,9 +2382,11 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
  recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
  var hfl=linked&&!bt&&CFG.follow&&Date.now()-HF.flash<2500&&hintNext(),loc=!linked?'NO LINK':hfl?'HINT '+((hintSavedPage(hfl)||0)+1)+'/'+hintPages(hfl):ed?'THE END':bt?'BATTLE':inBattling()?'BATTLER':chapter()||(sig===5?'WORLD MAP':ar?ar.s:'');   /* the MAP tab names the place, so the bar names the chapter */
- var rg=linked&&!bt&&!bl&&!ed&&anyRiding(),rgt=rg?' '+T('GEAR','n'):'';   /* someone is in a Gear outside battle */
- put('loc',hfl?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y'))+rgt);   /* tap the chapter name for a story hint */
- var pt=u32(A.PTIME),pts=pt==null?null:Math.floor(pt/60),hh=pts==null?null:Math.floor(pts/3600),mm=pts==null?null:Math.floor(pts/60)%60,ss=pts==null?null:pts%60;   /* the play time itself (vertical blanks); the clock bytes can be stale after a load */put('clock',hh==null?'':T(p2(hh)+':'+p2(mm)+(loc.length+(rg?5:0)>8?'':':'+p2(ss))));
+ /* Dec 8: no " GEAR" after the chapter while someone rides a Gear (Jack: "We can remove the GEAR from the title, as it doesn't add
+    much and causes clipping issues"). On the Pocket Duo's lower screen (320 Link px) it pushed the settings icon off the bar for 60
+    of the 119 chapter names at 6-digit gold. MAP's ENEMIES list ("IN GEARS") and the striped encounter bar still show riding. */
+ put('loc',hfl?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y')));   /* tap the chapter name for a story hint */
+ var pt=u32(A.PTIME),pts=pt==null?null:Math.floor(pt/60),hh=pts==null?null:Math.floor(pts/3600),mm=pts==null?null:Math.floor(pts/60)%60,ss=pts==null?null:pts%60;   /* the play time itself (vertical blanks); the clock bytes can be stale after a load */put('clock',hh==null?'':T(p2(hh)+':'+p2(mm)+(loc.length>8?'':':'+p2(ss))));
  var g=u32(A.GOLD);put('gold',g==null?'':T(cm(g))+T(' G','y'));
  put('gearbtn','<span class="tb" onclick="openSet()" style="padding:3rem 0 3rem 6rem;display:flex">'+GEAR_ICON+'</span>');
  if(mv){document.getElementById('main').className='';put('main',win('<img class="ttl" src="img/title.png">'+T('FF',ffOn?'n':'w'),'btn big'+(ffOn?' on':''),'onclick="ff()"'));put('bot','');encDraw();moreHint();return}
