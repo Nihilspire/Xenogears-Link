@@ -544,3 +544,18 @@ Dual's own.
     cutscene. When a pickup in the room has just been counted as taken, that lock is ignored.
   - Checked on Dual's emulator by filming the same clips again with the new page, and headless over the 228 test states.
   - Not yet seen live.
+- **The Pocket Duo's lower screen: no GEAR on the top bar, and party pick cards that fit** (Jack, 8 Dec, in the Xenogears Dual
+  chat: "We can remove the GEAR from the title, as it doesn't add much and causes clipping issues. Also on party selection screen
+  when swapping, its all jumbled together, especially when gears are listed there"). Measured by the Xenogears Dual session.
+  - **The top bar no longer says GEAR** after the chapter while someone rides a Gear. On the Duo's lower screen (320 Link px wide)
+    it pushed the settings icon off the bar for about half the chapter names once gold had 6 digits. MAP's ENEMIES list still says
+    IN GEARS, and the encounter bar is still striped.
+    - Still over at 1,000,000 G or more: 31 of the 68 chapter names push the icon 1 to 9 px. Dropping the " G" from 7-digit gold
+      would have fixed it; Jack: "Leave the G".
+  - **Party pick cards under 400 Link px wide** (the Duo's lower screen; a phone held upright) have a smaller portrait and five
+    short rows: name and level, HP, AT and DF, the Gear's name, the Gear's HP now and max. Before, each row needed up to 17
+    letters in a column with room for 11, so every row ran into the next. There is no deathblow count on these cards; tapping one
+    still lists the deathblows. The Thor's lower screen (413) keeps the wide cards.
+  - Checked headless on Jack's Merkava state (all eleven on offer) at 320, 360, 413 and 480 wide: no card has text cut, with or
+    without a Gear, and there are no page errors.
+  - Not yet seen live.
