@@ -587,3 +587,16 @@ Dual's own.
     `/home/claude/xg/tools`. Its output never quite matched the shipped table (some pictures there were picked by hand), so a
     run still has to be merged by hand.
   - Not yet seen live.
+- **A .chd made with Zstandard (cdzs) reads** (9 Dec, from the Koudelka Dual session: the player's own PS1 CHDs there are cdzs, and
+  Xenogears Dual's RetroAchievements hash, which reads the disc through this page's `chd.js`, failed on them with "This CHD stores
+  data with the cdzs codec, which cannot be read here").
+  - `app/www/zstd.js` is new and `chd.js` uses it for cdzs hunks; `index.html` loads it before `chd.js`. Both files are the ones
+    Vagrant Story Dual, Azure Dreams Link, Mega Man Legends, Metal Gear Solid, Spyro 2 and Koudelka Dual ship, unchanged (chd.js is
+    this page's own plus that one line).
+  - What it covers: building the room maps and pictures from the player's disc, the 3D map's reads, and in Xenogears Dual the menu's
+    first-boot 3D copy and the RetroAchievements hash.
+  - Checked headless with both discs made again with `chdman createcd -c cdzs,cdzl,cdfl` (same data SHA-1 as the cdlz ones):
+    every one of Disc 1's 3,728 files the same as the raw .bin, Disc 2 read far enough to say so, both discs' RetroAchievements
+    hashes as rcheevos gives them, and Xenogears Dual's 3D copy and 3D map tests on the cdzs Disc 1 (Dual's `tests/chd/chd_test.js`,
+    `tests/ra/rahash_test.js`, `maps3d_test.py`).
+  - Not yet seen on a device.
