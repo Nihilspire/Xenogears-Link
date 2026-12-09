@@ -11,12 +11,21 @@ def arch_safe(b):
 def load(d,a,b):
     A=arch_safe(d[a:]); anims=arch_safe(arch_safe(A[0])[0]); B=arch_safe(d[b:])
     return anims,B
+def tex_blocks(texblk):
+    """a model's VRAM blocks. Dec 9 2026 (the Xenogears Dual session's enemy sprite audit): the list has no end offset (its header
+    is 4 + 4n bytes, and the word after the n offsets is the first block's own flags, 0x1101). Read with arch_safe, that word was
+    taken as the end, so every model lost its last block: Alkanshel, Dora and Water Seraph (whole texture in one 64x256 block)
+    drew nothing, and every other Gear had see-through patches (Giant Wels near black, Swordknight's blade cut)."""
+    n=struct.unpack_from('<I',texblk,0)[0]
+    if not 0<n<400: raise ValueError('texture blocks n=%d'%n)
+    o=list(struct.unpack_from('<%dI'%n,texblk,4))+[len(texblk)]
+    return [texblk[o[i]:o[i+1]] if 4+4*n<=o[i]<=o[i+1]<=len(texblk) else b'' for i in range(n)]
 def vram(texblk):
     V=np.zeros((512,1024),dtype=np.uint16)
-    for e in arch_safe(texblk):
+    for e in tex_blocks(texblk):
         if len(e)<16: continue
         fl,x,y,ox,oy,w,h=struct.unpack_from('<I6H',e,0)
-        if w==0 or h==0 or 16+w*h*2>len(e)+1: continue
+        if w==0 or h==0 or 16+w*h*2>len(e): continue
         X=x+ox;Y=y+oy
         if X+w>1024 or Y+h>512: continue
         V[Y:Y+h,X:X+w]=np.frombuffer(e[16:16+w*h*2],dtype='<u2').reshape(h,w)
@@ -78,9 +87,26 @@ def pose(anim0,hier,order='zyx'):
         L=np.eye(4);L[:3,:3]=rot(rx,ry,rz,order);L[:3,3]=(tx,ty,tz)
         W.append(L if par<0 or par>=i else W[par]@L)
     return nodes,W
-def build(d,a,b,order='zyx'):
+def anim_pose(anims,i):
+    """an anims[0]-shaped blob holding the first frame of animation i over the rest pose (Dec 9 2026, from the Xenogears Dual
+    session; for Urobolus, whose rest pose is a straight line). anims[0] is the rest (bind) pose. Every other animation starts
+    with a 24-byte header: u16 bones, frames, 0, static flag (1 = one frame), ?, ?, r (bones with rotation), t (bones with
+    translation, t <= r), u32, u32 end. A moving animation then has r+1 channel entries of 6 bytes (u16 rotation data offset,
+    u16 translation data offset, u8 and u8 flags; entry j drives bone j-1; 0xFFFF = not animated), then its first frame; a static
+    one has its frame right after the header. A frame holds bones 0..r-1: rotation (3 x s16), then translation (3 x s16) for
+    bones below t; later bones keep the rest pose. Checked on Calamity, Harlute and Urobolus."""
+    rest=anims[0];an=anims[i];nb=struct.unpack_from('<H',rest,0)[0]
+    h=struct.unpack_from('<10H',an,0);r,t=h[6],h[7]
+    p=0x18 if h[3]==1 else 0x18+6*(r+1)
+    bones=[list(struct.unpack_from('<6h',rest,0x18+12*j)) for j in range(nb)]
+    for j in range(min(r,nb)):
+        bones[j][0:3]=struct.unpack_from('<3h',an,p);p+=6
+        if j<t: bones[j][3:6]=struct.unpack_from('<3h',an,p);p+=6
+    return rest[:0x18]+b''.join(struct.pack('<6h',*x) for x in bones)
+def build(d,a,b,order='zyx',anim=0):
+    """triangles of the model in a pose: anim 0 = the rest pose, else the first frame of that animation"""
     anims,B=load(d,a,b)
-    M=meshes(B[1]);V=vram(B[0]);nodes,W=pose(anims[0],B[2],order)
+    M=meshes(B[1]);V=vram(B[0]);nodes,W=pose(anims[0] if not anim else anim_pose(anims,anim),B[2],order)
     tris=[];stat=collections.Counter()
     for i,(mesh,par) in enumerate(nodes):
         if mesh<0 or mesh>=len(M): continue
