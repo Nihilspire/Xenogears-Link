@@ -559,3 +559,31 @@ Dual's own.
   - Checked headless on Jack's Merkava state (all eleven on offer) at 320, 360, 413 and 480 wide: no card has text cut, with or
     without a Gear, and there are no page errors.
   - Not yet seen live.
+- **Every enemy that is fought has a picture, and Gear pictures are whole** (Jack, 9 Dec, in the Xenogears Dual chat: "A lot of
+  later game enemies are missing their battle sprite in the link screen. Like the elementals"; he picked "Fix on PC now", then
+  for the last five "Work on that"). Found by the Xenogears Dual session, which read every room's line-ups on Disc 1: 12
+  records that are fought had no picture or a broken one.
+  - First seven, in `enemies.js` (the pictures are in the built `spr/`):
+    - the Elements' Tolone and Seraphita, and Grahf's second record: their picture is another record's, which the picture
+      script skipped;
+    - Bloody and Bloody Bros: Redrum's sprite in two other palettes (new pictures);
+    - Achtzehn's fourth record: past the end of its bank's picture pack, so it now uses the same-named record's picture;
+    - Opiomorph: drawn again with a different rotation order (it was a thin sliver, and wasn't used).
+  - **Gear pictures lost part of their texture.** The disc's list of a model's texture blocks has no end mark, and
+    `tools/disc/gear.py` took the first block's own header for one, so every Gear model lost its last block. Most Gears had
+    see-through patches (Giant Wels came out near black, Swordknight's blade and Traffic Jam's base were cut). Alkanshel, Dora
+    and Water Seraph keep their whole texture in that block, so they drew nothing or a speck. 79 Gear pictures are drawn again
+    with the fix.
+  - **The last five:** Alkanshel, Dora (new) and Water Seraph with the fix; Urobolus in the first frame of its first animation
+    (its rest pose is a straight line); Harlute without the sparks that float far above it. Seven slots in `enemies.js` change
+    size with them (Swordknight, Alkanshel, Dora, Traffic Jam, Harlute, Water Seraph, Urobolus).
+  - Opiomorph, Bloody, Bloody Bros and Dora had no picture anywhere, so JOURNAL > BESTIARY left them out of its full list. The
+    list goes from 187 to 191 names.
+  - Not drawn again: 11 Gear pictures that were made by hand earlier (Vierge, Miang's Gear, both Twin Burners, Brigandier,
+    Edelweiss, Eagle Gunner, Edin, Sufal Gear, Hammer, Golem). The fix would change each by 40 to 260 pixels.
+  - `tools/disc/regen_spr.py` has the same rules (follow a picture that points at another; a same-name picture past the pack;
+    Opiomorph, Urobolus and Harlute's own settings) and `gear.py` the texture fix and a choice of pose, so running it again keeps
+    these. It reads `enemies.js` from its own repo now, and Link's own `gear.py`, not the older copy in WSL's
+    `/home/claude/xg/tools`. Its output never quite matched the shipped table (some pictures there were picked by hand), so a
+    run still has to be merged by hand.
+  - Not yet seen live.
