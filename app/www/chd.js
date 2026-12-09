@@ -104,6 +104,7 @@ G.CHD={lzma:lzma,inflate:inflate,open:async function(reader){
   else{var src=await reader(off[n],len[n]),c=codecs[t],eccb=(frames+7)>>3,cb=hunkbytes<65536?2:3,hb=eccb+cb,base=be(src,eccb,cb),sec;
    if(c==='cdlz')sec=lzma(src.subarray(hb,hb+base),3,0,2,frames*2352);
    else if(c==='cdzl')sec=inflate(src.subarray(hb,hb+base),frames*2352);
+   else if(c==='cdzs'&&(G.ZSTD||typeof require!=='undefined'))sec=(G.ZSTD||require('./zstd.js')).decompress(src.subarray(hb,hb+base),frames*2352);   /* Vagrant Story Dual: zstd.js */
    else throw new Error('This CHD stores data with the '+c+' codec, which cannot be read here. Convert it to .bin/.cue.');
    data=new Uint8Array(hunkbytes);for(var f=0;f<frames;f++)data.set(sec.subarray(f*2352,f*2352+2352),f*2448)}   /* subcode left as zeros */
   cache[n]=data;order.push(n);if(order.length>64)delete cache[order.shift()];return data}
