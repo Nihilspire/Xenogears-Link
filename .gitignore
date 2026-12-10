@@ -8,6 +8,9 @@ app/www/world/
 app/www/font.js
 android/assets/
 android/keystore.jks
+android/keystore.jks.pass
+*.jks
+*.pass
 android/*.apk
 android/classes.dex
 windows/app/www/

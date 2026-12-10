@@ -24,9 +24,15 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
   `maps3d_test.py`; see Dual's CLAUDE.md).
 
 ## Builds
-- Android: `cd android && XG_KS_PASS=<password> ./build.sh 2.0.0.N`
+- Android: `cd android && ./build.sh 2.0.0.N`
   - Gives `android/Xenogears Link 2.0.0.N.apk`.
-  - Never write the keystore password to a file; Jack types it or keeps it in his own password manager.
+  - Signing key (from 2.0.0.28, Jack, 9 Dec 2026: "Make a new signing key and store it like DUAL's so i don't ahve to enter it in
+    the terminal every time"): `Xenogears\Xenogears Link signing key 2.jks` (alias `xenogears-link`) and its password, one line, in
+    `Xenogears\Xenogears Link signing key 2.jks.pass`. Both stay outside git (this repo is public on GitHub); link them in as
+    `android/keystore.jks` and `android/keystore.jks.pass`. Never print the password or put it in a note.
+  - 2.0.0.27 and older are signed with the first key (`Xenogears\Xenogears Link signing key.jks`, password typed by Jack, never
+    written down). Android won't install a 2.0.0.28 or later over them: uninstall first, which loses Link's saved records on that device.
+    Without a `.pass` file `build.sh` still takes the password from `XG_KS_PASS`.
 - Windows: `windows/build.sh 2.0.0.N`
   - Gives `windows/dist/Xenogears Link 2.0.0.N (folder).zip`, the unpacked app zipped.
   - Hand Jack the folder zip, not the portable exe: Windows Defender flags the exe.
@@ -86,7 +92,7 @@ Xenogears Dual (`Desktop\Claude\Xenogears\xenogears-dual`: the game and this pag
   version. The built files (`font.js`, `bundled.js`, `img/`, `maps/`, `plan/`, `spr/`, `world/`) aren't in git and aren't in this PC's
   clone either: take them from Xenogears Dual's `app/assets/link` (byte-identical to what 2.0.0.22 shipped). Without them the build
   still succeeds but ships no font or maps (2.0.0.23's first try: a 0.5 MB APK); check `app/www` has about 1750 files. The keystore is
-  `Xenogears\Xenogears Link signing key.jks`; Jack types its password at the build's own prompt.
+  `Xenogears\Xenogears Link signing key 2.jks` with its `.pass` file (see Builds).
 - The start screen says "USE RETROARCH NIGHTLY". Stable works too, but its Network Commands setting doesn't stick on restart for
   Jack, so Nightly stays the advice.
 - 34 hint page breaks with no way through doors. Run the gap check in `docs/SETUP.md` to list them.
