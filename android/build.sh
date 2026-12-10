@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build and sign "Xenogears Link X.X.apk" without Gradle.
 # Usage: ./build.sh 1.99.0.1    (version name, up to four parts; version code below)
-# Needs: aapt, zipalign, apksigner, javac, dalvik-exchange, android-23 platform jar; src/, res/, AndroidManifest.xml and keystore.jks beside this script;
+# Needs: aapt, zipalign, apksigner, javac, dalvik-exchange, android-23 platform jar; src/, res/, AndroidManifest.xml, keystore.jks and
+#        keystore.jks.pass (its password, one line) beside this script;
 #        the app's web files in ../app/www (index.html is copied in from ../app/index.html first).
 set -e
 cd "$(dirname "$0")"
@@ -26,7 +27,10 @@ sed -i "s/versionCode=\"[0-9]*\"/versionCode=\"$CODE\"/; s/versionName=\"[^\"]*\
 aapt package -f -0 webp -M AndroidManifest.xml -S res -A assets -I /usr/lib/android-sdk/platforms/android-23/android.jar -F unsigned.apk
 aapt add unsigned.apk classes.dex >/dev/null
 zipalign -f 4 unsigned.apk aligned.apk
-apksigner sign --ks keystore.jks --ks-pass env:XG_KS_PASS --key-pass env:XG_KS_PASS --out "$OUT" aligned.apk
+# The key's password is the one line of keystore.jks.pass beside it (from 2.0.0.28, Jack's "Xenogears Link signing key 2" pair, kept
+# outside git); with no such file it comes from XG_KS_PASS (the first key, whose password Jack types).
+if [ -f keystore.jks.pass ]; then KP=file:keystore.jks.pass; else KP=env:XG_KS_PASS; fi
+apksigner sign --ks keystore.jks --ks-pass "$KP" --key-pass "$KP" --out "$OUT" aligned.apk
 rm -f unsigned.apk aligned.apk "$OUT.idsig"
 apksigner verify "$OUT"
 aapt dump badging "$OUT" | grep -E "^package|application-label:"
