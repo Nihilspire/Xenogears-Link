@@ -397,7 +397,34 @@ The save-state page (the first entry) is Xenogears Dual's only.
   - Seen on the way, not changed: the second flashback scene shows a "Rankar Dragon" with 99,999 HP and the Rankar Dragon's tip (the
     game's stand-in record for that scene).
 
-## Next (not released yet)
+## 2.0.0.28 (9 Dec 2026)
+
+Brings Link's own apps up to Xenogears Dual 0.53's page (Link 4b1eb14; Jack: "Update LINK as well"). New in Link's own apps:
+- every enemy that is fought has a battle picture, and the Gear pictures have their whole textures;
+- SETTINGS > SIZE as NORMAL / LARGER / LARGEST, and small targets that take a tap just beside them;
+- the app tour's 13 cards, and the wording passes on the app's text, the story hints and the recaps;
+- a fight lists only the enemies the game has put on the field;
+- the nine fixes from the every-feature clips;
+- no GEAR on the top bar, and party pick cards that fit on screens under 400 Link px wide;
+- discs as Zstandard (cdzs) .chd files.
+
+The slide-out arrow's tap area (below) is Xenogears Dual's only.
+
+**A new signing key** (Jack, 9 Dec: "Make a new signing key and store it like DUAL's so i don't ahve to enter it in the terminal
+every time"). 2.0.0.28 is signed with Link's second key, whose password the build reads from a file, so a build no longer waits for
+it to be typed. Android won't install 2.0.0.28 over 2.0.0.27 or older (those have the first key): uninstall the old Link first, which
+clears what Link saved on that phone (bestiary, journal, stats, signed runs, settings).
+
+- Built from a clean copy of d9f1095 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
+  Dual, whose `spr/` is Dual 985e8ff's: 1755 page files, 2.0.0.27's plus `zstd.js` and two new pictures (Bloody, Bloody Bros).
+  Changed since 2.0.0.27: `index.html`, `chd.js`, `enemies.js`, `hints.js`, `story.js` and 80 pictures in `spr/`.
+  - Android: the new signing key (certificate SHA-256 0d5a…301e; 2.0.0.27's is 3665…f62d), versionCode 2000028, 13,253,707 bytes.
+    Its app code (`classes.dex`) is 2.0.0.27's.
+  - Windows: a folder zip of 127,646,332 bytes, with page files the same as the APK's.
+  - Both match d9f1095 apart from the version line. Not yet tried on a device or PC.
+- Checked before the build: each step since 2.0.0.27 was compared in all four hosts when it was made (see each entry below), the
+  last being `link_compare.py` a583cd6 against 4b1eb14: all 228 saved states the same, no page errors. Dual's page tests pass on
+  4b1eb14 (Xenogears Dual 0.53).
 
 From Xenogears Dual's touch report (`Touch point evaluation 2026-12-04\README.md`, 4 Dec), Jack picked items "1, 3,7, 6. Also change
 scaling to be like Shante and the others: Normal, Larger, Largest etc". Items 3 and 7 and the scaling are on this page; 1 and 6 are
@@ -578,7 +605,7 @@ Dual's own.
     (its rest pose is a straight line); Harlute without the sparks that float far above it. Seven slots in `enemies.js` change
     size with them (Swordknight, Alkanshel, Dora, Traffic Jam, Harlute, Water Seraph, Urobolus).
   - Opiomorph, Bloody, Bloody Bros and Dora had no picture anywhere, so JOURNAL > BESTIARY left them out of its full list. The
-    list goes from 187 to 191 names.
+    list goes from 186 to 190 names (first written here as 187 to 191; counted again on 9 Dec, by the page and from `enemies.js`).
   - Not drawn again: 11 Gear pictures that were made by hand earlier (Vierge, Miang's Gear, both Twin Burners, Brigandier,
     Edelweiss, Eagle Gunner, Edin, Sufal Gear, Hammer, Golem). The fix would change each by 40 to 260 pixels.
   - `tools/disc/regen_spr.py` has the same rules (follow a picture that points at another; a same-name picture past the pack;
