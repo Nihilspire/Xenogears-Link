@@ -255,7 +255,7 @@ var CFG={
  /* DEV, Windows: log where each room change happens (exit log) */
  xlog:LS.get('xlog','1')==='1',rps:LS.get('rps',window.Native&&Native.stateInfo?'1':'0')==='1',speed:LS.get('speed',window.Native&&Native.stateInfo?'1':'0')==='1'};   /* Xenogears Dual: minigame helpers on by default (each only shows during its minigame) */
 if(MODES.indexOf(CFG.mode)<0)CFG.mode='auto';
-var VERSION='2.0.0.27';   /* set by build.sh */
+var VERSION='2.0.0.28';   /* set by build.sh */
 var HAS_NATIVE=!!window.Native;
 /* Xenogears Dual (the game and this page in one Android app) runs this same page. Its bridge has save states (stateInfo), which
    Link's own apps don't, so DIRECT marks the parts that are only for Dual: no start screen, save states in SETTINGS, faster map
