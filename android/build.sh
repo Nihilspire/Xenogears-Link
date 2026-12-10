@@ -28,9 +28,10 @@ aapt package -f -0 webp -M AndroidManifest.xml -S res -A assets -I /usr/lib/andr
 aapt add unsigned.apk classes.dex >/dev/null
 zipalign -f 4 unsigned.apk aligned.apk
 # The key's password is the one line of keystore.jks.pass beside it (from 2.0.0.28, Jack's "Xenogears Link signing key 2" pair, kept
-# outside git); with no such file it comes from XG_KS_PASS (the first key, whose password Jack types).
-if [ -f keystore.jks.pass ]; then KP=file:keystore.jks.pass; else KP=env:XG_KS_PASS; fi
-apksigner sign --ks keystore.jks --ks-pass "$KP" --key-pass "$KP" --out "$OUT" aligned.apk
+# outside git); with no such file it comes from XG_KS_PASS (the first key, whose password Jack types). The file is given once only:
+# apksigner reads one line per use, so --key-pass with the same file reaches its end. The key's password is the store's.
+if [ -f keystore.jks.pass ]; then KP=(--ks-pass file:keystore.jks.pass); else KP=(--ks-pass env:XG_KS_PASS --key-pass env:XG_KS_PASS); fi
+apksigner sign --ks keystore.jks "${KP[@]}" --out "$OUT" aligned.apk
 rm -f unsigned.apk aligned.apk "$OUT.idsig"
 apksigner verify "$OUT"
 aapt dump badging "$OUT" | grep -E "^package|application-label:"
