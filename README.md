@@ -1,57 +1,208 @@
-# Xenogears-Link
-An ai-assisted dual screen android application for use in the game Xenogears. Program will link with Retroarch to display relevant data such as HP, Gold, Mini-map and more. Vibe coded but playtested throughly with love.
+# Xenogears Dual 0.54
 
-Xenogears Link features
+*Xenogears* (PlayStation, USA) on two screens. The game runs on one, and the Link screen, read live from the game's memory,
+runs on the other. The Link screen shows a live map of the room you're in with its treasure and exits, the party's stats and
+gear, every enemy in a fight with its HP, drops and weaknesses, your deathblows, shop stock, and where the story goes next, if
+you want to know. Xenogears Link, the same screen as its own app, runs beside RetroArch on Android or Windows.
 
-# Connection
+## AI assisted?
+- Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of
+  Claude's `Opus 5.5` model. Code is open source so feel free to human it up if you want to.
 
-Reads the game live from RetroArch Nightly via Network Commands over on Android or Windows.
-The FF button turns RetroArch’s fast-forward on and off.
-The screen dims during dialogue and story scenes with a fast forward button always availible.
-The top bar shows the chapter, play time and gold, plus WORLD MAP, BATTLE or BATTLER when you’re in one.
+An unofficial fan project for Android. You need your own copy of the game: the discs don't come with the app.
 
-#Party
+## What's new in 0.54
+- **A new menu backdrop:** Babel Tower at sunset, in Super Nintendo-style pixels, behind the launcher, the settings and
+  the pause menu. Birds circle the tower and its lamps flicker.
+- 0.53: **the menu in the same layout as the other Dual apps.** One column of buttons, and each setting is a single
+  NAME: VALUE button that changes with a press. Settings groups have their own pages. New: EXIT on the launcher, LINK PANEL
+  in the pause menu, LINK: SECOND SCREEN / THIS SCREEN / OFF, and CONTROLLER BUTTONS with all 16 buttons and the four
+  hotkeys. Also, `.chd` discs made with chdman's newer Zstandard (cdzs) setting now work for RetroAchievements and the 3D
+  maps (the game itself always played them).
+- 0.52: every enemy a fight uses has a picture on the Link screen (the Elements' Tolone and Seraphita, Grahf, Bloody,
+  Bloody Bros, Achtzehn, Opiomorph and Dora among them), and the Gear pictures have their whole textures. On the Pocket
+  Duo's lower screen, the top bar no longer says GEAR and the party pick cards fit.
+- 0.51: nine Link screen fixes. The welcome-back and STORY HINT lines wrap, a boss card's HP follows the fight, there are
+  no HP 0/0 rows while a fight loads, and the door label is in the game font. TIP moves to the HP row when it won't fit, a
+  splash covers room changes, and opening a chest isn't taken for a cutscene.
+- 0.50: the battle panel lists only enemies the game has put on the field (no waiting Acid Frogs, no hidden Lucre Bug form).
+- 0.49: RetroAchievements (softcore). The touch pad shows only while no controller is connected, and its small buttons
+  are bigger. The app tour has 13 cards, and the Link screen has SIZE: NORMAL / LARGER / LARGEST.
 
-Status:
-HP, EP, level, experience to next level and stats for the party, with portraits.
-Equip: each pilot’s equipment, plus their Gear’s frame, engine, armor, parts, HP and fuel.
-Items: the whole inventory with counts. Tap an item for its description.
+## Design Philosophy
+The goal of these projects is to take the most common complaints of a game and see if they can be mitigated through more information. Old reviews, internet forums, and videos are researched beforehand to see where extra information can help.
 
-# Mini Map
+## What it does
+- **One app, two screens:** the game and the Link screen together, with no RetroArch or network setup.
+- **Widescreen (PICTURE > WIDESCREEN):** the field, the world map and battles drawn at 16:9, with more of the world at
+  each side and nothing stretched. Text, menus and the HUD keep their shape. Off by default.
+- **Analog controls (MODS, on by default):** the game takes the DualShock's sticks; the right stick turns the camera.
+  On the touch screen, drag on the picture to turn the camera and double-tap it to reset it.
+- **Live map (MAP):** each room drawn from the game's own 3D geometry, with the walkable area outlined. It turns with the
+  camera or stays fixed, and rooms with several floors switch as you change floors. Chests and gifts are marked and
+  greyed out once you have them, with an "x / y found" count and a list of what's left. Exits show where they lead, with
+  an arrow for the way you came in, and memory cubes, shops and the room's enemies are listed. A 3D map with an EYE
+  view shows the room's people as their own sprites (Experimental, off by default).
+- **Battle:** enemies by name with HP bars, the party's HP, EP or Gear fuel, and a turn-order timeline. Tap an enemy for
+  its EXP, gold and drops, element weaknesses, status immunities and status effects. Deathblows are listed with your
+  progress toward each, their key inputs and AP, plus Gear attack levels and infinity moves. A countdown bar warns of
+  random encounters, in rooms and on the world map.
+- **Party (STATUS, EQUIP):** HP, EP, level, experience to the next level and stats, with portraits. Each pilot's
+  equipment and their Gear's frame, engine, armor, parts, HP and fuel. ITEMS lists the inventory; tap an item for its
+  description.
+- **Story hints:** a picture of the rooms to visit, in order, with green spots and "you are here", and a guide line on
+  the map. Step through the hint with its arrows; the green waypoints can be turned off for less direction.
+- **LOG:** PROGRESS, RECAP (each chapter you've reached, retold up to where you are; later ones stay ?????), BESTIARY
+  (every enemy you've fought, with its picture, numbers, drops and the boss tip for its fight) and STATS (fights,
+  kills, damage, best turn, quickest win, longest fight, gold, level ups, rooms).
+- **Shops:** item and Gear shop stock while you shop, with what you already own highlighted.
+- **Cutscenes:** the Link screen dims during dialogue and story scenes, with fast forward always a tap away.
+- **Save states:** four slots, each with a picture, from the pause menu, the launcher and the Link screen's SETTINGS.
+  Plus quick save and load hotkeys, and CONTINUE.
+- **Discs:** found by themselves on the first start. Swap discs from the pause menu when the game asks.
+- **Fast forward:** FF on the Link screen, FAST FORWARD in the pause menu, or a hotkey.
+- **RetroAchievements (softcore):** log in with your RetroAchievements.org account; unlocks show as cards over the game.
+  Off until you turn it on.
+- **Minigame helpers:** for the RPS and Speed minigames, each shown only while its minigame is on (the Link screen's
+  SETTINGS > MINIGAMES).
+- **Mods:** add your own GameShark codes (MODS).
 
-Picture of each room drawn from the game’s own 3D geometry, with the walkable area outline. It turns with the camera or can be set to stay fixed.
-Rooms with several floors get a picture per floor that switches as you change floors.Treasure:
-Chests and gifts marked; greyed out once obtained in-game.
-“x / y found” count and a list of what’s left.
-Exits marked with where they lead, and an arrow for the way you came in.
-Memory cubes and shops marked.
-Enemy list for the rooms with encounters.
-3D map with an EYE view, under Experimental, off by default.
-EYE view shows the room's people as their own sprites from the disc, standing where they are in the game right now and turning to face the way they do.
+## What you need
+- **Android 6.0 or newer**, 64-bit (arm64-v8a).
+- **Two screens** for the full layout. Played on the Retroid Pocket Duo and the AYN Thor, and made for the Microsoft
+  Surface Duo (spanned) or a second display. On one screen, LINK: THIS SCREEN slides the Link screen in from the right
+  (see Screens).
+- **Your own *Xenogears* (USA) discs:** Disc 1 and Disc 2 as `.chd`, `.cue` with its `.bin`, `.pbp` or `.iso`.
+  RetroAchievements knows the USA discs.
+- **No BIOS file:** one is built in. Your own can be used (SETTINGS > SYSTEM > BIOS).
 
-# Story hints
+## Install
+1. Download `Xenogears.Dual.0.54.apk` from the Assets of the latest release:
+   <https://github.com/Nihilspire/Xenogears-Link/releases/latest>
+2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your
+   browser or file manager).
+3. Start **Xenogears Dual** and allow it to read your storage. On the first start it looks for the discs itself: in a
+   `Xenogears` folder, then the device's storage and SD card, for a file with "Xenogears" in its name ("Disc 2" in the
+   name makes it Disc 2). If it doesn't find them, choose **PICK DISCS** and pick each disc's file.
+4. Choose **START GAME**. While the menu is up, the app copies the 3D maps' rooms from Disc 1 (about 122 MB, once).
 
-A picture of the rooms to visit, in order, with green spots and “you are here”. Can cycle steps via arrows.
-Green waypoints can be toggled on and off for those wanting more/less direction.
+**Updating:** install the new APK over the old one. Your saves stay.
 
-# Battle
+The memory card and the save states are kept in the `Xenogears` folder on the device's storage (`saves`, `states`).
 
-Enemies by name with HP bars, and the party’s HP, EP or Gear fuel.
-Turn-order timeline showing who acts next.
-Enemy pop-up: EXP, gold and drops, plus element weaknesses, status immunities and status effects.
-Deathblows: list with progress toward each one, combo key inputs, AP, and Gear attack level and infinity moves. Can be set to all or just learned ones.
-Battle countdown bar for random encounters, in rooms and on the world map.
+## Screens
+SETTINGS > LINK. SECOND SCREEN is the default.
 
-# Shops
+| LINK | Main screen | Second screen |
+|---|---|---|
+| **SECOND SCREEN** | The game | The Link screen (the Duo's other half, or a second display) |
+| **THIS SCREEN** | The game, with the Link screen sliding in from the right over it: tap the arrow at the edge, use the Link panel hotkey, or LINK PANEL in the pause menu | Not used |
+| **OFF** | The game alone | Not used |
 
-Item and Gear shop stock while you shop, with what you already own highlighted.
+**SWAP SCREENS** swaps the game's half and the Link screen's.
 
-# Source layout
+## Controls
+| Button | Does |
+|---|---|
+| D-pad | D-pad |
+| Left stick | The left stick, or the d-pad with STICK MOVES D-PAD |
+| Right stick | Turns the camera (with analog controls) |
+| A, B, X, Y | Cross, Circle, Square, Triangle |
+| L1, R1, L2, R2, L3, R3 | The PlayStation's buttons of the same names |
+| Start, Select | Start, Select |
+| Back, or Select + Start | Pause menu |
 
-- `app/`: the companion page itself (`index.html` and its scripts in `www/`). The same page runs on Android (WebView) and Windows (Electron).
-- `android/`: the Java wrapper (WebView, RetroArch UDP link, disc reading) and `build.sh`, which builds the APK without Gradle. Signing needs your own `keystore.jks` beside the script and its password in `XG_KS_PASS`.
+**Hotkeys:** quick save, quick load, fast forward and the Link panel, each on a button you choose (none until you set
+them). Every button can be changed in SETTINGS > CONTROLLER BUTTONS: pick one, then press its new button. BACK TO
+DEFAULTS puts the table above back. On a device without buttons, on-screen controls show (SETTINGS > CONTROLS > TOUCH
+CONTROLS: AUTO, ON or OFF). The Link screen is used by touch.
+
+## The Link screen
+Tap a tab at the bottom to switch: **STATUS**, **EQUIP** (with EQUIP / ITEMS at its top), **MAP**, **LOG** and **FF**
+(fast forward on or off). The top bar shows the chapter, play time and gold, plus WORLD MAP or BATTLE when you're in
+one. The gear at the top right opens the Link screen's SETTINGS, where a lit switch is on:
+- **SAVE STATES:** the four slots (Dual only).
+- **GENERAL:** SIZE (NORMAL, LARGER, LARGEST), APP TOUR, RESET ALL.
+- **BATTLE:** COUNTDOWN, BOSS CARDS, TURN ORDER, COMBO KEYS, LOCKED DEATHBLOWS, SHOP ADVISOR.
+- **MAP:** TURN WITH CAMERA, ROOM ART, TREASURE, GIFTS, PLACES, ENEMIES, EXITS.
+- **HINTS:** STORY HINT, GREEN SPOTS, GUIDE LINE, FOLLOW PATH.
+- **MINIGAMES:** RPS HELPER, SPEED HELPER (Dual only).
+- **EXPERIMENTAL:** 3D MAP, then EYE MODE, SMOOTH 3D and SKY IN EYE.
+
+## Settings
+- **LINK** and **SWAP SCREENS** (see Screens).
+- **PICTURE:** WIDESCREEN, HIGH-RES 3D, SMOOTH PICTURE, INTEGER SCALING, BEZEL (your own bezels: PNGs with a
+  see-through middle, in `Xenogears/bezels`).
+- **CONTROLS:** CONTROLLER (DUALSHOCK), STICK MOVES D-PAD, STICK PUSH NEEDED, TOUCH CONTROLS, ON-SCREEN STICK, TOUCH
+  OPACITY.
+- **CONTROLLER BUTTONS:** all 16 PlayStation buttons and the four hotkeys.
+- **MODS:** ANALOG CONTROLS (on) and its options, and your GameShark codes.
+- **MEMORY CARD:** FORMAT, IMPORT CARD (`.srm`, `.mcr`, `.mcd`, `.gme`), EXPORT CARD. The old card is kept in
+  `Xenogears/saves/backup`.
+- **RETROACHIEVEMENTS:** ON or OFF (OFF at first), LOG IN or LOG OUT, ACHIEVEMENTS once the set is loaded.
+- **SYSTEM:** SHOW LAUNCHER AT START, REMEMBER MY PLACE, BIOS, BUILT-IN BIOS ONLY, MUTE SOUND, KEEP 3D MAPS.
+
+## Saves
+- **The memory card** (`Xenogears/saves/Xenogears.srm`) is shared by both discs. Save at save points as on a
+  PlayStation.
+- **CONTINUE** starts where you left off: the app saves your place when it goes to the background, and quietly every 5
+  minutes while you play (SYSTEM > REMEMBER MY PLACE).
+- **SAVE STATES:** four slots, each with a picture and the date. Tap SAVE or LOAD, then again to confirm. The same four
+  are in the pause menu, the launcher and the Link screen's SETTINGS.
+- **Quick save and load** (hotkeys) use a slot of their own.
+- **Pause menu:** RESUME, LINK PANEL (in THIS SCREEN), SAVE STATES, ACHIEVEMENTS, FAST FORWARD, INSERT DISC, SETTINGS,
+  RESET, QUIT TO TITLE.
+
+## RetroAchievements
+SETTINGS > RETROACHIEVEMENTS: turn it ON, then LOG IN with your RetroAchievements.org name and password.
+- **Softcore only.** Save states, fast forward and mods all stay usable; hardcore isn't offered.
+- **Your password** is typed into the app's own box and sent once to retroachievements.org. The app keeps only the
+  login token it gets back. LOG OUT forgets it.
+- **What's sent:** your user name, the game you play (found by the disc's fingerprint, not the disc) and each
+  achievement you unlock. Nothing is sent while RETROACHIEVEMENTS is OFF.
+- **ACHIEVEMENTS** (launcher, pause menu, the RETROACHIEVEMENTS page): the whole set with badges, what you have and
+  when you got it, and how far along the counted ones are. Progress is saved with each save state.
+
+## Xenogears Link (with RetroArch)
+The Link screen as its own app, for playing in RetroArch: Android (`Xenogears.Link.<version>.apk`) or Windows. The
+latest Link APK is on release [v2.0.0.27](https://github.com/Nihilspire/Xenogears-Link/releases/tag/v2.0.0.27).
+1. Install **RetroArch Nightly** and turn on Network Commands.
+2. Install the Link APK and start it once RetroArch is running; it reads the game over the network. The FF button turns
+   RetroArch's fast forward on and off.
+
+Link builds its room maps and pictures on the device from your own disc. RetroAchievements is RetroArch's own there.
+Link has no analog controls patch.
+
+## Known issues
+- **Widescreen:** the title screen, the movies and rooms drawn as one still picture stay 4:3. Widescreen needs a game
+  screen at least 3:2, so it isn't used on one half of a Duo.
+- **The Link screen inside Dual** is used by touch only; the controller always goes to the game.
+- **At 4:3**, the launcher's bottom line (version and core) is cut at both ends. The Pocket Duo and the Thor aren't
+  4:3.
+
+Found a problem? Message on Discord or put a note on GitHub.
+
+## Source and licence
+Xenogears Dual is built on the pcsx_rearmed core, which is free software under the GNU General Public License,
+version 2. The source for this version is `Xenogears.Dual.0.54.source.zip`, beside the APK; its `README.md` says how
+to build it. Xenogears Link's source is this repository (`app/`, `android/`, `windows/`, `tools/`; see Source
+layout). `dual/` holds an older snapshot of Dual (0.25).
+
+## Source layout
+- `app/`: the companion page itself (`index.html` and its scripts in `www/`). The same page runs on Android (WebView) and Windows (Electron), and inside Xenogears Dual.
+- `android/`: the Java wrapper (WebView, RetroArch UDP link, disc reading) and `build.sh`, which builds the APK without Gradle. Signing needs your own `keystore.jks` beside the script, with its password in `keystore.jks.pass` beside it or in `XG_KS_PASS`.
 - `windows/`: the Electron wrapper and `build.sh` for the portable exe.
 - `tools/`: Python scripts that read the game disc (room scripts, maps, sprites, shops, treasure, hints) and generate the data tables in `app/www`.
 - `docs/RAM_map.md`: the full RAM map the app reads. `docs/save-editor.html` is the testing save editor, and `docs/Xenogears (USA) Link testing.cht` the RetroArch testing cheats (fast text, no encounters, party and Gear invincibility, fuel, level ups).
 
-No game data is included. The room maps and pictures are built on the device from your own copy of the disc (`discbuild.js`). The game's graphics, font and portraits (`img/`, `spr/`, `world/`, `font.js`) are also left out of the repository and come from the disc with the tools.
+No game data is in this repository. Link builds the room maps and pictures on the device from your own copy of the disc (`discbuild.js`). The game's graphics, font and portraits (`img/`, `spr/`, `world/`, `font.js`) are also left out of the repository and come from the disc with the tools.
+
+## Credits
+- **Emulation:** pcsx_rearmed (GPL-2.0, <https://github.com/libretro/pcsx_rearmed>), with this project's widescreen
+  additions.
+- **RAM map:** this project's own work from the game's RAM and disc (`docs/RAM_map.md`).
+- **RetroAchievements:** rcheevos (MIT, <https://github.com/RetroAchievements/rcheevos>); the achievement set and its
+  pictures come from retroachievements.org. This app isn't affiliated with RetroAchievements.org.
+- **3D map:** three.js (MIT).
+
+*Xenogears* is a trademark of Square Enix. This project isn't affiliated with or endorsed by Square Enix or Sony.
