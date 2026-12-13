@@ -1066,8 +1066,11 @@ var BOSSTIP=[
  ['Ramsus','Miang heals him, so beat him fast: three Level 2 or 3 combos in a row. Wyvern hits one gear for about 1500.',171,999],
  ['Hecht','When it mounts the big cannon in front of Dominia, beat it fast: Super Aerod hits both gears for 1000-1500.'],
  ['Dominia','When the Hecht mounts its big cannon, beat her fast: Super Aerod hits both gears for 1000-1500.',0,140],
- ['Dominia','Kill her quickly. Use Booster, she is very agile. 10-fuel attacks land better.',141,280],
- ['Dominia','Save her for last. She gets much stronger as the others fall.',281,999],
+ /* Dec 13 (Jack's Pocket Duo slot 1, the four Elements on foot at step 280): the gear tip showed on Dominia. "Dominia" is a name
+    only in the on-foot Elements bank (her gears are Hecht and Bladegash), and that fight is at step 280, so the on-foot tip now
+    starts there. */
+ ['Dominia','Kill her quickly. Use Booster, she is very agile. 10-fuel attacks land better.',141,279],
+ ['Dominia','Save her for last. She gets much stronger as the others fall.',280,999],
  ['Haishao','Do not attack on Mirror Predict or Counter: charge or heal until he uses Nereid Cyclone unprovoked. Booster.'],
  ['Miang','She heals Ramsus. Focus on him.'],
  ["Miang's Gear",'You cannot hit her. Focus on Ramsus.'],
@@ -1085,10 +1088,13 @@ var BOSSTIP=[
  ['Bladegash','Very agile, Booster is a must. 10-fuel attacks land better than 30. With Marinebasher, Flare Rod on Vierge.'],
  ['Giant Wels','High defense: Billy\'s 20-fuel attack works. Each Ether spell makes it stronger but lowers its defense.'],
  ['Tolone','Hits hardest: take her first. Billy\'s Holy Light keeps the party up.',0,200],
- ['Tolone','Earth deathblows (Chikei, Rumble Earth, Terra Charge, Land Break). Beat her third, after Kelvena and Seraphita.',201,999],
+ ['Tolone','Earth deathblows (Chikei, Rumble Earth, Terra Charge, Land Break). Beat her third, after Kelvina and Seraphita.',201,999],
  ['Seraphita','Fewer HP than Tolone. Billy\'s Holy Light and Rosesols keep you going.',0,200],
- ['Seraphita','Steals EP. Water deathblows (Suikei, Crystal Water, Aqua Frost, Tornado), beat her second, after Kelvena.',201,999],
- ['Kelvena','The healer: beat her first. Fire deathblows (Kakei, Haze of Fire, Thermo Thump, Prominence).'],
+ ['Seraphita','Steals EP. Water deathblows (Suikei, Crystal Water, Aqua Frost, Tornado), beat her second, after Kelvina.',201,999],
+ /* Dec 13: the game spells her Kelvina (the FAQ's Kelvena never matched, so the fourth Element had no tip) */
+ ['Kelvina','The healer: beat her first. Fire deathblows (Kakei, Haze of Fire, Thermo Thump, Prominence).'],
+ /* Dec 13 (Jack's slot 2, step 280: "no tip for the boss at all"), from the FAQ's Boss Fight #63 */
+ ['G Elements','Booster. 30-fuel attacks and Level 1 combos, System Id and Infinity combos for Weltall-2. Kishin Sword near the end hits all gears for about 6500: keep HP above 7000.'],
  ['Alkanshel','Invincible until Jessie breaks the barrier, so charge until then. Mass Limit halves HP. Fuel runs tight.'],
  ['Seibzehn','Easy. Finish it with Level 1 combos once it starts healing.'],
  /* Dec 12: the generator battles in Shevat only (room 423's script fights them at step 182, battle #10 being 2 Littlefoots and 6
@@ -2018,12 +2024,23 @@ function bestPop(k){jload();var o=BEST[k];if(!o)return;var h='<div class="row">'
    battle. So the frames of movement left before the next battle can be read exactly: it is the smallest live timer.
    Room: counter 0x800B2294, W 0x800B2298 (0 = no random battles here), N 0x800B229C, timers u16 x 32 at 0x800B22A0 (0xFFFF = spent).
    World: W 0x8009BE40, N 0x8009BCC4, counter 0x8009D64C, timers u16 x 16 at 0x8009C854, allowed flag 0x8009D554.
-   Not yet checked on the handheld. */
-function encInfo(){var w,n,c,base,max,i,v,best=null,sig=u32(A.SIG);
+   Not yet checked on the handheld.
+   Dec 13 (Jack's Pocket Duo slot 4, room 644, Relic 2's Waterway Corridor: "the encounter bar rapidly pulsates"): some rooms set the
+   rate from a script that runs every frame (room 644: a hidden actor's SetEncounterRate #240 #1 while the player is on floor type 8,
+   #360 #0 off it). Each call draws the timers afresh and sets the counter back to W (8008E85C / 8008E718), so the counter never moves
+   and the timer is a new random number every frame: a battle comes about once in W+1 frames of walking, but there is no countdown.
+   Seen as the timers changing between two reads with the counter at W both times and the room, W and N the same (in a normal room
+   the timers only change while walking, which moves the counter, or once at the end of a window); then for 3 s next is null, the
+   steady full bar, instead of a random length each read. */
+var encPrev=null,encRoll={t:0,rm:''};
+function encInfo(){var w,n,c,base,max,i,v,best=null,sig=u32(A.SIG),tk='';
  if(sig===5){if(!s32(A.WENCON))return null;w=s32(A.WENCW);n=s32(A.WENCN);c=s32(A.WENCC);base=A.WENCS;max=16}
  else if(sig===4){c=s32(A.ENC);w=s32(A.ENC+4);n=s32(A.ENC+8);base=A.ENC+12;max=32}else return null;
  if(w==null||n==null||c==null||!(w>0&&w<=0x4000)||!(n>0&&n<=max)||c<0||c>w)return null;
- for(i=0;i<n;i++){v=u16(base+i*2);if(v==null)return null;if(v>0&&v<=w+1&&(best==null||v<best))best=v}
+ for(i=0;i<n;i++){v=u16(base+i*2);if(v==null)return null;tk+=v+',';if(v>0&&v<=w+1&&(best==null||v<best))best=v}
+ var rm=sig+'/'+u16(A.FIELD),p=encPrev;encPrev={rm:rm,c:c,w:w,n:n,tk:tk};
+ if(p&&p.rm===rm&&p.w===w&&p.n===n&&p.c===w&&c===w&&p.tk!==tk)encRoll={t:Date.now(),rm:rm};
+ if(c===w&&encRoll.rm===rm&&Date.now()-encRoll.t<3000)best=null;
  return{w:w,n:n,c:c,next:best}}
 /* ROUTE (3D map): where the green line goes. A door the player tapped; else the next hint's green spot in this room (the nearest);
    else the door towards the next room of the hint's path after this one (or its first room), the first step of a breadth-first walk
