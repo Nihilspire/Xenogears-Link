@@ -35,6 +35,9 @@ S={
       [[F(0x8006F0B2,0x0010)],[0,1],[]],                            # manual scan run on the sealed door
       [[F(0x8006F0B2,0x0004),F(0x8006F0B2,0x0008)],[0,1,2],[]]],    # emergency level reset
  180:[[[F(0x8006F22E,0x0100)],[0],[]]],                             # agreed to help Zephyr
+ # after the last story step (350, Deus; Dec 14 2026): room 706's two columns of light, var 0x0E6 bits 5 and 3 (actors 38 and 31)
+ 351:[[[F(0x8006F04A,0x0020)],[0,1,2],[0,1,2]]],                     # east light lit -> the north light
+ 352:[[[F(0x8006F04A,0x0008)],[0,1,2],[0,1,2]]],                     # north light lit -> the gate
 }
 out={}
 for s,rows in S.items():

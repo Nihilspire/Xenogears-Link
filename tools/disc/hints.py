@@ -24,6 +24,9 @@ for v in sorted(sets):
             except Exception: pos=None
         rows.append([f,r]+([int(pos[0]),int(pos[1])] if pos else [])); rooms.add(f)
     H[v]=rows
+# steps after 350, the last the game sets (Dec 14 2026): room 706's east light, north light and gate. The game never sets them;
+# hsplit.js moves on from each once its light is lit. Their notes and pages are only in hints.js (put in by hand, not from the sheet).
+H.update({351:[[706,2,6369,85]],352:[[706,2,1179,4528]],353:[[706,3,1466,2082]]}); rooms.add(706)
 # HPRE = step -> [[room, [[x, z], ...]], ...]: where the things the step waits for are done (a flag the setting routine, or the routines
 # that start it, test with FB before the set, and that is set elsewhere: the well grate, the old man with the key, the sign-up booth).
 # Only flags set by at most three routines, in the same area as the step's room (by room number, within 40), at most two rooms.

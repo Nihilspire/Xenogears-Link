@@ -2589,8 +2589,11 @@ function railDraw(){if(!fontReady)return;var linked=TEST||Date.now()-lastOk<2000
 var devStepIn='',devRoomIn='',devDoorIn='0',devMsg='',devAsked=false;
 function devIsJumped(){try{return !!(window.Native&&Native.devJumped&&Native.devJumped())}catch(e){return false}}
 function devInput(id,v,w,k){return '<input id="'+id+'" type="number" style="width:'+w+'rem" ontouchstart="kb(1)" onmousedown="kb(1)" oninput="'+k+'=this.value" value="'+v+'">'}
-/* the step that shows the hint d places on from the current one: a hint shows from the step of the hint before it */
-function devHintGo(d){var s=u16(A.STORY);if(s==null)return;hintNext();var K=hintNext.k,i=0;while(i<K.length&&K[i]<=s)i++;i=Math.max(0,Math.min(K.length-1,i+d));devSetStory(i?K[i-1]:0)}
+/* the step that shows the hint d places on from the current one: a hint shows from the step of the hint before it. Hints 351-353
+   (Dec 14 2026, the Deus lift room) come after 350, the last step the game sets, and are picked by switches (hsplit.js), so the
+   jump goes no further than 350. */
+var STEP_LAST=350;
+function devHintGo(d){var s=u16(A.STORY);if(s==null)return;hintNext();var K=hintNext.k,i=0;while(i<K.length&&K[i]<=s)i++;i=Math.max(0,Math.min(K.length-1,i+d));devSetStory(Math.min(i?K[i-1]:0,STEP_LAST))}
 function devSetStory(v){v=parseInt(v,10);if(!(v>=0&&v<=0xFFFF))return;Native.devStory(v);devMsg='STEP SET TO '+v;lastSet='';setTimeout(function(){poll();drawSet()},120)}
 function devWarpGo(room,door){room=parseInt(room,10);door=parseInt(door,10)||0;if(!(room>=0&&room<0x800)){devMsg='NO SUCH ROOM';lastSet='';drawSet();return}Native.devWarp(room,door);devAsked=true;devMsg='ROOM '+room+' DOOR '+door;lastSet='';drawSet()}
 function devHintRoom(){var hn=hintNext();if(!hn)return;var R=hintRooms(hn);if(!R.length)return;var r=R[Math.min(hintSavedPage(hn)||0,R.length-1)][0];if(r<0){devMsg='THAT PAGE IS ON THE WORLD MAP';devAsked=false;lastSet='';drawSet();return}devWarpGo(r,0)}
