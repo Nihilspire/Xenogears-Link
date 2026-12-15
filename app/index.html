@@ -677,7 +677,10 @@ function endData(d1){var pt=u32(A.PTIME),g=u32(A.GOLD),av=u16(A.PARTY-4)||0,sec=
   for(var xf in MISS.extra){if(+xf>=lim)continue;MISS.extra[xf].forEach(function(e){if(e[0]<0)return;mt++;if(flag(e[0],e[1]))mg++})}}
  jload();var all=bestAll(),bm=0;all.forEach(function(e){if(BEST[e.n])bm++});
  var ids=[],seenN={};for(var id=10;id>=0;id--){if(!((av>>id)&1)||seenN[cname(id)])continue;var c=readChar(A.CHAR+id*REC);if(!c)continue;seenN[cname(id)]=1;ids.unshift([id,c])}   /* the game keeps two Citan records: the later one is listed */
- ids.forEach(function(q){var m=u16(A.SKILL+q[0]*0x20+4)||0,n=0;for(var k=0;k<16;k++)if(m>>k&1)n++;var tot=window.DBLOW&&DBLOW[q[0]]&&DBLOW[q[0]].n?DBLOW[q[0]].n.length:0;db+=Math.min(n,tot||n);dbt+=tot});
+ /* deathblows as the battle list and STATUS count them (dbRows): the name tables have unused entries (Elly's last three "null",
+    Maria's one empty name, Chu-Chu's three control-code strings), which counted toward the total until Dec 14 2026, so a finished
+    game read 76/83 (Jack's Pocket Duo slot 4). */
+ ids.forEach(function(q){(dbRows(q[0])||[]).forEach(function(r){dbt++;if(r.got)db++})});
  return {sec:sec,d1t:+LS.get('d1time','0')||0,g:g,tre:[tg,tt],miss:[mg,mt],best:[bm,all.length],db:[db,dbt],party:ids.map(function(q){return [q[0],q[1].lv]})}}
 function endTime(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)+':'+p2(x%60)}
 /* the card from endData's numbers; THE END leaves a place for the signature (sigslot) */
