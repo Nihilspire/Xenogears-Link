@@ -1,4 +1,4 @@
-# Xenogears Dual 0.54
+# Xenogears Dual 0.57
 
 *Xenogears* (PlayStation, USA) on two screens. The game runs on one, and the Link screen, read live from the game's memory,
 runs on the other. The Link screen shows a live map of the room you're in with its treasure and exits, the party's stats and
@@ -11,8 +11,17 @@ you want to know. Xenogears Link, the same screen as its own app, runs beside Re
 
 An unofficial fan project for Android. You need your own copy of the game: the discs don't come with the app.
 
-## What's new in 0.54
-- **A new menu backdrop:** Babel Tower at sunset, in Super Nintendo-style pixels, behind the launcher, the settings and
+## What's new in 0.57
+- **THE END's DEATHBLOW tile** counts only real deathblows, so a finished game reads 76/76. It read 76/83, counting seven
+  unused entries in the game's name lists.
+- 0.56: **boss tips** for the four Elements fought on foot (Kelvina had none, and Dominia showed her Gear's) and for the
+  G Elements. **The encounter bar** stays full and grey in rooms whose script resets the encounter timer every frame
+  (Relic 2's Waterway Corridor among them), instead of flickering. **Story hints in Deus:** after the story's last step,
+  three hints lead through the lift room's two lights and the gate.
+- 0.55: **Widescreen reaches the edges in more scenes.** The still pictures set in the 3D (the Bledavik overlook, the
+  sepia story pictures, the Solaris broadcast) stretch to both edges, and the world map's sky at sea has no black
+  corners. The Solaris Guard and Littlefoot tips show only in the generator battles they're for.
+- 0.54: **a new menu backdrop:** Babel Tower at sunset, in Super Nintendo-style pixels, behind the launcher, the settings and
   the pause menu. Birds circle the tower and its lamps flicker.
 - 0.53: **the menu in the same layout as the other Dual apps.** One column of buttons, and each setting is a single
   NAME: VALUE button that changes with a press. Settings groups have their own pages. New: EXIT on the launcher, LINK PANEL
@@ -77,7 +86,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - **No BIOS file:** one is built in. Your own can be used (SETTINGS > SYSTEM > BIOS).
 
 ## Install
-1. Download `Xenogears.Dual.0.54.apk` from the Assets of the latest release:
+1. Download `Xenogears.Dual.0.57.apk` from the Assets of the latest release:
    <https://github.com/Nihilspire/Xenogears-Link/releases/latest>
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your
    browser or file manager).
@@ -184,7 +193,7 @@ Found a problem? Message on Discord or put a note on GitHub.
 
 ## Source and licence
 Xenogears Dual is built on the pcsx_rearmed core, which is free software under the GNU General Public License,
-version 2. The source for this version is `Xenogears.Dual.0.54.source.zip`, beside the APK; its `README.md` says how
+version 2. The source for this version is `Xenogears.Dual.0.57.source.zip`, beside the APK; its `README.md` says how
 to build it. Xenogears Link's source is this repository (`app/`, `android/`, `windows/`, `tools/`; see Source
 layout). `dual/` holds an older snapshot of Dual (0.25).
 
