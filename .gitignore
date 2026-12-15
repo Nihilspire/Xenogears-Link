@@ -27,3 +27,6 @@ __pycache__/
 tools/room_viewer/data.js
 tools/room_viewer/xenogears-room-viewer.html
 tools/hint_list/xenogears-story-hints.html
+
+# Local development notes
+/CLAUDE.md
