@@ -124,6 +124,10 @@ input{background:#100808;color:#efefef;border:1rem solid #8c7352;font:8rem monos
 .shd{grid-column:1/-1;display:flex;margin-top:2rem}
 .shop .in{column-gap:5rem;grid-template-columns:minmax(0,1fr)}
 .shop .it{gap:4rem}
+/* Dec 16 2026: the name in a shop gain ("+100 ARM Weltall-") gives way first, a whole letter at a time, where the row is short of room
+   (its letters wrap and only the first line shows). Long gear armour names ran the price off the right edge on a 4:3 screen (Pocket
+   Duo: Z Alloy40/15 "12,!", Z Gold 100 "32,50"). The name, the gain and the price stay whole. */
+.shop .it .sgw{flex:0 1 auto;min-width:0;height:8rem;overflow:hidden}.shop .it .sgw>.t{display:flex;flex-wrap:wrap;white-space:normal}
 .dim{opacity:.35}.dm{opacity:.6}
 .rew{flex:1;display:flex;align-items:center}.rew>.in{flex:1;display:flex;align-items:center;margin:-6rem 2rem}
 #pop{position:absolute;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:4;padding:10rem}
@@ -891,15 +895,19 @@ function shopHave(){var o={},k,i;for(k in BAGS){var b=BAGS[k],q=rd(b[0],b[2]),id
    gear weapons and parts do different things and are not compared. Returns {d: gain, w: who} or null.
    Dec 16 2026 (Jack: "Chu-Chu appears on the GEAR shop recommendations even though she can't equip gear"; found by Xenogears Dual's
    audit): a Gear with no engine is left out, as Chu-Chu's (gear 7: engine 0, fuel 0/0, MS 1 armour) took every engine and nearly
-   every armour as a gain; and engines go by output (STATS.gear_engines[2], from the disc), not fuel, which the OUT label never was. */
+   every armour as a gain; and engines go by output (STATS.gear_engines[2], from the disc), not fuel, which the OUT label never was.
+   Later on Dec 16 (Jack: "Yes, add it", to adding ether armour to the gear armour advice and pop-up): gear armour still goes by
+   armour, and where the armour ties, by ether armour (STATS.gear_armor[3], from the disc: only the Z Alloy pieces have it), shown as
+   "+100 ETH" (l: the label in place of GAINLBL's). An armour gain wins over an ether-only one (t: its rank); a piece with more armour
+   but less ether armour still shows its armour gain, and one with less armour shows nothing. */
 function shopGain(kind,id){var S=window.STATS;if(!S||!S[kind]||!S[kind][id])return null;var r=S[kind][id],p=shownParty(rd(A.PARTY,3)||[]),best=null;
- function take(d,w){if(d>0&&(!best||d>best.d))best={d:d,w:w}}
+ function take(d,w,l,t){t=t||0;if(d>0&&(!best||t>best.t||t===best.t&&d>best.d))best={d:d,w:w,l:l||null,t:t}}
  p.forEach(function(ci){var c=readChar(A.CHAR+ci*REC);if(!c)return;
   if(kind==='weapons'){if(!((r[0]>>ci)&1))return;var w=u8(A.CHAR+ci*REC+0x6A),cur=w&&S.weapons[w]?S.weapons[w][2]:0;take(r[2]-cur,cname(ci))}
   else if(kind==='equipment'){if(!r[3]||!((r[0]>>ci)&1))return;var cd=0;c.eq.forEach(function(e){var q=e&&S.equipment[e];if(q&&q[3]===r[3])cd=q[2]});take(r[2]-cd,cname(ci))}
   else{var g=c.gear<20?readGear(A.GEAR+c.gear*REC):null;if(!g||!g.mhp||!g.engine)return;var gn=gname(c.gear);
    if(kind==='gear_frames'){var fn=gearName('gear_frames',id)||'',cn=gearName('gear_frames',g.frame)||'',cf=S.gear_frames[g.frame];if(fn.slice(0,4)!==cn.slice(0,4)||!cf)return;take(r[0]-cf[0],gn)}
-   else if(kind==='gear_armor'){var ca=S.gear_armor[g.armor];take(r[2]-(ca?ca[2]:0),gn)}
+   else if(kind==='gear_armor'){var ca=S.gear_armor[g.armor]||[],da=r[2]-(ca[2]||0);if(da>0)take(da,gn,null,1);else if(!da)take((r[3]||0)-(ca[3]||0),gn,'ETH')}
    else if(kind==='gear_engines'){var ce=S.gear_engines[g.engine];take((r[2]||0)-(ce&&ce[2]||0),gn)}}});
  return best}
 var GAINLBL={weapons:'ATK',equipment:'DEF',gear_frames:'HP',gear_armor:'ARM',gear_engines:'OUT'};
@@ -908,7 +916,7 @@ var GAINLBL={weapons:'ATK',equipment:'DEF',gear_frames:'HP',gear_armor:'ARM',gea
 function shopView(sh){var g=u32(A.GOLD),have=shopHave(),h='';
  SHOPCAT[sh.k].forEach(function(c,ci){var l=sh.st[ci]||[],t=window.STATS&&STATS[c[0]],rows='',bag=have[c[0]]||{},use=have.use[c[0]]||{};
   l.forEach(function(id){var nm=gearName(c[0],id);if(!nm)return;var r=t&&t[id],pr=r?r[SHOPPRICE[c[0]]]:null,o=bag[id]||0,gn=CFG.advise&&GAINLBL[c[0]]?shopGain(c[0],id):null;
-   rows+='<div class="it" onclick="showDesc(\''+c[0]+'\','+id+','+o+')">'+T(nm.trim(),o||use[id]?'n':'w')+'<span class="sp"></span>'+(gn?T('+'+gn.d+' '+GAINLBL[c[0]]+' '+gn.w.trim().slice(0,8)+'  ','n'):'')+T(pad(pr==null?'?':cm(pr),7),pr!=null&&g!=null&&pr>g?'r':'y')+'</div>'});
+   rows+='<div class="it" onclick="showDesc(\''+c[0]+'\','+id+','+o+')">'+T(nm.trim(),o||use[id]?'n':'w')+'<span class="sp"></span>'+(gn?T('+'+gn.d+' '+(gn.l||GAINLBL[c[0]])+' ','n')+'<span class="sgw">'+T(gn.w.trim().slice(0,8)+'  ','n')+'</span>':'')+T(pad(pr==null?'?':cm(pr),7),pr!=null&&g!=null&&pr>g?'r':'y')+'</div>'});
   if(rows)h+='<div class="shd">'+T(c[1],'c')+'</div>'+rows});
  return win(h||empty('shop','NOTHING LISTED','This shop has no list in the app yet. Prices show for shops it knows.'),'list shop')}
 /* v2.0.0.14: empty and waiting screens: a small line icon, a title and one sentence on what fills it */
@@ -2144,7 +2152,7 @@ function statPairs(kind,id){var t=window.STATS&&STATS[kind],r=t&&t[id],o=[],who=
  else if(kind==='equipment'){o.push([['ACCESSORY','BODY','HEAD'][r[3]]||'GEAR','']);if(r[3])a('DEF',r[2]);a('PRICE',r[1]);who=whoCan(r[0])}
  else if(kind==='weapons'){a('ATK',r[2]);a('PRICE',r[1]);who=whoCan(r[0])}
  else if(kind==='gear_frames'){a('HP',r[0]);a('WEIGHT',r[1]);a('PRICE',r[2])}
- else if(kind==='gear_armor'){a('ARMOR',r[2]);a('WEIGHT',r[1]);a('PRICE',r[0])}
+ else if(kind==='gear_armor'){a('ARMOR',r[2]);a('ETH ARMOR',r[3]);a('WEIGHT',r[1]);a('PRICE',r[0])}   /* ETH ARMOR: the game's "Eth Ar value" */
  else if(kind==='gear_engines'){a('OUTPUT',r[2]);a('FUEL',r[0]);a('PRICE',r[1])}
  else if(kind==='gear_parts'){a('DEF',r[2]);a('ETH DEF',r[3]);a('WEIGHT',r[1]);a('PRICE',r[0])}
  else if(kind==='gear_weapons'){a('ATK',r[1]);a('PRICE',r[0])}
