@@ -627,3 +627,33 @@ Dual's own.
     hashes as rcheevos gives them, and Xenogears Dual's 3D copy and 3D map tests on the cdzs Disc 1 (Dual's `tests/chd/chd_test.js`,
     `tests/ra/rahash_test.js`, `maps3d_test.py`).
   - Not yet seen on a device.
+
+## 2.0.0.29 (17 Dec 2026)
+
+Jack, 17 Dec: "Build the newest DUAL, LINK, and 3DS and then push a release with all". Link's page as of 390fde0, the same page as
+Xenogears Dual 0.59's. Signed with the second key, as 2.0.0.28 was: it installs over 2.0.0.28, but 2.0.0.27 or older must be
+uninstalled first (see 2.0.0.28). Each change below was checked headless when it was made; none has been seen live yet.
+
+- **SHOP ADVISOR** (Jack, 16 Dec, in Xenogears Dual's chat: "Chu-Chu appears on the GEAR shop recommendations even though she can't
+  equip gear. Audit the system and check for other bugs there as well"; then "Yes, add it" to ether armour):
+  - Chu-Chu's Gear has no engine, so nearly every engine and armour counted as a gain for her (80 of the 198 Gear shop rows with
+    her in the party). A Gear with no engine is now left out, and those gains go to the party's other Gears.
+  - Engines were compared by fuel under the label OUT, so V80-2000, Z90-1500 and OMEGA100 got no tip. They're compared by output
+    now (`stats.js` has each engine's output), and an engine's pop-up shows OUTPUT.
+  - Gear armour: where the armour ties, ether armour decides, shown as "+100 ETH". Only the Z Alloy pieces have it (50 to 300). The
+    pop-up shows ETH ARMOR.
+  - On a 4:3 screen (the Pocket Duo's) 28 rows in Gear shops 12-19 ran the price off the right edge. The Gear's name in the gain now
+    drops letters instead ("Weltal").
+- **THE END's DEATHBLOW tile** counts only real deathblows: a finished game reads 76/76, not 76/83 (Jack, 14 Dec: "Says I didn't get
+  all the deathblows but im pretty sure I did").
+- **Story hints after the last step:** three new hints for the Deus lift room (706): the switch and the east light, the north light,
+  then the way down to the gate. They're written from the room scripts and marked "?" (not yet checked in the game).
+- **Boss tips** (from Jack's Pocket Duo save states of 12 and 13 Dec):
+  - the fourth of the Elements on foot had no tip (the game spells her Kelvina), Dominia on foot showed her Gear tip, and the G
+    Elements had none;
+  - the Solaris Guard and Littlefoot tips show only in the Shevat generator battles (steps 182-186), not against the four Solaris
+    Guards in Solaris.
+- **The encounter bar stays still** in the 24 rooms whose script re-rolls the battle timer every frame (Relic 2's Waterway Corridor
+  among them). It pulsed there; it now shows the steady full grey bar.
+- Build only: Jack's clean-up of `android/build.sh`, `windows/build.sh` and `docs/SETUP.md` (15 Dec). Claude's notes are kept out of
+  git from 16 Dec.
