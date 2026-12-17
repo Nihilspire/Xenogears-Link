@@ -198,7 +198,8 @@ Link has no analog controls patch.
 The same emulator core on a New 3DS with Luma3DS: the game on the top screen and a version of the Link screen on the
 bottom one. `Xenogears.Dual.3DS.0.4.9-alpha.zip` is on the same release. Copy its `3ds` and `cias` folders to the SD
 card's root, put your discs in `/3ds/xenogears-dual/`, and start it from the Homebrew Launcher or install the `.cia`.
-Sound needs the usual DSP firmware dump at `sdmc:/3ds/dspfirm.cdc`.
+Sound needs the usual DSP firmware dump at `sdmc:/3ds/dspfirm.cdc`. When updating, copy the new `xenogears-link.pak`
+too: each version needs its own.
 
 ## Known issues
 - **Widescreen:** the title screen, the movies and rooms drawn as one still picture stay 4:3. Widescreen needs a game
