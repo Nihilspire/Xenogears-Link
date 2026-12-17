@@ -657,3 +657,9 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   among them). It pulsed there; it now shows the steady full grey bar.
 - Build only: Jack's clean-up of `android/build.sh`, `windows/build.sh` and `docs/SETUP.md` (15 Dec). Claude's notes are kept out of
   git from 16 Dec.
+- Built from a clean copy of 39286e0 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
+  Dual, the same as 2.0.0.28's: 1756 page files. Changed since 2.0.0.28: `index.html`, `hints.js`, `hsplit.js` and `stats.js`.
+  - Android: the second key (certificate SHA-256 0d5a…301e, the same as 2.0.0.28's), versionCode 2000029, 13,257,803 bytes. Its
+    app code (`classes.dex`) is 2.0.0.28's.
+  - Windows: a folder zip of 127,646,135 bytes, with page files the same as the APK's.
+  - Every page file in both matches 39286e0. Not yet tried on a device or PC.
