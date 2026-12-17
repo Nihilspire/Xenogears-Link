@@ -1,4 +1,4 @@
-# Xenogears Dual 0.57
+# Xenogears Dual 0.59
 
 *Xenogears* (PlayStation, USA) on two screens. The game runs on one, and the Link screen, read live from the game's memory,
 runs on the other. The Link screen shows a live map of the room you're in with its treasure and exits, the party's stats and
@@ -11,8 +11,15 @@ you want to know. Xenogears Link, the same screen as its own app, runs beside Re
 
 An unofficial fan project for Android. You need your own copy of the game: the discs don't come with the app.
 
-## What's new in 0.57
-- **THE END's DEATHBLOW tile** counts only real deathblows, so a finished game reads 76/76. It read 76/83, counting seven
+## What's new in 0.59
+- **Shop advisor:** Chu-Chu no longer shows up in Gear shop tips (her Gear has no engine, so nearly everything counted
+  as an upgrade for her). Engines are compared by output, not fuel, so V80-2000, Z90-1500 and OMEGA100 get their tips.
+  Where two Gear armours give the same armour, the one with more ether armour wins ("+100 ETH"). Shop rows fit the
+  Pocket Duo's 4:3 screen.
+- 0.58: **SWAP SCREENS works with a second display** (the Pocket Duo, the Thor): the game moves to the second screen and
+  the Link screen comes to the main one. With LINK: THIS SCREEN the two halves trade places. The button shows only where
+  there are two places to swap.
+- 0.57: **THE END's DEATHBLOW tile** counts only real deathblows, so a finished game reads 76/76. It read 76/83, counting seven
   unused entries in the game's name lists.
 - 0.56: **boss tips** for the four Elements fought on foot (Kelvina had none, and Dominia showed her Gear's) and for the
   G Elements. **The encounter bar** stays full and grey in rooms whose script resets the encounter timer every frame
@@ -86,7 +93,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - **No BIOS file:** one is built in. Your own can be used (SETTINGS > SYSTEM > BIOS).
 
 ## Install
-1. Download `Xenogears.Dual.0.57.apk` from the Assets of the latest release:
+1. Download `Xenogears.Dual.0.59.apk` from the Assets of the latest release:
    <https://github.com/Nihilspire/Xenogears-Link/releases/latest>
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your
    browser or file manager).
@@ -108,7 +115,7 @@ SETTINGS > LINK. SECOND SCREEN is the default.
 | **THIS SCREEN** | The game, with the Link screen sliding in from the right over it: tap the arrow at the edge, use the Link panel hotkey, or LINK PANEL in the pause menu | Not used |
 | **OFF** | The game alone | Not used |
 
-**SWAP SCREENS** swaps the game's half and the Link screen's.
+**SWAP SCREENS** swaps the game and the Link screen: the two halves of a Duo, or the main screen and a second display.
 
 ## Controls
 | Button | Does |
@@ -173,14 +180,25 @@ SETTINGS > RETROACHIEVEMENTS: turn it ON, then LOG IN with your RetroAchievement
   when you got it, and how far along the counted ones are. Progress is saved with each save state.
 
 ## Xenogears Link (with RetroArch)
-The Link screen as its own app, for playing in RetroArch: Android (`Xenogears.Link.<version>.apk`) or Windows. The
-latest Link APK is on release [v2.0.0.27](https://github.com/Nihilspire/Xenogears-Link/releases/tag/v2.0.0.27).
+The Link screen as its own app, for playing in RetroArch: Android (`Xenogears.Link.2.0.0.29.apk`) or Windows
+(`Xenogears.Link.2.0.0.29.Windows.zip`), both on release
+[v2.0.0.29](https://github.com/Nihilspire/Xenogears-Link/releases/tag/v2.0.0.29).
 1. Install **RetroArch Nightly** and turn on Network Commands.
-2. Install the Link APK and start it once RetroArch is running; it reads the game over the network. The FF button turns
-   RetroArch's fast forward on and off.
+2. Android: install the Link APK and start it once RetroArch is running; it reads the game over the network. Windows:
+   unzip the folder and run `Xenogears Link.exe`. The FF button turns RetroArch's fast forward on and off.
+
+**Coming from Link 2.0.0.27 or older on Android:** uninstall it first. From 2.0.0.28 Link is signed with a new key, so
+Android won't install it over the old one. Uninstalling clears what Link saved on that phone (bestiary, journal, stats,
+signed runs, settings).
 
 Link builds its room maps and pictures on the device from your own disc. RetroAchievements is RetroArch's own there.
 Link has no analog controls patch.
+
+## Xenogears Dual 3DS (alpha)
+The same emulator core on a New 3DS with Luma3DS: the game on the top screen and a version of the Link screen on the
+bottom one. `Xenogears.Dual.3DS.0.4.9-alpha.zip` is on the same release. Copy its `3ds` and `cias` folders to the SD
+card's root, put your discs in `/3ds/xenogears-dual/`, and start it from the Homebrew Launcher or install the `.cia`.
+Sound needs the usual DSP firmware dump at `sdmc:/3ds/dspfirm.cdc`.
 
 ## Known issues
 - **Widescreen:** the title screen, the movies and rooms drawn as one still picture stay 4:3. Widescreen needs a game
@@ -193,7 +211,7 @@ Found a problem? Message on Discord or put a note on GitHub.
 
 ## Source and licence
 Xenogears Dual is built on the pcsx_rearmed core, which is free software under the GNU General Public License,
-version 2. The source for this version is `Xenogears.Dual.0.57.source.zip`, beside the APK; its `README.md` says how
+version 2. The source for this version is `Xenogears.Dual.0.59.source.zip`, beside the APK; its `README.md` says how
 to build it. Xenogears Link's source is this repository (`app/`, `android/`, `windows/`, `tools/`; see Source
 layout). `dual/` holds an older snapshot of Dual (0.25).
 
