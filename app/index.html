@@ -31,7 +31,13 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .endg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem}.endt .col{gap:2rem}
 .endp{display:grid;grid-template-columns:repeat(auto-fit,minmax(100rem,1fr));gap:3rem}
 #sigw{display:flex;flex-direction:column;align-items:center;gap:3rem;padding:2rem 0}
-#sigbox{display:block;width:100%;max-width:360rem;height:auto;background:#0d0d24;border:1rem solid #8c7352;touch-action:none;cursor:crosshair}
+#sigfld{position:relative;width:100%;max-width:360rem;touch-action:none;cursor:pointer}#sigtap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#sigbox{display:block;width:100%;height:auto;background:#0d0d24;border:1rem solid #8c7352}
+/* tap to sign: the field over the whole screen (padOpen). It hangs on the body, not #app, which slides with Dual's panel */
+#pad{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;gap:3rem;padding:3rem;touch-action:none;background:radial-gradient(ellipse at 50% 30%,#1a1a3a 0%,#0b0b1c 55%,#050509 100%)}#pad.show{display:flex}
+#padf{position:relative;flex:1;min-height:0;border:1rem solid #d8b45a;background:#0d0d24;cursor:crosshair}#padcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#padt{position:absolute;left:0;right:0;top:28%;display:flex;flex-direction:column;align-items:center;gap:6rem;pointer-events:none}
+#padbtn{flex:none;display:flex;gap:4rem;height:min(48px,max(16vh,18rem))}.padb{flex:1;display:flex;align-items:center;justify-content:center;border:1rem solid #8c7352;background:#211810;cursor:pointer}.padb.on{background:#635a39;border-color:#efefef}.padb.off{opacity:.4}
 #sigw.done #sigbox{border-color:#4f8a4f}
 #sigbtn{width:100%;max-width:360rem;height:auto;min-height:16rem;gap:6rem}#sigmsg{height:auto;min-height:9rem}
 .hall{display:flex;flex-direction:column;gap:3rem;max-height:calc(100vh - 60rem);overflow-y:auto}
@@ -335,7 +341,7 @@ function fit(){var u=PANEL?Math.min(innerWidth,innerHeight)/320:RAIL?innerHeight
  if(n>=2){if(!RAIL)while(sizeZoom<st&&innerWidth*d/(n+1)>=SIZEW&&innerHeight*d/(n+1)>=SIZEH){n++;sizeZoom++}u=n/d}
  sizeRows=[1,1.5,2][st-sizeZoom]||1;var ds=document.documentElement.style;ds.fontSize=u+'px';ds.setProperty('--rb',String(sizeRows));
  /* the slide-out arrow: Dual passes taps to the page in this box, centred half way up against the panel's edge (with its band, 48 x 64 CSS px at least) */
- if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{Native.railGeom(320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}}
+ if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{if(padOn)Native.railGeom(1,0,0);else Native.railGeom(320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}}   /* signing (padOn): the page takes the whole screen's touches */
 addEventListener('resize',fit);fit();
 /* ================= bitmap font from the game's menu atlas ================= */
 var GL={},FONT={},FONTC={};
@@ -657,15 +663,17 @@ function inMovie(){return u32(A.SIG)===8}   /* program 6, the movie player: over
 var ENDSTEP=350,ENDROOM=41;
 function endingOpen(){var s=u16(A.STORY),f=u16(A.FIELD);return u32(A.SIG)===4&&f!=null&&(f&0x7FF)===ENDROOM&&s!=null&&s>=ENDSTEP&&s<1000}
 /* THE END's card (2.0.0.23, with a finger signature as the other Dual apps' end reports): END holds the numbers as the ending began, so
-   they don't move while the credits run and a redraw doesn't change the card, plus where the signature is. The card shows while the
-   ending plays and, once a signature is started, after it too, until CLOSE (saved or not), so it can't vanish under a finger or before
-   SAVE has said it saved. 15 seconds after the ending, with no signature started or once closed, a new ending gets a new card. */
+   they don't move while the credits run and a redraw doesn't change the card, plus where the signature is: s its strokes, ink whether
+   there are any, v a count that goes up as they change, pad the big field being up, id the saved run's. The card shows while the
+   ending plays and, once a signature is started or while the big field is up, after it too, until CLOSE (saved or not), so it can't
+   vanish under a finger or before SAVE has said it saved. 15 seconds after the ending, with no signature started or once closed, a new
+   ending gets a new card. */
 var END=null;
-function endTrack(live){if(live){if(!END){END={d:endData(0),ink:false,saved:false,closed:false,off:0,msg:''};sigClear()}else END.off=0}
- else if(END&&(!END.ink||END.closed)){if(!END.off)END.off=Date.now();else if(Date.now()-END.off>15000)END=null}}
+function endTrack(live){if(live){if(!END){END={d:endData(0),s:[],ink:false,v:0,pad:false,id:0,saved:false,closed:false,off:0,msg:''};sigClear()}else END.off=0}
+ else if(END&&(!END.ink&&!END.pad||END.closed)){if(!END.off)END.off=Date.now();else if(Date.now()-END.off>15000)END=null}}
 function endingView(){return END?endHtml(END.d,0):endScreen(0)}
 /* is THE END's card on screen (live: the ending is playing)? */
-function endShown(live){endTrack(live);return !!END&&!END.closed&&(live||END.ink)}
+function endShown(live){endTrack(live);return !!END&&!END.closed&&(live||END.ink||END.pad)}
 /* DISC 1 COMPLETE (the save before changing disc, room 612) and THE END (room 41, step 350), v2.0.0.8: the logo and the play time
    (THE END also splits it by disc), a tile each for treasure, missables, the bestiary, deathblows and gold with a bar, and the party
    as portrait cards. Counts cover disc 1's rooms (below 612) on the disc 1 screen and every room at the end. */
@@ -700,42 +708,106 @@ function endHtml(D,d1){var sec=D.sec,d1t=D.d1t;
  D.party.forEach(function(q){h+=win(portrait(q[0],'sm')+'<div class="col"><div class="row">'+T(cname(q[0]),'y')+'</div><div class="row">'+T('LV ','c')+T(String(q[1]),'w')+'</div></div>','card endc')});
  h+='</div>'+(d1?'':'<div id="sigslot"></div>')+'<div class="row">'+T(d1?'Change to disc 2 when the game asks.':'Thank you for playing.','g')+'</div>';
  return '<div class="endw">'+h+'</div>'}
-/* the signature: one canvas for the page's whole life, moved into the card's slot after each redraw, so a redraw never clears it. It is
-   900 x 300 inside, drawn at whatever width the card has (height follows), so a resize or SAVE can't clear it either. */
-var SIGW=null,sigPen=null;
+/* ---- tap to sign (Dec 19, the Dual Playbook's standard: "have the tap to sign field expandable") ----
+   The field on THE END's card is a button, and nothing is drawn on it by hand. A tap on it, a stroke begun on it, or SIGN opens the big
+   field (#pad) as the finger lifts: the whole screen the page is on, over the game too in Dual's slide-in panel, as the page covers the
+   screen there. CLEAR, BACK (the ink stays, unsaved) and SAVE are under it; SAVE and BACK bring the card back with the signature fitted in.
+   The ink is strokes, each a list of points. x and y are both shares of the big field's shorter side, so a signature keeps its
+   proportions wherever it is drawn. */
+var INKC='#f0e6c8';
+/* the strokes' box [x0, y0, x1, y1], or null with none */
+function inkBox(S){var b=null;S.forEach(function(st){st.forEach(function(p){if(!b)b=[p[0],p[1],p[0],p[1]];else{b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}})});return b}
+/* draw the strokes on g: a share is k canvas pixels, 0,0 is at ox, oy, the pen lw wide */
+function inkDraw(g,S,ox,oy,k,lw){g.strokeStyle=INKC;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';
+ S.forEach(function(st){g.beginPath();g.moveTo(ox+st[0][0]*k,oy+st[0][1]*k);for(var i=1;i<st.length;i++)g.lineTo(ox+st[i][0]*k,oy+st[i][1]*k);if(st.length===1)g.lineTo(ox+st[0][0]*k+.01,oy+st[0][1]*k);g.stroke()})}
+/* ... as large as fits in w x h, centred, and never past 1.6 widths a share, so a dot stays a dot */
+function inkFit(g,S,w,h){var b=inkBox(S);if(!b)return;var m=h*.08,k=Math.min((w-2*m)/Math.max(.004,b[2]-b[0]),(h-2*m)/Math.max(.004,b[3]-b[1]),(w-2*m)*1.6);
+ inkDraw(g,S,w/2-(b[0]+b[2])/2*k,h/2-(b[1]+b[3])/2*k,k,Math.max(5,Math.min(9,k*.0125)))}
+/* a signed run's picture for SIGNED RUNS: the signature with its timestamp under it */
+function inkPic(S,ts){var e=document.createElement('canvas');e.width=900;e.height=300;var x=e.getContext('2d');inkFit(x,S,900,262);
+ x.font='bold 30px monospace';x.fillStyle='#c8bfa0';x.textAlign='right';x.textBaseline='bottom';x.fillText(ts,884,290);return e.toDataURL('image/png')}
+/* the field on the card: one element for the page's whole life, moved into the card's slot after each redraw. Its canvas is 900 x 300
+   inside, drawn at whatever width the card has (height follows). */
+var SIGW=null,sigPress=null;
 function sigEl(){if(SIGW)return SIGW;var w=document.createElement('div');w.id='sigw';
- w.innerHTML='<div class="row">'+T('SIGN YOUR NAME','c')+'</div><div class="row" id="sigts"></div><canvas id="sigbox" width="900" height="300"></canvas><div class="row" id="sigbtn"></div><div class="row" id="sigmsg"></div>';
+ w.innerHTML='<div class="row">'+T('SIGN YOUR NAME','c')+'</div><div class="row" id="sigts"></div><div id="sigfld"><canvas id="sigbox" width="900" height="300"></canvas><div id="sigtap"></div></div><div class="row" id="sigbtn"></div><div class="row" id="sigmsg"></div>';
  setInterval(function(){if(SIGW&&SIGW.parentNode&&END&&!END.saved)sigState()},1000);   /* the date and time tick until SAVE */
- var c=w.querySelector('canvas');
- function at(e){var b=c.getBoundingClientRect();return [(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]}
- function line(a,b){var x=c.getContext('2d');x.strokeStyle='#f0e6c8';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]+.01,b[1]);x.stroke();
-  if(END&&!END.ink){END.ink=true;END.msg='';sigState()}}
- c.addEventListener('pointerdown',function(e){if(!END||END.saved)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}sigPen=at(e);line(sigPen,sigPen)});
- c.addEventListener('pointermove',function(e){if(!sigPen)return;e.preventDefault();var p=at(e);line(sigPen,p);sigPen=p});
- function up(){sigPen=null}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ var f=w.querySelector('#sigfld');
+ f.addEventListener('pointerdown',function(e){if(e.button)return;e.preventDefault();sigPress=e.pointerId;try{f.setPointerCapture(e.pointerId)}catch(x){}});
+ f.addEventListener('pointerup',function(e){if(sigPress===e.pointerId){sigPress=null;padOpen()}});
+ f.addEventListener('pointercancel',function(){sigPress=null});
  SIGW=w;return w}
+/* the big field. padOn: it is up; padPen: the one pointer that draws, {id, t: its type}, or null */
+var PADEL=null,padOn=false,padPen=null,padAt=-1e9,padOk=true;
+/* After each swap (the big field up, the card back) nothing takes a press for 250 ms, or the second tap of a double tap lands on whatever
+   took the first button's place. The whole press is dropped, its click too: padOk is false until a press that starts after that. The same
+   goes for any other pointer while one draws, so a resting palm neither draws nor presses a button. */
+function padSwap(){padAt=performance.now();padOk=false}
+addEventListener('pointerdown',function(e){if(padPen&&e.isPrimary&&e.pointerType===padPen.t)padPen=null;   /* a first finger down: the one that drew is gone */
+ if(padPen||performance.now()-padAt<250){padOk=false;e.stopPropagation();e.preventDefault();return}padOk=true},true);
+addEventListener('click',function(e){if(!padOk&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
+function padEl(){if(PADEL)return PADEL;var p=document.createElement('div');p.id='pad';p.innerHTML='<div id="padf"><canvas id="padcv"></canvas><div id="padt"><div>'+T('SIGN YOUR CARD','y')+'</div><div>'+T('WRITE ANYWHERE IN THE BOX','g')+'</div></div></div><div id="padbtn"></div>';
+ var c=p.querySelector('#padcv');p._c=c;
+ function at(e){var b=c.getBoundingClientRect(),u=Math.min(b.width,b.height);return [Math.max(0,Math.min(b.width,e.clientX-b.left))/u,Math.max(0,Math.min(b.height,e.clientY-b.top))/u]}
+ c.addEventListener('pointerdown',function(e){if(!END||padPen||e.button)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}
+  padPen={id:e.pointerId,t:e.pointerType};padOk=false;END.s.push([at(e)]);END.ink=true;END.saved=false;END.ts=null;END.msg='';END.v++;padDraw();padState()});
+ c.addEventListener('pointermove',function(e){if(!END||!padPen||e.pointerId!==padPen.id)return;e.preventDefault();var st=END.s[END.s.length-1],l=st[st.length-1],q=at(e);if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])<.002)return;
+  st.push(q);END.v++;inkDraw(c.getContext('2d'),[[l,q]],0,0,Math.min(c.width,c.height),padLw())});
+ function up(e){if(padPen&&e.pointerId===padPen.id)padPen=null}c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ /* The buttons go by the finger's lift, not by a click: for some 300 ms or more after a stroke the browser takes it for a scroll
+    still gliding, and the next tap gets no click. A press counts if it starts and ends on the same button. */
+ var row=p.querySelector('#padbtn'),press=null;
+ function btn(e){var t=document.elementFromPoint(e.clientX,e.clientY);t=t&&t.closest?t.closest('.padb'):null;return t&&t.getAttribute('data-a')||''}
+ row.addEventListener('pointerdown',function(e){if(e.button)return;press={id:e.pointerId,a:btn(e)}});
+ addEventListener('pointerup',function(e){var d=press;if(!d||d.id!==e.pointerId)return;press=null;if(!padOn||!d.a||btn(e)!==d.a)return;if(d.a==='clear')sigClear();else if(d.a==='back')padClose();else sigSave()});
+ addEventListener('pointercancel',function(e){if(press&&press.id===e.pointerId)press=null});
+ document.body.appendChild(p);PADEL=p;return p}
+/* the pen: 4 CSS px (dp on Android) on any screen */
+function padLw(){return 4*(window.devicePixelRatio||1)}
+/* the canvas at the screen's real pixels, and drawn. A turned screen can leave ink outside the field: it is brought back in, whole. */
+function padSize(){var c=PADEL._c,q=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(q.width*d),h=Math.round(q.height*d);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ var u=Math.min(w,h),b=END&&inkBox(END.s);if(b&&(b[2]>w/u+.001||b[3]>h/u+.001)){var k=Math.min(1,w/u*.96/Math.max(.004,b[2]-b[0]),h/u*.96/Math.max(.004,b[3]-b[1])),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  END.s=END.s.map(function(st){return st.map(function(p){return [w/u/2+(p[0]-cx)*k,h/u/2+(p[1]-cy)*k]})});END.v++}
+ padDraw()}
+/* the field: a faint line to write along, an X at its start, the ink */
+function padDraw(){var c=PADEL._c,g=c.getContext('2d'),w=c.width,h=c.height,d=window.devicePixelRatio||1,r=Math.max(1,Math.round((parseFloat(document.documentElement.style.fontSize)||1)*d)),y=Math.round(h*.7);
+ g.clearRect(0,0,w,h);g.fillStyle='#4a4a66';g.fillRect(10*r,y,w-20*r,r);glText(g,'X',10*r,y-10*r,r,'g');if(END)inkDraw(g,END.s,0,0,Math.min(w,h),padLw())}
+/* its words and buttons: CLEAR and SAVE are dim with nothing to clear or save */
+function padState(){if(!PADEL||!END)return;PADEL.querySelector('#padt').style.display=END.ink?'none':'';
+ function b(t,a,off,on){return '<div class="padb'+(off?' off':on?' on':'')+'"'+(off?'':' data-a="'+a+'"')+'>'+T(t,on&&!off?'y':'w')+'</div>'}
+ var h=b('CLEAR','clear',!END.ink)+b('BACK','back')+b('SAVE','save',!END.ink||END.saved,true),e=PADEL.querySelector('#padbtn');if(e._h!==h){e._h=h;e.innerHTML=h}}
+/* up, and down again with the ink kept. Dual is told (panelFull), so the controller's BACK can put the field away first (onPadShut) */
+function padOpen(){if(!END||END.closed||padOn)return;padEl().className='show';padOn=END.pad=true;END.msg='';padPen=null;padSwap();padHost();padSize();padState()}
+function padClose(){if(!padOn)return;PADEL.className='';padOn=false;padPen=null;if(END)END.pad=false;padSwap();padHost();sigState()}
+function padHost(){if(window.Native&&Native.panelFull)try{Native.panelFull(padOn)}catch(e){}if(RAIL)fit()}
+window.onPadShut=padClose;
+addEventListener('resize',function(){if(padOn)padSize()});
+addEventListener('keydown',function(e){if(!padOn||e.key!=='Escape')return;e.preventDefault();if(!e.repeat)padClose()});
 function sigAttach(){var s=document.getElementById('sigslot');if(!s)return;var w=sigEl();if(w.parentNode!==s)s.appendChild(w);sigState()}
-function sigState(){if(!SIGW)return;var s=!!(END&&END.saved);SIGW.className=s?'done':'';
- var bt=s?'<span class="sp"></span>'+chip('CLOSE',false,'endClose()'):chip('CLEAR',false,'sigClear()')+'<span class="sp"></span>'+chip('CLOSE',false,'endClose()')+chip('SAVE',true,'sigSave()'),
+function sigState(){if(!SIGW)return;var s=!!(END&&END.saved),k=!!(END&&END.ink),c=SIGW.querySelector('canvas'),v=END?END.v:-1;SIGW.className=s?'done':'';
+ if(c._e!==END||c._v!==v){c._e=END;c._v=v;var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(END)inkFit(x,END.s,c.width,c.height)}
+ var bt='<span class="sp"></span>'+chip('CLOSE',false,'endClose()')+(s?chip('SIGN AGAIN',false,'padOpen()'):k?chip('SAVE',true,'sigSave()'):chip('SIGN',true,'padOpen()')),
   m=END&&END.msg?T(END.msg,s?'n':'r'):'',b=SIGW.querySelector('#sigbtn'),g=SIGW.querySelector('#sigmsg'),
+  tp=k?'':T('TAP TO SIGN','w'),p=SIGW.querySelector('#sigtap'),
   tv=T((END&&END.ts)||stampOf(new Date()),s?'n':'w'),t=SIGW.querySelector('#sigts');
- if(b._h!==bt){b._h=bt;b.innerHTML=bt}if(g._h!==m){g._h=m;g.innerHTML=m}if(t._h!==tv){t._h=tv;t.innerHTML=tv}}
+ if(b._h!==bt){b._h=bt;b.innerHTML=bt}if(g._h!==m){g._h=m;g.innerHTML=m}if(t._h!==tv){t._h=tv;t.innerHTML=tv}if(p._h!==tp){p._h=tp;p.innerHTML=tp}}
 /* the signature's timestamp: the device's own date and time, to the second */
 function stampOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
-function sigClear(){if(SIGW){var c=SIGW.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}if(END){END.ink=false;END.msg=''}sigState()}
+function sigClear(){if(END){END.s=[];END.ink=END.saved=false;END.ts=null;END.msg='';END.v++}if(padOn){padDraw();padState()}sigState()}
 function hallRead(){try{var h=JSON.parse(LS.get('hall','[]'));return Array.isArray(h)?h:[]}catch(e){return []}}
-/* SAVE: the card's numbers and the signature, kept with the last 20 (LS 'hall'), listed in settings as SIGNED RUNS */
+/* SAVE: the card's numbers and the signature, kept with the last 20 (LS 'hall'), listed in settings as SIGNED RUNS. Signing the same card
+   again replaces its run (id). Runs from before tap to sign (Dec 19) hold a PNG (sig), not strokes (s; u: 1 = shares of the shorter side). */
 function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';sigState();return}
- /* the saved picture carries the timestamp too, written under the signature, so it stays with it wherever the picture goes */
- var d=new Date(),ts=stampOf(d),h=hallRead(),c=SIGW.querySelector('canvas'),e=document.createElement('canvas');e.width=c.width;e.height=c.height;
- var x=e.getContext('2d');x.drawImage(c,0,0);x.font='bold 30px monospace';x.fillStyle='#c8bfa0';x.textAlign='right';x.textBaseline='bottom';x.fillText(ts,e.width-16,e.height-10);
- h.push({date:ts.slice(0,10),clock:ts.slice(11),ts:ts,d:END.d,sig:e.toDataURL('image/png')});h=h.slice(-20);
- var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt){END.msg='Could not save.';sigState();return}
- END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.';sigState()}
-function endClose(){if(END)END.closed=true;sigPen=null;last={};render()}
+ var d=new Date(),ts=stampOf(d),h=hallRead(),id=END.id||d.getTime(),at=-1;
+ var e={id:id,date:ts.slice(0,10),clock:ts.slice(11),ts:ts,d:END.d,u:1,s:END.s.map(function(st){return st.map(function(p){return [+p[0].toFixed(4),+p[1].toFixed(4)]})})};
+ h.forEach(function(r,i){if(r.id===id)at=i});if(at>=0)h[at]=e;else h.push(e);h=h.slice(-20);
+ var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt)END.msg='Could not save.';
+ else{END.id=id;END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.'}
+ padClose();sigState()}
+function endClose(){if(END)END.closed=true;last={};render()}
 /* SIGNED RUNS (settings): each saved THE END, newest first, with its play time and signature */
 function hallShow(){var L=hallRead().slice().reverse(),o='<div class="row">'+T('SIGNED RUNS','y')+'<span class="sp"></span>'+T(L.length+' SAVED','g')+'</div><div class="sep"></div><div class="hall">';
- L.forEach(function(r){var D=r.d||{};o+='<div class="row">'+T(String(r.date)+' '+String(r.clock),'c')+'<span class="sp"></span>'+T(D.sec==null?'-':endTime(D.sec),'w')+'</div><img class="hsig" alt="" src="'+String(r.sig).replace(/"/g,'')+'">'});
+ L.forEach(function(r){var D=r.d||{};o+='<div class="row">'+T(String(r.date)+' '+String(r.clock),'c')+'<span class="sp"></span>'+T(D.sec==null?'-':endTime(D.sec),'w')+'</div><img class="hsig" alt="" src="'+(Array.isArray(r.s)?inkPic(r.s,String(r.ts)):String(r.sig).replace(/"/g,''))+'">'});
  popup(o+'</div>',240)}
 /* choose what to read this poll. A light poll (map moving) reads only position and camera; a full poll reads everything the current screen shows */
 function plan(set){tick++;var key=u32(A.SIG)+'/'+u16(A.FIELD);
@@ -2548,7 +2620,7 @@ function drawSet(){
    The arrow slides the whole page in over the right half (RAIL's #app), the same page as on a second screen, 320 wide.
    Panel only (PANEL), for a 4:3 screen: no bars. The panel is as wide as the screen's shorter side, 3/4 of a 4:3 screen, and keeps whichever tab you left it on. */
 var railIsOpen=false,RAILB=null,railMapAt=0;
-function railOpen(on){on=!!on;if(on===railIsOpen)return;railIsOpen=on;document.documentElement.classList.toggle('railopen',on);if(window.Native&&Native.railDrawer)try{Native.railDrawer(on)}catch(e){}
+function railOpen(on){on=!!on;if(on===railIsOpen)return;padClose();railIsOpen=on;document.documentElement.classList.toggle('railopen',on);if(window.Native&&Native.railDrawer)try{Native.railDrawer(on)}catch(e){}
  if(!on){closePop();if(setOpen())closeSet();if(!PANEL&&tab!=='map'){tab='map';fullKey=''}}last={};fullKey='';poll();render()}
 function railToggle(){railOpen(!railIsOpen)}
 if(RAIL){if(!PANEL)tab='map';setTimeout(fit,0)}

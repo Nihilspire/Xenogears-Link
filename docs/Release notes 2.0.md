@@ -663,3 +663,20 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
     app code (`classes.dex`) is 2.0.0.28's.
   - Windows: a folder zip of 127,646,135 bytes, with page files the same as the APK's.
   - Every page file in both matches 39286e0. Not yet tried on a device or PC.
+
+## After 2.0.0.29 (not built yet)
+
+- **THE END: tap to sign** (Jack, 19 Dec: "Add the new END CARD signing standard", the Dual apps' shared one).
+  - The card's signature box is a button now: TAP TO SIGN. A tap on it, a stroke begun on it, or SIGN opens a signing field over the
+    whole screen, with CLEAR, BACK and SAVE under it. In Xenogears Dual's slide-in panel it covers the game too.
+  - SAVE keeps the run and brings the card back with the signature fitted into the box. SIGN AGAIN replaces that run instead of adding
+    a second. BACK (or Escape on a PC) brings the card back with the signature kept but not saved.
+  - For 250 ms after the field or the card comes up, touches do nothing, so a double tap can't wipe the signature or shut the card. One
+    finger draws at a time, so a palm on the screen does nothing.
+  - CLEAR, BACK and SAVE work straight after a stroke: they go by the finger's lift, as the browser gives no click to a tap made
+    within a few hundred ms of a stroke.
+  - The field stays up if the ending runs out, and turning the screen keeps the signature.
+  - Signatures are kept as strokes (about 1 KB in the test) instead of a picture. Runs signed before this still show in SIGNED RUNS.
+  - Checked headless with real touch input on the ending's RAM: the Surface Duo both ways up, the AYN Thor's and the Pocket Duo's
+    lower screens, a PC window, and Dual's panel on 16:9, 4:3 and portrait screens. Dual's page tests pass on it, with its end card
+    test changed to sign through the new field. Not yet seen live.
