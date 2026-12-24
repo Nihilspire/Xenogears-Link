@@ -25,16 +25,17 @@ S={
       [[F(0x8006F068,0x2000),F(0x8006F06C,0x0002)],[1],[1]]],       # signed up at the castle booth
  81: [[[F(0x8006F160,0x0010)],[0,1],[0,1]],                         # Sigurd on the command bridge
       [[F(0x8006F180,0x8000)],[0,1,2],[0,1,2]]],                    # reached Nisan's secret dock
- 114:[[[F(0x8006F164,0x0001)],[],[],'?Explore the sewers with Rico. Find Gramps for the passkey and ring the bell.',[[240,[]]]],
+ 114:[[[F(0x8006F164,0x0001)],[],[],'?In the Sewer Entrance, look at the murder sites (the writing in blood) and take the Kislev Map from the chest. Go down to Sewers 2: talk to the Catless Rat Sweeper robot, then check it again for the Sewer Keys. Go through the red doors into Sewers 1 and talk to Gramps. Head east and open the Sewage Treatment Plant by the waterfall with the keys. Take the Bell Amulet from the chest (an Ether Veiler sits up on the pipes). Ring the bell at the slimy drain with no murder site near it, at the north end of Sewers 1, and beat Redrum (bring Zetasols for Murder).',
+       [[239, [[1187, 606]]], [241, [[-1468, 1055]]], [240, [[-40, 180]]], [240, [[1890, 1342]]], [242, [[0, -137]]], [240, [[54, 2377]]]]],
       [[F(0x8006F166,0x8000)],[],[],'?Go back to the sewer entrance.',[[239,[]]]]],
- 152:[[[F(0x8006F04E,0x0004)],[0],[]]],                             # reached the infirmary with Billy
- 153:[[[F(0x8006F12E,0x0400)],[0],[]]],                             # talked to Sigurd on the bridge
- 160:[[[F(0x8006F050,0x0080)],[0],[]],                              # back at Ethos HQ, the assassins
-      [[F(0x8006F050,0x0800)],[0,1,2],[0]]],                        # Jessie in the overview room
- 166:[[[F(0x8006F160,0x0800)],[0],[]],                              # Captain and Hans told you about the dig site
-      [[F(0x8006F0B2,0x0010)],[0,1],[]],                            # manual scan run on the sealed door
-      [[F(0x8006F0B2,0x0004),F(0x8006F0B2,0x0008)],[0,1,2],[]]],    # emergency level reset
- 180:[[[F(0x8006F22E,0x0100)],[0],[]]],                             # agreed to help Zephyr
+ # Dec 2026: page n of a hint is sentence n and room n, so a split drops the same sentences and rooms (checked by tools/app/hint_check.js)
+ 152:[[[F(0x8006F04E,0x0004)],[0],[0]]],                            # reached the infirmary with Billy
+ 153:[[[F(0x8006F12E,0x0400)],[0],[0]]],                            # talked to Sigurd on the bridge
+ 160:[[[F(0x8006F050,0x0080)],[0,1],[0,1]],                         # back at Ethos HQ, the assassins
+      [[F(0x8006F050,0x0800)],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6]]],    # Jessie in the overview room, where the step is set
+ 166:[[[F(0x8006F160,0x0800)],[0],[0]],                             # Captain and Hans told you about the dig site
+      [[F(0x8006F0B2,0x0010)],[0,1,2,3],[0,1,2,3]],                 # manual scan run on the sealed door
+      [[F(0x8006F0B2,0x0004),F(0x8006F0B2,0x0008)],[0,1,2,3,4],[0,1,2,3,4]]],   # emergency level reset
  # after the last story step (350, Deus; Dec 14 2026): room 706's two columns of light, var 0x0E6 bits 5 and 3 (actors 38 and 31)
  351:[[[F(0x8006F04A,0x0020)],[0,1,2],[0,1,2]]],                     # east light lit -> the north light
  352:[[[F(0x8006F04A,0x0008)],[0,1,2],[0,1,2]]],                     # north light lit -> the gate

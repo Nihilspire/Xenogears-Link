@@ -1655,8 +1655,10 @@ function routeTo(f,p){hwStage('route');var E=window.EXITS&&EXITS[f]||[];
  var hn=hintNext();if(!hn)return null;
  /* once the hint has been opened, the line follows the room of the page last read: its green spot when the party is in it, else the
     door towards it (the world-map exit for a world-map page) */
- var pgS=hintSavedPage(hn);if(pgS!=null){var HR=hintRooms(hn);if(HR.length){var hr=HR[Math.min(pgS,HR.length-1)],to=hr[0];
-   if(to===f){if(!hr[1].length)return null;var b0=null,d0=1e9;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<d0){d0=d;b0=q}});return{x:b0[0],z:b0[1],y:null}}
+ var pgS=hintSavedPage(hn);if(pgS!=null){var HR=hintRooms(hn);if(HR.length){pgS=Math.min(pgS,HR.length-1);var hr=HR[pgS],to=hr[0];
+   /* in the page's room with no spot there: on to the page after it (Dec 2026), as the page stays until the party leaves the room */
+   if(to===f&&!hr[1].length){var q1=pgS+1;while(q1<HR.length&&HR[q1][0]===f&&!HR[q1][1].length)q1++;if(q1>=HR.length)return null;hr=HR[q1];to=hr[0]}
+   if(to===f){var b0=null,d0=1e9;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<d0){d0=d;b0=q}});return{x:b0[0],z:b0[1],y:null}}
    var hk='p'+f+'/'+to,hop;if(RTM.key===hk)hop=RTM.v;else{hop=to<0?null:routeHop(f,to);if(hop==null&&E.some(function(e){return e[2]===-1&&e[0]!=null}))hop=-1;RTM.key=hk;RTM.v=hop}
    if(hop==null)return null;var b1=null,d1=1e9;E.forEach(function(e){if(e[2]!==hop||e[0]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<d1){d1=d;b1=e}});
    return b1?{x:b1[0],z:b1[1],y:b1[3]==null?null:b1[3]}:null}}
@@ -1774,12 +1776,15 @@ function hintSavedPage(hn){return hn&&HPG&&HPG.key===hn.key?HPG.pg:null}
 /* number of pages of a hint, as the pop-up counts them */
 function hintPages(hn){var nt=hn.note||'';if(nt.charAt(0)==='?')nt=nt.slice(1);return Math.max(hintParts(nt).length,hintRooms(hn).length,1)}
 /* FOLLOW THE PATH (v2.0.0.2): the page of the hint, and so the guide line, moves on by itself.
-   - A page whose room has no green spot is done on walking into that room.
+   - A page whose room has no green spot is done on leaving that room (Dec 2026; it was on walking in, so its text was gone before it
+     could be read), or at once when the next page is in the same room. The line already points on to the next page's room.
    - A page with a spot is done when a talk or scene opens near the spot (320 units) and then closes, or when the party has been
      near the spot (160 units) and leaves the room.
    - Walking into (not standing in) a room one of the next three pages names jumps to that page (a short cut, or the way already known); only three, as
-     12 paths come back to a room they named before.
-   - A world-map page with a spot moves on when the next page's room is reached.
+     12 paths come back to a room they named before. A room on the way to the page being shown is no short cut (Dec 2026: walking
+     through Citan's yard to see Yui skipped her page).
+   - A world-map page with a spot moves on when the next page's room, or a room it can be walked to from, is reached (Dec 2026: at
+     the forest's first room the line pointed back out to the world map).
    - A page picked by hand (pop-up or the map's < > ) is kept until the party changes room.
    It only goes forward, and stops at the last room page. */
 var HF={key:null,pg:-1,near:false,talk:false,nearR:null,manual:null,flash:0,room:null};
@@ -1793,12 +1798,13 @@ function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint)return;va
  if(pg==null){hintSetPage(hn,0,false);HF.manual=null;pg=0}
  if(HF.pg!==pg){HF.pg=pg;HF.near=HF.talk=false;HF.nearR=null;HF.manual=f}   /* changed somewhere else: by hand */
  if(HF.manual!=null){if(HF.manual===f)return;HF.manual=null}
- var np=pg,ent=f!==HF.room,done=function(){np++;HF.near=HF.talk=false;HF.nearR=null};HF.room=f;   /* short cuts count only on walking into a room, so finishing a page does not jump to a later page in the same room */
+ var np=pg,ent=f!==HF.room,pr=HF.room,done=function(){np++;HF.near=HF.talk=false;HF.nearR=null};HF.room=f;   /* short cuts count only on walking into a room, so finishing a page does not jump to a later page in the same room */
  for(var it=0;it<=R&&np<R-1;it++){var r=rooms[np];
-  if(r[0]!==f){if(HF.near&&HF.nearR===r[0]){done();continue}   /* reached the spot, then left the room */
+  if(r[0]!==f){if(HF.near&&HF.nearR===r[0]){done();continue}   /* been to the page's spot or room, then left the room */
+   if(r[0]<0&&f>=0){var nr=rooms[np+1][0];if(nr===f||nr>=0&&routeHop(f,nr)!=null){done();continue}}
    var j=-1;for(var k=np+1;k<=Math.min(np+3,R-1);k++)if(rooms[k][0]===f){j=k;break}
-   if(j<0||!ent)break;np=j;HF.near=HF.talk=false;HF.nearR=null;continue}
-  if(!r[1].length){done();continue}
+   if(j<0||!ent||r[0]>=0&&pr!=null&&pr>=0&&routeHop(pr,r[0])===f)break;np=j;HF.near=HF.talk=false;HF.nearR=null;continue}
+  if(!r[1].length){if(rooms[np+1][0]===f){done();continue}HF.near=true;HF.nearR=f;break}
   if(f<0)break;
   var p=playerPos();if(!p)break;var d=1e9;r[1].forEach(function(q){d=Math.min(d,Math.hypot(q[0]-p.x,q[1]-p.z))});
   var dl=rawDialogue()||inEvent();
@@ -1815,8 +1821,13 @@ function hintPager(){if(!CFG.hint||!CFG.route)return '';var hn=hintNext();if(!hn
 /* the rooms of a hint in visiting order, as the pop-up pages them: [room, [[x, z]...], 2 talk / 3 go / else scene] */
 function hintRooms(hn){var path=hn.path,pre=window.HPRE&&HPRE[hn.step]||[];
  return path?path.map(function(q){return [q[0],q[1],3]}):pre.map(function(q){return [q[0],q[1],3]}).concat(hn.rows.slice(0,Math.max(1,3-pre.length)).map(function(r){return [r[0],r.length>3?[[r[2],r[3]]]:[],r[1]]}))}
-/* the green spots of the current hint in one room (-1 = the world map): the rooms Jack listed (HPATH), else the script's own place */
-function hintSpots(room){var hn=hintNext();if(!hn)return [];var path=hn.path,o=[];
+/* the green spots of the current hint in one room (-1 = the world map): the rooms Jack listed (HPATH), else the script's own place.
+   With FOLLOW PATH on, only those of the page being shown (Dec 2026), so the map's spot is the one the text and the line mean; on the
+   world map a page about a room shows the last world-map page before it, else the next one after it */
+function hintSpots(room){var hn=hintNext();if(!hn)return [];var path=hn.path,o=[],pg=hintSavedPage(hn);
+ if(CFG.follow&&pg!=null){var R=hintRooms(hn),n=Math.min(pg,R.length-1),k=n;
+  if(room<0&&n>=0&&R[n][0]>=0){while(k>=0&&R[k][0]>=0)k--;if(k<0){k=n;while(k<R.length&&R[k][0]>=0)k++}}
+  return R[k]&&R[k][0]===room?R[k][1]:[]}
  if(path)path.forEach(function(q){if(q[0]===room)q[1].forEach(function(v){o.push(v)})});
  else hn.rows.forEach(function(r){if(r[0]===room&&r.length>3)o.push([r[2],r[3]])});
  return o}
