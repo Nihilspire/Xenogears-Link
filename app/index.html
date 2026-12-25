@@ -76,7 +76,7 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 /* the row of buttons at the foot of a pop-up or a tour card: as tall as its buttons, which grow with SIZE (Dec 25 2026: it was a fixed
    14 or 16rem, so at LARGEST the buttons lay over the last lines above them) */
 .btns{height:auto;min-height:16rem;margin-top:1rem;column-gap:4rem;flex:none}
-#more{position:absolute;left:50%;bottom:27rem;margin-left:-5rem;width:0;height:0;border:5rem solid transparent;border-top-color:#ffd866;border-bottom:0;display:none;z-index:2;filter:drop-shadow(0 0 1rem #000)}
+#more{position:absolute;margin-left:-5rem;width:0;height:0;border:5rem solid transparent;border-top-color:#ffd866;border-bottom:0;display:none;pointer-events:none;filter:drop-shadow(0 0 1rem #000)}
 #app.movie #top,#app.movie #bot{display:none}
 .btn.big .t{transform:scale(4)}
 #set{position:absolute;inset:0;background:rgba(0,0,0,.8);display:none;padding:6rem;z-index:5}
@@ -398,7 +398,7 @@ function popFit(){var p=document.getElementById('pop'),i=p.querySelector('.in'),
  moreHint()}
 addEventListener('resize',popFit);
 /* hide the pop-up */
-function closePop(){var p=document.getElementById('pop');p.className='';p.style.zIndex=''}
+function closePop(){var p=document.getElementById('pop');p.className='';p.style.zIndex='';moreHint()}
 /* is the settings panel showing? */
 function setOpen(){return document.getElementById('set').className!==''}
 /* ================= memory layer ================= */
@@ -2475,9 +2475,17 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  else if(bt)b+=battleTot?win(T('Rewards:','y')+'<span class="sp"></span>'+T('EXP','c')+T(pad(cm(battleTot[0]),8))+T(pad(cm(battleTot[1]),9))+T(' G','y'),'rew',CFG.dev?'onclick="showLog()"':''):'<span class="sp"></span>';
  else [['status','STATUS'],[eqTab(),'EQUIP'],['map','MAP'],['journal',remSize()[0]<380?'LOG':'JOURNAL']].forEach(function(t){b+=win(T(t[1],tab===t[0]?'y':'g'),'btn'+(tab===t[0]?' on':''),'onclick="setTab(\''+t[0]+'\')"')});
  b+=win(T('FF',ffOn?'n':'w'),'btn nar'+(ffOn?' on':''),'onclick="ff()"');put('bot',b)}
-/* small arrow above the bottom bar while the EQUIP list has more below */
-function moreHint(){var m=document.getElementById('main'),e=document.getElementById('more');e.style.display=m.className==='scroll'&&m.scrollTop+m.clientHeight<m.scrollHeight-4&&!document.getElementById('app').className?'block':'none'}
-document.getElementById('main').addEventListener('scroll',moreHint);
+/* small arrow at the foot of the list on show while it has more below, on its frame's lower line. Dec 25 2026: every list that scrolls has
+   it, not only EQUIP, LOG and the party pick, which scroll in #main. Q: the lists from the top layer down, each with the z-index the arrow
+   needs to be seen over it (a pop-up asked from SETTINGS lies over SETTINGS, any other under it); the first one on screen is the one meant.
+   The third number is for a list that is its own frame: how far above its lower edge the arrow ends, in rem (1 above a window's) */
+function moreHint(){var e=document.getElementById('more'),ap=document.getElementById('app'),s=null,q,
+  Q=[['#pop.show[style*=z-index] .in',7],['#set.show .win',6],['#pop.show .hall',5],['#pop.show .in',5],['#boot .st-win>.in',4],['.mpanel',2,-4],['#dbl>.in',2],['#main .list',2],['#main.scroll',2,0]];
+ for(var i=0;i<Q.length&&!s;i++){var x=document.querySelector(Q[i][0]);if(x&&x.clientHeight){s=x;q=Q[i]}}
+ if(!s||s.scrollTop+s.clientHeight>=s.scrollHeight-4||(q[1]===2&&ap.className)){e.style.display='none';return}
+ var u=parseFloat(document.documentElement.style.fontSize)||1,a=ap.getBoundingClientRect(),own=q.length>2,r=(own?s:s.closest('.win')).getBoundingClientRect();
+ e.style.left=(r.left+r.width/2-a.left)/u+'rem';e.style.bottom=(a.bottom-r.bottom)/u+(own?q[2]:1)+'rem';e.style.zIndex=q[1];e.style.display='block'}
+document.addEventListener('scroll',moreHint,true);
 /* switch tab */
 function setTab(t){var ch=t!==tab;tab=t;LS.set('tab',t);if(t==='equip'||t==='items')LS.set('esub',t);fullKey='';poll();render();if(ch)fadeMain(120)}
 /* v2.0.0.14: a short fade-in of the main area when the screen changes (map, battle, cutscene, tab) */
