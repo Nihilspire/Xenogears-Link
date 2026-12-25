@@ -149,8 +149,8 @@ input{background:#100808;color:#efefef;border:1rem solid #8c7352;font:8rem monos
 .st-win{flex:1;min-height:0}.st-win>.in{display:flex;flex-direction:column;gap:2rem;margin:-3rem -2rem;height:calc(100% + 6rem);overflow-y:auto}
 .st-opt{display:flex;align-items:center;gap:6rem;height:15rem;flex:none}.st-opt>.t{min-width:0;overflow:hidden}
 .st-sw{width:34rem;padding:3rem 0;display:flex;justify-content:center;flex:none}
-.st-bot{display:flex;align-items:center;justify-content:space-between;flex:none;height:30rem}.st-bot .btn.boot{width:96rem}
-.st-side{display:flex;align-items:center;gap:4rem;padding:6rem 0;width:122rem}.st-side:last-child{justify-content:flex-end}
+.st-bot{display:flex;align-items:center;justify-content:space-between;gap:8rem;flex:none;height:30rem}.st-bot .btn.boot{flex:0 1 96rem}
+.st-side{display:flex;align-items:center;gap:4rem;padding:6rem 0;flex:0 9999 122rem;min-width:max-content}.st-side:last-child{justify-content:flex-end}
 .st-box{width:10rem;height:10rem;border:1rem solid #8c7352;background:#100808;position:relative;flex:none}.st-box.on:after{content:'';position:absolute;inset:2rem;background:#ffd866}
 .btn.boot{flex:none;width:150rem;height:30rem}.btn.boot .t{transform:scale(1.5)}
 .ttlwrap{flex:1;display:flex;align-items:center;justify-content:center}
@@ -485,9 +485,11 @@ var lastTry=0;
 /* The start screen (SHOW AT START, on by default): how to connect, what the app does, and START; every switch is in SETTINGS
    (v2.0.0.20: the option list that used to follow was the same as SETTINGS). With it switched off the app opens on the plain logo
    and START button; either way nothing is read until START is pressed. */
-/* v2.0: what the app does, a line each, at the top of the start screen's list */
-var START_ABOUT=[['STATUS','Party, HP, fuel and deathblows'],['EQUIP','Equipment and items, explained'],['MAP','Room maps, chests, doors, shops'],['HINTS','Next story step and guide line'],
- ['BATTLE','Enemies, turn order, boss tips'],['SHOPS','Prices and what beats your gear'],['JOURNAL','Story recaps, bestiary, stats'],['3D','Rooms in 3D and EYE (SETTINGS)']];
+/* v2.0: what the app does, a line each, at the top of the start screen's list. At most 27 letters: a page 300 to 320rem
+   wide (Pocket Duo, the Thor at LARGER) has no room for more beside the names (Dec 25 2026: all eight lines were cut there), and the list
+   has to fit 240rem of height */
+var START_ABOUT=[['STATUS','Party, HP, fuel, deathblows'],['EQUIP','Equipment and items'],['MAP','Rooms, chests, doors, shops'],['HINTS','Next step and guide line'],
+ ['BATTLE','Enemies, turns, boss tips'],['SHOPS','Prices and upgrades'],['JOURNAL','Recaps, bestiary, stats'],['3D','Rooms in 3D (SETTINGS)']];
 /* the first-launch screen: how to link, what the app does, START */
 function startScreen(){var h='<div class="st-top"><img class="st-logo" src="img/title.png"><div class="st-how">'
   +'<div class="row">'+T('Xenogears Link','y')+'<span class="sp"></span>'+T(VERSION,'g')+'</div>'
@@ -495,12 +497,11 @@ function startScreen(){var h='<div class="st-top"><img class="st-logo" src="img/
   +'<div class="row">'+T('1 ','y')+T('Settings, Network')+'</div>'
   +'<div class="row">'+T('2 ','y')+T('Network Commands ')+T('ON','n')+'</div>'
   +'<div class="row">'+T('3 ','y')+T('Command Port ')+T(String(CFG.port),'n')+'</div>'
-  +'<div class="row">'+T('4 ','y')+T('Run the game, tap START')+'</div>'
-  +'<div class="row">'+T('PC: ','c')+T('XenogearsRecomp with Link','g')+'</div></div></div>';
+  +'<div class="row">'+T('4 ','y')+T('Run the game, tap START')+'</div></div></div>';
  var o='<div class="row">'+T('A SECOND SCREEN FOR XENOGEARS','y')+'</div>';
- wrap('It reads the game from the emulator and shows what helps as you play.',40).forEach(function(l){o+='<div class="row">'+T(l,'g')+'</div>'});
- START_ABOUT.forEach(function(a){o+='<div class="row">'+T(padr(a[0],8),'c')+T(a[1])+'</div>'});
- o+='<div class="row" style="height:13rem"></div><div class="row">'+T('Every switch is in ','g')+T('SETTINGS','c')+T('. Tap names','g')+'</div><div class="row">'+T('and the map for details.','g')+'</div>';
+ o+='<div class="row">'+T('Shows what helps as you play.','g')+'</div>';
+ var lg=remSize()[0]<380;   /* LOG where the tab says LOG, and then the longest name has six letters */
+ START_ABOUT.forEach(function(a){o+='<div class="row">'+T(padr(lg&&a[0]==='JOURNAL'?'LOG':a[0],lg?7:8),'c')+T(a[1])+'</div>'});
  h+=win(o,'st-win');
  h+='<div class="st-bot"><span class="st-side" onclick="openSet()">'+T('SETTINGS','g')+'</span>'+win(T('START','y'),'btn boot','onclick="bootStart()"')
   +'<span class="st-side" onclick="sv(\'intro\',\''+(CFG.intro?0:1)+'\')"><span class="st-box'+(CFG.intro?' on':'')+'"></span>'+T('SHOW AT START',CFG.intro?'w':'g')+'</span></div>';
