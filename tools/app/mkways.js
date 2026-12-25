@@ -32,6 +32,10 @@ let bad=0;const err=s=>{bad++;console.log('WRONG  '+s)},note=[];
 /* links: each end on the floor, on two different pieces or two walk layers */
 for(const r in SRC.links)SRC.links[r].forEach(q=>{const A=near(+r,q[0],q[1],q[2])[0],B=near(+r,q[3],q[4],q[5])[0];if(!A||!B||A.d>60||B.d>60||A.co===B.co&&q[2]===q[5])err('link '+nm(+r)+' '+q+': '+(!A||!B||A.d>60||B.d>60?'an end is off the floor':'both ends are on one piece of floor'))});
 Object.keys(GR).forEach(r=>delete GR[r]);c.MAPLINK=SRC.links;
+/* places set by hand (on, land) are on the floor, and a box has its smaller corner first */
+for(const r in SRC.on)for(const k in SRC.on[r]){const o=SRC.on[r][k],q=near(+r,o[0],o[1],o[2])[0];if(!q||q.d>60){err('on '+nm(+r)+' '+k+': '+o+' is off the floor');delete SRC.on[r][k]}}
+for(const r in SRC.land)for(const k in SRC.land[r]){const o=SRC.land[r][k],d=+k.split(',')[2],q=near(d,o[0],o[1],o[2])[0];if(map(d)&&(!q||q.d>60)){err('land '+nm(+r)+' '+k+': '+o+' is off the floor of '+nm(d));delete SRC.land[r][k]}}
+for(const r in SRC.cuts)SRC.cuts[r].forEach(q=>{if(q[4]&&(q[0]>q[2]||q[1]>q[3]))err('cut '+nm(+r)+' '+q+': the box has its corners the wrong way round')});
 /* the piece of floor a door, spot (tag 'spot') or arrival (tag '<from') stands on: what ways_src.js says, else the one under it; sure: no other one near */
 function piece(r,x,z,tag){const k=x+','+z+','+tag,o=SRC.on[r]&&SRC.on[r][k];if(o)return {co:near(r,o[0],o[1],o[2])[0].co,sure:true,set:true};const y=SRC.layer[r]&&SRC.layer[r][k];
  if(y!=null){const q=near(r,x,z,y)[0];if(q&&q.d<400)return {co:q.co,sure:true,set:true};err('layer '+nm(+r)+' '+k+': no floor of walk layer '+y+' there')}

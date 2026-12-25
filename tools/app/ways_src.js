@@ -16,9 +16,9 @@ module.exports={
   103:[[-345,-75,0,-380,-75,1],[345,-650,0,378,-650,1],[345,505,0,378,505,1],[500,505,1,500,505,0],[500,-650,1,500,-650,0],[940,-420,0,940,-420,1],[1000,500,0,1000,500,1],[-565,200,0,-540,200,1],[-1250,-815,0,-1250,-815,1],[1366,86,0,1366,86,1],[-445,497,0,-410,497,0]],
   104:[[-140,-207,0,-140,-207,1]],   // top of the stairs, first to second floor
   147:[[280,543,0,310,543,1]],   // out of the water
-  196:[[-500,-45,0,-500,-45,1],[-200,-440,1,-200,-440,2]],   // the ladder onto the barracks' roof, and from there the one onto the train platform
+  196:[[-500,-45,0,-500,-45,1],[-203,-420,1,-203,-420,2]],   // the ladder onto the barracks' roof, and from there the one onto the train platform
   197:[[0,-2040,0,0,-1995,1]],   // along the train
-  199:[[-500,-45,0,-500,-45,1],[-200,-440,1,-200,-440,2]],
+  199:[[-500,-45,0,-500,-45,1],[-203,-420,1,-203,-420,2]],
   230:[[0,360,0,0,440,0]],   // the gate
   231:[[-171,76,0,-171,76,1]],   // the lift
   233:[[-60,-95,0,-60,-95,1]],
@@ -27,12 +27,13 @@ module.exports={
   291:[[440,1015,0,440,1015,1]],   // the southeast stairs
   312:[[10,600,0,10,720,0]],   // Thames docks: off the Yggdrasil's bow onto the red bridge
   333:[[0,-4070,0,0,-4070,1]],   // the ladder's top, onto the ship
-  406:[[-1110,1390,2,-1150,1450,0],   // the ledges the Gears jump along, from the entrance to the rope (ways_src.js)...
+  406:[[-1110,1390,2,-1150,1450,0],   // the ledges the Gears jump along, from the entrance to the rope (ways, below)...
      [-375,1042,2,-400,970,1],[-640,900,1,-693,880,1],[-622,725,1,-618,689,1],[-636,391,1,-636,365,1],[-638,71,1,-638,71,2],
      [-558,-648,1,-626,-738,2],[-737,-714,2,-806,-714,1],[-790,-860,1,-710,-812,1],[-764,-885,2,-766,-885,1],[-820,-530,1,-765,-480,1],[-877,-454,1,-877,-453,2],   // ...and from there to the relay station
      [-1173,1186,0,-1173,1186,1],[-1166,1201,0,-1119,1306,0],[-1230,636,0,-1230,636,1]],   // back up from the ground
   409:[[-35,-200,0,-35,-200,1]],   // up the handrails, from where the party stands
   412:[[-2340,0,1,-340,0,1]],   // the long duct: its floor is not drawn
+  417:[[-130,-300,0,-62,-300,1],[-130,300,0,-62,300,1]],   // over the consoles to the floor under the screens, with its two chests; just where the party climbs is a guess
   419:[[-168,-840,0,-168,-840,1]],   // onto the foot of the beam up to the next floor
   424:[[-1419,1010,0,-1419,975,1],[-95,-480,1,-95,-480,0,1],[-440,440,1,-440,440,0,1]],   // the jump onto the island; two drops from the ring to the lower town
   449:[[335,85,1,365,85,1],[-375,80,1,-350,80,1],[368,80,0,368,80,1],[-70,300,1,0,310,1],[-60,295,2,10,290,2]],
@@ -50,7 +51,6 @@ module.exports={
   629:[[92,44,0,222,44,0]],
   634:[[-827,0,1,-827,0,0]],   // the lift by the door to 633, down to the round floor
   642:[[-50,170,1,0,170,1],[420,195,1,480,190,1]],
-  646:[[215,0,1,225,0,0]],   // the last pit trap
   647:[[0,0,1,155,0,2]],
   651:[[-395,-80,0,-385,-100,1]],   // onto the drained lake's rim, as in 644
   686:[[-478,0,0,-505,0,0]],
@@ -60,11 +60,12 @@ module.exports={
  /* ways: a lift, a rope or a ride that takes the party from one place of the room to another, [x, z, layer, x, z, layer], both ways; a 7th
     number 1: one way only. The two ends are two parts of the room: the line ends at the lift, and starts again at the other end */
  ways:{
-  64:[[-480,-890,0,-480,-1110,0,1],[0,-475,0,0,-390,0,1]],   // down from the rock's ledge, and from the path over the hall (cuts_src.js)
+  64:[[-480,-890,0,-480,-1110,0,1],[0,-475,0,0,-390,0,1]],   // down from the rock's ledge, and from the path over the hall (cuts, below)
   69:[[240,540,2,930,0,2]],   // the gondola across the excavation site
   261:[[-290,1860,0,-290,2100,1,1],[290,1860,0,290,2100,1,1]],   // the lifts up to the conveyor belt
   406:[[-485,-315,2,-1147,-392,2]],   // the swing on the rope
   485:[[-5340,1863,0,-1226,3228,0],[-5326,-1893,0,-1226,-3228,0]],   // the two lifts (the game's own arrival spots for this room from itself)
+  646:[[215,0,1,225,0,0,1]],   // the last pit of the trap hall: down to the corridor under it
  },
  /* cuts (MAPCUT): [x, z, x, z] is a line the party can't walk over though the floor goes on there (a drop). With a fifth number, a box from
     corner to corner: 1 = floors of different walk layers are not joined in it (they lie over each other there, or their edges only meet on
@@ -72,7 +73,7 @@ module.exports={
     them; but it marks some stairs and whole decks too.) */
  cuts:{
   1:[[-560,1150,320,1600,2]],   // Lahan: the slope in the lane to the mountain path
-  15:[[-1420,-930,-1000,-900],[-1000,-900,-860,-862],[-860,-862,-836,-795],[-836,-795,-862,-735],[-862,-735,-930,-690],[-930,-690,-930,-560],[-930,-560,-850,-430],   // Mountain Path: the rock faces round the two ledges; the way up is a jump from the one's tip to the other's (links_src.js)
+  15:[[-1420,-930,-1000,-900],[-1000,-900,-860,-862],[-860,-862,-836,-795],[-836,-795,-862,-735],[-862,-735,-930,-690],[-930,-690,-930,-560],[-930,-560,-850,-430],   // Mountain Path: the rock faces round the two ledges; the way up is a jump from the one's tip to the other's (links, above)
      [-850,-430,-930,-300],[-930,-300,-1000,-150],[-1000,-150,-1010,-50],[-170,20,0,110],[0,110,78,185],[78,185,160,130],[160,130,230,0],[230,0,230,-300],
      [230,-300,200,-520],[200,-520,100,-660],[100,-660,-20,-730],[-20,-730,-180,-900],[-180,-900,-330,-1080],[-330,-1080,-480,-1170],[-480,-1170,-640,-1120],
      [-640,-1120,-690,-960],[-690,-960,-715,-860],[-715,-860,-742,-795],[-742,-795,-715,-730],[-715,-730,-640,-700],[-640,-700,-560,-620],[-560,-620,-430,-480],
@@ -83,20 +84,20 @@ module.exports={
      [-1137,122,-1215,-2],[-1215,-2,-1267,-157],[-1267,-157,-1366,-260],[-1366,-260,-1421,-369],[-1429,-686,-1335,-735],[-1335,-735,-1290,-857],[-1290,-857,-1215,-860],
      [-1215,-860,-1157,-770],[-1157,-770,-1095,-760],[-1095,-760,-935,-741],[-935,-741,-880,-770],[-880,-770,-870,-850],[-870,-850,-785,-892],[-785,-892,-756,-938],
      [-756,-938,-785,-1064]],
-  23:[[-650,-1475,-140,-1250,1],[-988,-907,-857,-866],[-857,-866,-771,-876],[-771,-876,-714,-908],[-714,-908,-655,-985],[-566,-1275,-603,-1145],[-510,-1280,-358,-1278],   // Blackmoon Forest: the cliffs of the gorge; the way west is over the stone bridge (links_src.js)
+  23:[[-650,-1475,-140,-1250,1],[-988,-907,-857,-866],[-857,-866,-771,-876],[-771,-876,-714,-908],[-714,-908,-655,-985],[-566,-1275,-603,-1145],[-510,-1280,-358,-1278],   // Blackmoon Forest: the cliffs of the gorge; the way west is over the stone bridge (links, above)
      [-292,-1452,-229,-1545],[-229,-1545,-160,-1581],[-297,-1290,-280,-1229],[-280,-1229,-238,-1178],[-238,-1178,-144,-1165],[-144,-1165,-4,-1135],[-4,-1135,149,-979],
      [425,-992,557,-860],[557,-860,637,-821],[637,-821,721,-836],[721,-836,720,-757],[720,-757,784,-776],[784,-776,803,-734],[803,-734,844,-736],[844,-736,713,-654],
      [713,-654,-10,-681],[-10,-681,-125,-600],[-125,-600,-165,-440],[-165,-440,-130,-290],[-130,-290,-50,-100],[-50,-100,105,-50],[105,-50,300,-52],[300,-52,440,-75]],
   35:[[-3000,-2000,3000,2500,1]],   // Dazil: layer 1 is the roofs and the raised walk; every door is on the ground
-  58:[[250,-160,280,180,1],[80,-760,870,-735,1],[100,715,275,740,1],[700,-600,700,-629]],   // cargo hold: the catwalk's edges; the foot of its stairs is at (673,-401)
+  58:[[250,-160,280,180,1],[690,-590,790,-570,1],[80,-760,870,-735,1],[100,715,275,740,1],[700,-600,700,-629]],   // cargo hold: the catwalk's edges; the foot of its stairs is at (673,-401)
   64:[[-1150,-930,100,-930],[-1130,140,-983,4],[-983,4,-968,-146],[-968,-146,-853,-280],[-853,-280,-805,-432],[-805,-432,-720,-456],[-720,-456,-643,-402],   // Grand Hall: the way to 67 is 430 units below the main floor (door heights 287 and -147), and the path from the cave to the sensor runs over the hall; guides: the sensor can't be reached from below
      [-643,-402,-576,-470],[-576,-470,-690,-830],[-690,-830,-735,-860],[-735,-860,-660,-1050],[-310,-790,-296,-815],[-296,-815,-286,-897],[-286,-897,-270,-940],
      [-310,-475,-288,-477],[-288,-477,-144,-459],[-144,-459,143,-455],[143,-455,287,-487],[287,-487,432,-507],[432,-507,719,-463],[719,-463,863,-483],
      [863,-483,1003,-481],[1003,-481,1059,-428],[1059,-428,1180,-440]],
-  74:[[-4000,-4000,4000,4000,1]],   // the residential area's middle: the ring is a pit, and the ramp the platform's only way off (links_src.js)
-  93:[[-340,1072,-443,965],[-443,965,-555,877],[-555,877,-640,808]],   // Nisan: the side of the west stairs
+  74:[[-4000,-4000,4000,4000,1]],   // the residential area's middle: the ring is a pit, and the ramp the platform's only way off (links, above)
+  93:[[-340,1072,-443,965],[-443,965,-555,877],[-555,877,-640,808],[-340,1072,-215,1215],[290,405,430,600,2]],   // Nisan: the side of the west stairs; the stairs under the footbridge are a way like any other
   101:[[-660,-1700,-540,-1700],[-660,-1250,-540,-1250]],   // the road outside Bledavik goes through the town and through Shakhan Square: their gates take the party in
-  102:[[-4000,-4000,4000,4000,1],[-428,35,-428,1250],[-428,-1400,-428,-190],[428,-530,428,385],[428,612,428,1250],[428,-1400,428,-795],[-445,36,-180,36],[-445,-186,-180,-186],[180,-531,445,-531],[180,-795,445,-795],[180,388,445,388],[180,612,445,612],[-985,-625,-590,-625],[560,455,888,455],[888,455,888,-470],[728,697,1135,697]],   // Bledavik: only the stairs join the street and the terraces (links_src.js), not the awnings; a low wall north of the inn's door, and in the east two house roofs
+  102:[[-4000,-4000,4000,4000,1],[-428,35,-428,1250],[-428,-1400,-428,-190],[428,-530,428,385],[428,612,428,1250],[428,-1400,428,-795],[-445,36,-180,36],[-445,-186,-180,-186],[180,-531,445,-531],[180,-795,445,-795],[180,388,445,388],[180,612,445,612],[-985,-625,-590,-625],[560,455,888,455],[888,455,888,-470],[728,697,1135,697]],   // Bledavik: only the stairs join the street and the terraces (links, above), not the awnings; a low wall north of the inn's door, and in the east two house roofs
   103:[[-4000,-4000,4000,4000,1],[-428,35,-428,1250],[-428,-1400,-428,-190],[428,-530,428,385],[428,612,428,1250],[428,-1400,428,-795],[-445,36,-180,36],[-445,-186,-180,-186],[180,-531,445,-531],[180,-795,445,-795],[180,388,445,388],[180,612,445,612],[-985,-625,-590,-625],[560,455,888,455],[888,455,888,-470],[728,697,1135,697]],
   131:[[-100,1250,100,1330,1]],   // the balcony over the ground outside Fatima Castle
   132:[[-100,1250,100,1520,1]],
@@ -108,39 +109,39 @@ module.exports={
   157:[[-665,-5,-560,8,1],[560,-5,665,8,1],[420,-345,420,20],[547,-260,547,20],[-420,-345,-420,20],[-547,-260,-547,20]],   // here the stairs up are another layer; one flight lies over the other
   158:[[-665,-5,-560,8,1],[560,-5,665,8,1],[420,-345,420,20],[547,-260,547,20],[-420,-345,-420,20],[-547,-260,-547,20]],
   159:[[345,150,345,440],[-345,150,-345,440]],
-  196:[[596,802,767,808,1],[122,-579,437,-540,1],[-126,-547,75,-540,1],[-6,-775,9,-540,1],[13,-609,19,-573,1],[-600,480,-500,535,1],[-490,-580,-480,-110,1],[200,-620,440,-570,1]],   // D Block: the roofs over the street
-  199:[[596,802,767,808,1],[122,-579,437,-540,1],[-126,-547,75,-540,1],[-6,-775,9,-540,1],[13,-609,19,-573,1],[-600,480,-500,535,1],[-490,-580,-480,-110,1],[200,-620,440,-570,1]],
-  231:[[-700,-700,700,700,1]],   // District Main Hall: the upper floor lies over the lower; the lift joins them (links_src.js)
-  233:[[-400,-400,400,400,1],[-185,-139,-170,-139],[-172,-139,-172,0],[-172,0,85,0]],   // the stairwell: the stairs' foot is in links_src, the rest the railing
+  196:[[596,802,767,808,1],[122,-579,437,-540,1],[-126,-547,75,-540,1],[-6,-775,9,-540,1],[13,-609,19,-573,1],[-600,480,-500,535,1],[-490,-580,-480,-110,1],[200,-620,440,-570,1],[-268,-280,-268,-440],[-165,-280,-165,-440],[-275,-430,-150,-430]],   // D Block: the roofs over the street; up to the platform's ladder over the two boxes, the low one first
+  199:[[596,802,767,808,1],[122,-579,437,-540,1],[-126,-547,75,-540,1],[-6,-775,9,-540,1],[13,-609,19,-573,1],[-600,480,-500,535,1],[-490,-580,-480,-110,1],[200,-620,440,-570,1],[-268,-280,-268,-440],[-165,-280,-165,-440],[-275,-430,-150,-430]],
+  231:[[-700,-700,700,700,1]],   // District Main Hall: the upper floor lies over the lower; the lift joins them (links, above)
+  233:[[-400,-400,400,400,1],[-185,-139,-170,-139],[-172,-139,-172,0],[-172,0,85,0]],   // the stairwell: the railing; the stairs' foot is a link (links, above)
   253:[[-190,-290,-190,130]],   // the tall end of the crates by the west duct
   260:[[-4000,-4000,4000,4000,1]],   // Goliath Factory: the bridge over the entrance
-  261:[[-4000,-4000,4000,4000,1],[-1000,1960,1000,2250,2],[-1100,-2150,1000,-600,2]],   // the factory floor and the two belts over it (their marks: the belts themselves): the lifts up are in ways_src.js
+  261:[[-4000,-4000,4000,4000,1],[-1000,1960,1000,2250,2],[-1200,-2010,-455,-1745,2],[-470,-1800,-150,-1000,2],[-160,-1000,1100,-715,2]],   // the factory floor and the two belts over it (their marks: the belts themselves): the lifts up are in ways, above
   263:[[45,352,526,362,1],[-350,60,900,360,2]],   // the belt over the floor
   282:[[200,-385,395,-355,1]],   // Gun Hall: the upper deck's edge; the spiral stairs are at (500,30)
   288:[[200,-385,395,-355,1]],
   291:[[-600,-1000,650,950,1],[-700,-1500,700,1500,2]],   // the Gear docks: the decks stand over the track, the stairs are at both ends (the decks are marked all over)
   303:[[200,-385,395,-355,1]],
-  318:[[195,-815,205,-759,1],[152,-921,206,-858,1],[-600,-674,-382,-660,1],[-120,-901,35,-886,1],[420,751,448,788,1],[590,-60,625,880,1],[-500,-673,-200,-673]],   // the supply deck: its cages, and the wall by the door; the way down is by the stairs
+  318:[[152,-921,206,-858,1],[-600,-674,-382,-660,1],[-120,-901,35,-886,1],[420,751,448,788,1],[590,-60,625,880,1],[-600,-670,-585,-515,1],[-500,-673,-200,-673],[205,-762,465,-762],[465,-762,474,-731]],   // the supply deck: its cages, and the wall by the door; the way down is by the stairs
   349:[[-236,-324,-158,-247,1],[158,-324,232,-245,1],[-220,100,-214,160,1]],   // the library's gallery: down by the stairs
   370:[[-60,135,150,225,1]],375:[[-150,-225,60,-135,1]],387:[[-225,-60,-135,150,1]],   // the dig site's stairwells: one landing over the other at the doors, joined by the stairs only
   415:[[80,-85,100,1330,1],[-70,-15,-50,1330,1]],   // the duct over the hall; the way up is at (80,-188)
-  417:[[5,-105,120,-101,1],[5,101,120,105,1]],   // the railing beside the stairs to the lower level
-  419:[[-4000,-4000,4000,4000,1]],   // Babel Tower: the platforms stand over the ledge the party walks on; up is by the beam's foot (links_src.js)
+  417:[[-400,-700,-12,700,1],[5,-105,120,-101,1],[5,101,120,105,1],[-43,-46,-43,-205],[0,-46,-43,-46],[-43,46,-43,205],[0,46,-43,46]],   // down to the consoles only by the stairs and the landing at their foot (the floors' edges meet at the walls), and over them to the screens (links, above)
+  419:[[-4000,-4000,4000,4000,1]],   // Babel Tower: the platforms stand over the ledge the party walks on; up is by the beam's foot (links, above)
   424:[[109,549,172,581,1],[274,443,370,512,1],[339,336,389,384,1],[449,274,513,363,1],[551,49,581,166,1],[571,-119,581,-50,1],[483,-331,513,-273,1],[267,-515,331,-483,1]],   // Aphel Aura: the ring's outer edge over the lower town
   449:[[675,280,690,410,1],[-420,40,-225,150,1],[-30,245,-66,343],[-66,343,0,406],[0,406,202,351],[202,351,280,280],[280,280,322,314]],   // the ledges round the tower, one over the other: up by the ladders at (860,470) and (-865,475)
   450:[[-940,130,-860,145,1]],   // the platform by the door, over the lower ring
   451:[[-810,470,-680,660,1]],   // the two rings, one over the other at the outer wall
-  474:[[-340,1072,-443,965],[-443,965,-555,877],[-555,877,-640,808]],
+  474:[[-340,1072,-443,965],[-443,965,-555,877],[-555,877,-640,808],[-340,1072,-215,1215],[290,405,430,600,2]],
   477:[[143,-484,143,-140],[-143,-484,-143,-30],[-290,-240,-141,-230,1]],   // the great door stands out from the wall as a box, open in front
   512:[[180,180,300,330]],   // the gap between the chest room's lift and the next one
   546:[[145,-165,170,-140,1],[-130,-95,18,60,1]],   // the ladder shaft: its floors are 1086 apart, the way up is by the two ladders
   547:[[-255,-130,-175,-45,1],[-255,120,-30,330,1],[150,-165,225,-85,1],[140,-30,250,75,1],[-25,-58,12,-22],[104,62,130,40],[130,36,148,18]],   // the food store: down from the walkway by the stairs
   555:[[-310,228,-285,270,1],[-60,305,5,365,1],[-345,365,5,460,1],[-262,80,-313,140],[-313,140,-317,219],[-317,219,-274,285],[-274,285,-201,316],[-201,316,-128,301],[-128,301,-44,253]],   // the lab's round ramp up to the bridge, its inner wall
   584:[[-400,-400,400,400,1]],585:[[-400,-400,400,400,1]],586:[[-400,-400,400,400,1]],   // the ramps: two turns, one over the other
-  646:[[190,-30,250,30,1]],   // the last pit trap: over it and down through it (links_src.js)
+  646:[[190,-30,250,30,1]],   // the last pit trap: over it and down through it (ways, above)
   651:[[-620,-340,420,340,2]],   // the rim round the drained lake, marked all over
   695:[[-440,-310,-220,-110,2]],   // from the water up onto the stone walkway
-  706:[[-2294,-4778,-1214,-3698,1],[1218,-4785,2298,-3705,1],[-3309,-546,-2229,534,1],[4275,-4786,5355,-3706,1],[4276,-2015,5356,-935,1],[2771,-175,3851,905,1],[-537,-3027,543,-1947,1],[-537,-545,543,535,1],[-1259,1541,-179,2621,1],[5544,2304,6624,3384,1],[2770,5081,3850,6161,1],[-1554,3979,-474,5059,1],[-3307,2222,-2227,3302,1]],   // the pods with two rings, a storey apart: only the lift in the middle joins them (links_src.js)
+  706:[[-2294,-4778,-1214,-3698,1],[1218,-4785,2298,-3705,1],[-3309,-546,-2229,534,1],[4275,-4786,5355,-3706,1],[4276,-2015,5356,-935,1],[2771,-175,3851,905,1],[-537,-3027,543,-1947,1],[-537,-545,543,535,1],[-1259,1541,-179,2621,1],[5544,2304,6624,3384,1],[2770,5081,3850,6161,1],[-1554,3979,-474,5059,1],[-3307,2222,-2227,3302,1]],   // the pods with two rings, a storey apart: only the lift in the middle joins them (links, above)
  },
  /* on: a door or spot ("x,z,room it leads to" or "x,z,spot") or a place the party arrives at ("x,z,<room it comes from") that stands on another
     piece of floor than the one nearest to it: a place on the right one */
@@ -193,12 +194,14 @@ module.exports={
   157:{"616,-62,156":0,"-616,-62,156":0,"-614,-192,158":1,"614,-192,158":1},
   158:{"612,-174,159":1,"-607,-173,159":1,"616,-62,157":0,"-616,-62,157":0},
   195:{"432,317,208":0},   // the street
-  196:{"-402,214,211":0,"398,214,211":0,"-864,-73,220":0},   // the doorsteps on the ground, under the roofs
+  196:{"-402,214,211":0,"398,214,211":0,"-864,-73,220":0,"-618,-1397,215":0},   // the doorsteps on the ground, under the roofs
   231:{"-84,-342,230":0,"-520,-42,232":0,"397,70,233":0,"-171,76,237":1},   // 1: up the lift
   233:{"-228,-177,231":1,"-220,-182,226":0},
   282:{"-45,-284,300":0,"-45,156,298":0,"78,375,295":0},
   288:{"-45,-284,300":0,"-45,156,298":0,"84,500,286":0,"84,500,295":0},
+  291:{"487,184,293":1,"487,-313,293":1,"487,-819,293":1,"-344,-819,296":1},
   303:{"-45,-284,300":0},
+  318:{"615,821,317":1},
   333:{"20,49,334":1,"0,-4025,338":1},
   339:{"-246,19,347":1,"325,-37,348":1},   // the upper floor
   370:{"44,160,368":1,"44,160,371":0},   // the stairwells of the dig site: 1 is the upper landing
@@ -213,7 +216,7 @@ module.exports={
   424:{"291,-38,429":2,"-311,-257,430":1},
   449:{"647,131,445":0},
   450:{"-1010,-132,448":1,"-863,-153,447":2},
-  451:{"-617,579,457":0},   // the lower floor
+  451:{"-617,579,457":0,"-730,667,461":1},   // the lower floor
   546:{"120,-120,545":1,"110,-110,544":0},   // 0 below, 1 above
   555:{"500,-500,561":1},
   584:{"-145,-145,565":0,"-145,-145,566":2},   // the ramps

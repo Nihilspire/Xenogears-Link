@@ -9,7 +9,7 @@
       or a scene of the game's that takes the party there (hint_moves.json says which, and why). -v lists the scenes; -w what each hint walks through.
    3. Floors, with --maps (app/www/maps, which Link's build makes from the disc, or that folder of a built app): each line is walked on
       the room's floor too (route2d), and must get to its door or spot. A spot must be within 150 units of the floor.
-   It can't tell whether the words are right. The Story Hint Editor (tools/hint_editor) shows the lines on the rooms themselves.
+   It can't tell whether the words are right, nor whether two pages' rooms are swapped when they can be walked in that order too. The Story Hint Editor (tools/hint_editor) shows the lines on the rooms themselves.
    node tools/app/hint_check.js [-v] [-w] [--maps folder] [page.html] [hint..]   (default: app/index.html; Dual's is dual/app/assets/link/index.html) */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','..'),W=path.join(ROOT,'app','www');let args=process.argv.slice(2),MAPS=null;{const i=args.indexOf('--maps');if(i>=0){MAPS=args[i+1];args.splice(i,2)}}
@@ -27,9 +27,9 @@ const ARR=(()=>{const p=path.join(ROOT,'tools','room_viewer','data.js');if(fs.ex
 const MP={};function map(r){if(!MAPS)return null;if(r in MP)return MP[r];let t;try{t=fs.readFileSync(path.join(MAPS,r+'.js'),'utf8')}catch(e){return MP[r]=null}const m=t.match(/="([^"]*)"/),by=m&&m[1]?new Uint8Array(Buffer.from(m[1],'base64')):null,q=by?c.parseMap(by):null;return MP[r]=q&&q.nt?q:null}
 
 /* the page's code on a pretend memory: step, script switches, room, party position and walk layer, talking or not */
-Object.assign(c,{A:{STORY:1,SIG:2,SVAR:1e6,FIELD:3},CFG:{hint:true,follow:true,exits:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},
- S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,lastField:-1,mapLoad:map,playerLayer:()=>c.S.lay});
-vm.runInContext('function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u32(){return S.room<0?5:4}function playerPos(){return S.p}function rawDialogue(){return S.talk}function inEvent(){return false}'
+Object.assign(c,{A:{STORY:1,SIG:2,SVAR:1e6,FIELD:3,ROOMCHG:4},CFG:{hint:true,follow:true,exits:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},
+ S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,load:0,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,Date:{now:()=>c.S.now=(c.S.now||0)+2000},lastField:-1,mapLoad:map,playerLayer:()=>c.S.lay});
+vm.runInContext('function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u32(a){return a===4?S.load:S.room<0?5:4}function playerPos(){return S.p}function rawDialogue(){return S.talk}function inEvent(){return false}'
  +html.match(/function parseMap\(by\)\{[\s\S]*?sy:new Float32Array\(nv\)\}\}/)[0]+cut("var R2={key:''",'/* ================= JOURNAL')
  +cut('/* Parts (Dec 2026)',"/* the room's battle line-ups")+cut('function hintNext(','/* Story hint pop-up. lv 0')+cut('var HPG=null','/* the < 3/7 >')
  +cut('/* the rooms of a hint in visiting order','function hintParts(')+html.match(/^function hintParts\(.*$/m)[0],c);
@@ -57,7 +57,7 @@ for(const k in MV)if(k!=='about'&&!K.includes(+k.split('.')[0]))err('hint_moves.
 const out=f=>(c.EXITS[f]||[]).some(e=>e[2]===-1);
 function landing(g){if(out(g))return g;const q=[g],seen={[g]:1};while(q.length){const r=q.shift();if(out(r)&&c.routeHop(r,g)!=null)return r;for(const a in c.EXITS)for(const e of c.EXITS[a])if(e[2]===r&&!seen[a]){seen[a]=1;q.push(+a)}}return null}
 /* where the party comes out in room b through door e of room a, into part k of it: [x, z], or [x, z, walk layer] when ways_src.js says it */
-const LAND=require('./ways_src.js').land;
+const LAND=require('./ways_src.js').land,WAYS=require('./ways_src.js').ways;
 function lands(a,e,b,k){const o=LAND[a]&&LAND[a][e[0]+','+e[1]+','+b];if(o)return o;const D=(c.EXITS[a]||[]).filter(q=>q[2]===b&&q[0]!=null),L=(ARR[b]&&ARR[b][a]||[]).slice(),i=D.indexOf(e),back=(c.EXITS[b]||[]).filter(q=>q[2]===a&&q[0]!=null);
  /* as many spots as doors: in the same order. Else the ones by a door back to a first: the others may be a scene's */
  const near=q=>Math.min(...back.map(e=>Math.hypot(e[0]-q[0],e[1]-q[1])));if(back.length&&L.length!==D.length)L.sort((p,q)=>near(p)-near(q));
@@ -85,9 +85,10 @@ function walk(tag,k,vars,mv,set,from){
   if(P){if(part==null&&q&&MAPS)part=partOwn(r,{x:q[0],z:q[1]});if(part!=null&&q)c.S.lay=layer(r,q,part);c.S.part=part==null?null:part}
   if(MAPS&&q&&q.length>2)c.S.lay=q[2];else if(MAPS&&q&&c.S.lay==null&&r!==c.S.room){   /* out of a door whose walk layer mapfix.js knows */
    const B=(c.EXITS[r]||[]).filter(e=>e[2]===c.S.room&&e[0]!=null&&Math.hypot(e[0]-q[0],e[1]-q[1])<250).map(e=>c.partOf(r,e[0],e[1],e[2])),y=B.map(o=>o&&o[5]);if(y.length&&y[0]!=null&&y.every(v=>v===y[0]))c.S.lay=y[0]}
-  const p0=c.S.p,p1=q?{x:q[0],z:q[1]}:{x:1e5,z:1e5};c.S.room=r;
+  const p0=c.S.p,p1=q?{x:q[0],z:q[1]}:{x:1e5,z:1e5},moved=r!==c.lastField;c.S.room=r;
   if(r>=0&&c.lastField>=0&&r!==c.lastField)for(const p of [p0,null,p1]){c.S.p=p;c.hintFollow()}   /* a new room's number is there a look or two before lastField says so, with the party's place of either room or none */
-  c.lastField=r;c.S.p=p1;if(P&&MAPS&&part!=null&&q){const o=partOwn(r,c.S.p);if(o!==part)err(tag+': '+nm(r)+' at '+q.slice(0,2)+' is part '+o+' by its floor, '+part+' by the door')}c.hintFollow();c.hintFollow();see()};   /* twice: Link looks several times a second, and a page it has just turned to counts as entered at the next look */
+  c.lastField=r;if(moved&&r>=0){c.S.p=p0;c.hintFollow();c.S.load=1;c.hintFollow();c.S.load=0}   /* the old room shows on, with the party in it, then the new one loads */
+  c.S.p=p1;if(P&&MAPS&&part!=null&&q){const o=partOwn(r,c.S.p);if(o!==part)err(tag+': '+nm(r)+' at '+q.slice(0,2)+' is part '+o+' by its floor, '+part+' by the door')}c.hintFollow();c.hintFollow();see()};   /* twice: Link looks several times a second, and a page it has just turned to counts as entered at the next look */
  const moved=x=>{if(x.to!==undefined){Object.assign(c.S.vars,x.vars);x=x.to}const a=place(x);go(a[0],a.length>2?[a[1],a[2]]:null,a[3])};
  moved(set);if(from!==undefined)moved(from);const at=()=>[c.S.room,c.S.p.x,c.S.p.z];
  for(let n=0;n<300;n++){const p=c.hintSavedPage(hn),r=R[p],f=c.S.room,q=f===r[0]?p+1:p,nx=R[q],t=tag+' page '+(p+1);c.RTM.key='';
@@ -104,7 +105,8 @@ function walk(tag,k,vars,mv,set,from){
   if(to){const v=c.RTM.v,e=c.waysOf(f).find(e=>e[0]===to.x&&e[1]===to.z&&c.doorStep(f,e)===v);if(!e)return err(t+': the line in '+nm(f)+' ends at no door or spot'),null;
    onFloor(t,f,to,e[2]===f?'way on':'door to '+nm(e[2]));N.doors++;
    if(e[2]!==f&&!c.doorOpen(f,e[2]))err(t+': the line in '+nm(f)+' leads to the door to '+nm(e[2])+', which is shut then (doorif.js)');
-   if(e[2]<0){go(-1);continue}if(e[2]===f){const w=c.MAPPART[f].d.filter(q=>q[2]===f&&q[3]===v>>10&&q[4]===c.partOf(f,e[0],e[1],f)[3])[0];go(f,w?[w[0],w[1]]:null,v>>10);continue}
+   if(e[2]<0){go(-1);continue}if(e[2]===f){   /* a lift, a rope, a drop: out at its other end */
+    const w=(WAYS[f]||[]).map(w=>w[0]===e[0]&&w[1]===e[1]?w.slice(3,6):w[3]===e[0]&&w[4]===e[1]?w.slice(0,3):null).find(Boolean);if(!w)err(t+': '+nm(f)+' has no way at '+e[0]+','+e[1]+' in ways_src.js');go(f,w||null,v>>10);continue}
    const P=c.MAPPART[e[2]]&&c.MAPPART[e[2]].p;go(e[2],lands(f,e,e[2],P?v>>10:null),P?v>>10:null);continue}
   if(!nx)return {trail,at:at()};
   if(sc[q+1]!==undefined){scene();continue}

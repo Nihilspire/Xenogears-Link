@@ -28,7 +28,9 @@ Open `xenogears-hint-editor.html` (a copy is `Xenogears Story Hint Editor.html` 
 
     node tools/app/import_hints.js "Xenogears hint edits <date>.json"
 
-Edits are also kept in the browser (localStorage) until exported or cleared. The export is the Room Viewer's hint edits format plus
+Edits are also kept in the browser (localStorage) until they are cleared (Help, Clear all edits) or are in Link; exporting does not clear
+them. A kept edit shows in place of Link's own hint, so when Link's hints have changed since, look at the *Changed* filter first and take
+back the old ones (Revert this hint). The export is the Room Viewer's hint edits format plus
 `way`; `import_hints.js` reads both.
 
 ## Build and test
@@ -44,6 +46,7 @@ names and switch index come from the Room Viewer's `data.js`: run its `mkdata.js
 ## After changing hints or doors
     node tools/app/mkways.js [maps folder]            # which part of a room each door and spot is on, lifts and ladders -> mapfix.js
     node tools/app/hint_check.js [--maps folder]      # walks every hint, page by page, with Link's own code
+    node tools/app/hint_turn_check.js                 # plays a made-up hint: when its page turns around doors, talks, scenes and fights
 
 `mkways.js` puts what the floor maps don't show into `app/www/mapfix.js`: the lifts, ladders, jumps and drops set by hand in
 `ways_src.js`, and which rooms are several places the party can't walk between. `hint_check.js` takes a pretend party through every

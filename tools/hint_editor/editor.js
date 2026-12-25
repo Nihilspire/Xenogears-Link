@@ -71,18 +71,21 @@ function checkedOf(note){return !!note&&note.charAt(0)!=='?'}
 /* where the line toward page i starts: the page before, or for page 1 the last page of the hint before */
 function startRoom(k,i){var P=pages(k);if(i>0)return P[i-1][0];var pk=prevKey(k),pp=pk?pages(pk):[];return pp.length?pp[pp.length-1][0]:null}
 /* rooms from a to b through doors as the app finds them (routeBest from part to part, else the way out to the world map); gap: where it can't go on */
-function chain(a,b){if(b==null)return {rooms:[],gap:false};if(a==null||a===b)return {rooms:[b],gap:false};
+function chain(a,b,k,SP){if(k===undefined)k=null;SP=SP||[];var is=function(x,j){return x===b&&(!SP.length||SP.some(function(q){return spotIn(x,q,j)}))};if(b==null)return {rooms:[],parts:[],gap:false};if(a==null||a===b&&(k==null||is(a,k)))return {rooms:[b],parts:[k],gap:false};
  /* from the world map: fine when the room can be walked into from it (the app's own test) */
- if(a===-1)return worldOut(b)||reachesWorld(b)?{rooms:[-1,b],gap:false}:{rooms:[-1,b],gap:true,at:0};
- var out=[a],r=a,k=null,seen={},is=function(x){return x===b};seen[a]=1;
- for(var i=0;i<40;i++){var h=b<0?null:routeBest(r,is,k);if(h==null)h=routeOut(r,[b],k);if(h==null)return {rooms:out.concat([b]),gap:true,at:out.length-1};
-  if(h===-1){out.push(-1);if(b!==-1)out.push(b);return {rooms:out,gap:false}}
-  if(seen[h])return {rooms:out.concat([b]),gap:true,at:out.length-1};seen[h]=1;r=h&1023;k=h>>10;if(out[out.length-1]!==r)out.push(r);if(r===b)return {rooms:out,gap:false}}
- return {rooms:out.concat([b]),gap:true,at:out.length-1}}
+ if(a===-1){var wo=function(r){return (EXITS[r]||[]).some(function(e){return e[2]===-1})};   /* with a place or without: it's the way in that counts here */
+  return {rooms:[-1,b],parts:[],gap:!(reachesWorld(b)||wo(b)||Object.keys(EXITS).some(function(r){return wo(r)&&routeHop(+r,b)!=null})),at:0}}
+ var out=[a],pt=[k],r=a,seen={};seen[k==null?a:a+1024*k]=1;
+ for(var i=0;i<40;i++){var h=b<0?null:routeBest(r,is,k);if(h==null)h=routeOut(r,[b],k);if(h==null)return {rooms:out.concat([b]),parts:pt,gap:true,at:out.length-1};
+  if(h===-1){out.push(-1);if(b!==-1)out.push(b);return {rooms:out,parts:pt,gap:false}}
+  if(seen[h])return {rooms:out.concat([b]),parts:pt,gap:true,at:out.length-1};seen[h]=1;r=h&1023;k=h>>10;if(out[out.length-1]!==r){out.push(r);pt.push(k)}if(is(r,k))return {rooms:out,parts:pt,gap:false}}
+ return {rooms:out.concat([b]),parts:pt,gap:true,at:out.length-1}}
+/* the way toward page i of hint k; it starts in the part of the room (mapfix.js) where the green spot of the page before is */
+function wayTo(k,i){var P=pages(k),p=P[i],b=k,q;if(i>0)q=P[i-1];else{b=prevKey(k);q=b?pages(b):[];q=q[q.length-1]}q=q&&q[1].length?partOf(q[0],q[1][0][0],q[1][0][1],null):null;return chain(startRoom(k,i),p[0],q?q[3]:null,p[1])}
 /* the pages with no way through doors from the page before (works without the disc). Page 1 isn't counted: it starts from where the
    hint before ended, often a scene room with no doors, so a gap there is a guess, shown only as a note */
 var PROB={};
-function problems(k){if(PROB[k])return PROB[k];var P=pages(k),o=[];P.forEach(function(p,i){if(i&&chain(startRoom(k,i),p[0]).gap)o.push(i)});return PROB[k]=o}
+function problems(k){if(PROB[k])return PROB[k];var P=pages(k),o=[];P.forEach(function(p,i){if(i&&wayTo(k,i).gap)o.push(i)});return PROB[k]=o}
 /* where the line in room f heads for page i (the app's routeTo for the page last read): the page's spot nearest the party in its own
    room; with no spot there, on to the page after it; else the door toward its room. next: the page it heads for when that isn't page i */
 function lineTarget(k,i,f,p){var P=pages(k);if(!P.length)return null;var pg=Math.min(i,P.length-1),hr=P[pg],to=hr[0],pt=partHere(f,p),q1=pg;
@@ -101,7 +104,7 @@ function roomMesh(f){var rc=RC[f];return rc&&rc.m||null}
 function loadRoom(f){if(f==null||f<0||!S.disc||RC[f])return;var rc=RC[f]={busy:true};RCO.push(f);while(RCO.length>16){var o=RCO.shift();if(o!==S.view)delete RC[o]}
  S.disc.file(606+2*f).then(function(h){rc.busy=false;if(!h){rc.none=true;draw();return}
   var mb=XB.mapBytes(h,f),m=mb?parseMap(mb):null;rc.m=m;rc.mb=mb;if(m)prepMesh(m);else rc.none=true;
-  if(S.view===f){if(!S.party[f]||S.party[f].guess)S.party[f]=arrival(f,S.from);fitView(f,true);draw();sideChecks()}
+  if(S.view===f){if(!S.party[f]||S.party[f].guess)S.party[f]=arrival(f,S.from,S.part);fitView(f,true);draw();sideChecks()}
   if(PLAN[f]&&S.pic)setTimeout(function(){picFor(f)},30)}).catch(function(e){rc.busy=false;rc.err=String(e&&e.message||e);draw()})}
 function picFor(f){var rc=RC[f];if(!rc||rc.pic||rc.pic===false||rc.picBusy||!rc.mb||!S.disc||!PLAN[f])return;rc.picBusy=true;if(S.view===f)draw();
  XB.roomPicture(S.disc,f,PLAN[f],rc.mb).then(function(px){rc.picBusy=false;if(!px){rc.pic=false;draw();return}var c=document.createElement('canvas');c.width=c.height=512;
@@ -120,7 +123,7 @@ function openDisc(file){if(!file)return;$('discNote').textContent='Reading '+fil
 
 /* ---------- the view: which room, where the party is ---------- */
 /* the green spot of the page before the one shown (or of the last page of the hint before) when that is in room f too, else null */
-function spotBefore(f){var k=S.k,i=S.pg,P;if(k==null)return null;for(P=pages(k);;){if(--i<0){k=prevKey(k);P=k?pages(k):[];i=P.length-1;if(i<0)return null}if(P[i][0]!==f)return null;if(P[i][1].length)return P[i][1][0]}}
+function spotBefore(f){var k=S.k,i,P;if(k==null)return null;for(P=pages(k),i=Math.min(S.pg,P.length-1);;){if(--i<0){k=prevKey(k);P=k?pages(k):[];i=P.length-1;if(i<0)return null}if(P[i][0]!==f)return null;if(P[i][1].length)return P[i][1][0]}}
 /* the walk layer of door or spot q (to: the room it leads to, null for a spot), where mapfix.js has it, else null */
 function layAt(f,q,to){var o=partOf(f,q[0],q[1],to);return o&&o[5]!=null?o[5]:null}
 /* the walkable place nearest to (x, z) in room f, whose floor is m: [x, z, how far off]; big: on its biggest piece of floor with a door only */
@@ -129,14 +132,14 @@ function floorNear(m,f,x,z,big){var G=floor2(m,f),A={},D={},w=null,b=null,i,q;
  for(i=0;i<m.nt;i++){if(!G.ok[i]||w!=null&&G.co[i]!==w)continue;if(inTri2(m,i,x,z))return [x,z,0];q=triNear2(m,i,x,z);if(!b||q[2]<b[2])b=[q[0]+(G.cx[i]-q[0])/9,q[1]+(G.cz[i]-q[1])/9,q[2]]}return b||[x,z,1e9]}
 /* the party's place in room f coming in from room fr: the game's arrival spot, else the door back (an arrival spot with no floor by it is a
    scene's). In the room the way starts in: the green spot of the page before. Else near the room's middle (a guess) */
-function arrival(f,fr){var m=roomMesh(f),q=fr==null||fr===f?spotBefore(f):null,d;if(q)return {x:q[0],z:q[1],lay:layAt(f,q,null)};
- q=(ARR[f]&&fr!=null&&ARR[f][fr]||[]).filter(function(a){return !m||floorNear(m,f,a[0],a[1])[2]<130})[0]||(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null})[0];
- if(q){d=(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null&&Math.hypot(e[0]-q[0],e[1]-q[1])<250}).map(function(e){return layAt(f,e,fr)});return {x:q[0],z:q[1],guess:!m,lay:d.length&&d.every(function(v){return v===d[0]})?d[0]:null}}
+function arrival(f,fr,k){var m=roomMesh(f),q=fr==null||fr===f?spotBefore(f):null,d,B=(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null}),I=k==null?[]:B.filter(function(e){return doorIn(f,e,k)});if(q)return {x:q[0],z:q[1],lay:layAt(f,q,null)};
+ q=(ARR[f]&&fr!=null&&ARR[f][fr]||[]).filter(function(a){return (!I.length||I.length===B.length||I.some(function(e){return Math.hypot(e[0]-a[0],e[1]-a[1])<250}))&&(!m||floorNear(m,f,a[0],a[1])[2]<130)})[0]||(I.length?I:B)[0];
+ if(q){d=B.filter(function(e){return Math.hypot(e[0]-q[0],e[1]-q[1])<250}).map(function(e){return layAt(f,e,fr)});return {x:q[0],z:q[1],guess:!m,lay:d.length&&d.every(function(v){return v===d[0]})?d[0]:null}}
  if(m&&m.box){q=floorNear(m,f,(m.box[0]+m.box[1])/2,(m.box[2]+m.box[3])/2,true);return {x:Math.round(q[0]),z:Math.round(q[1]),guess:false}}
  if(PLAN[f])return {x:Math.round(PLAN[f][0]),z:Math.round(PLAN[f][1]),guess:true};return {x:0,z:0,guess:true}}
-function curChain(){if(S.k==null)return {rooms:[],gap:false};var P=pages(S.k);if(!P.length)return {rooms:[],gap:false};var i=Math.min(S.pg,P.length-1);return chain(startRoom(S.k,i),P[i][0])}
-function enterView(f,keepParty){S.view=f;S.sel=null;closePop();if(f!=null&&f>=0){var ch=curChain().rooms,ix=ch.indexOf(f);if(ix>0)S.from=ch[ix-1];
-  if(!keepParty||!S.party[f])S.party[f]=arrival(f,S.from);loadRoom(f)}
+function curChain(){if(S.k==null)return {rooms:[],gap:false};var P=pages(S.k);if(!P.length)return {rooms:[],gap:false};var i=Math.min(S.pg,P.length-1);return wayTo(S.k,i)}
+function enterView(f,keepParty,ix){S.view=f;S.sel=null;closePop();if(f!=null&&f>=0){var c=curChain(),ch=c.rooms;if(ix==null||ch[ix]!==f)ix=ch.indexOf(f);if(ix>0)S.from=ch[ix-1];else if(ix===0&&ch.length>1)S.from=f;S.ix=ix;S.part=ix>0?c.parts[ix]:null;
+  if(!keepParty||!S.party[f])S.party[f]=arrival(f,S.from,S.part);loadRoom(f)}
  fitView(f,false);refreshRoute();draw();sidePages();sideStory();sideChecks()}
 
 /* ---------- the 3D view: Link's own map3d.js (inlined by mk.js, with map3d_editor.js for picking) ----------
@@ -150,9 +153,9 @@ function m3ok(){return !!(window.M3&&window.THREE&&S.disc)}
 function on3(f){return !!(S.d3&&f!=null&&f>=0&&m3ok()&&M3.ready&&M3.room===f&&!M3.err)}
 /* the way the 3D camera looks for each quarter turn (Turn), so the 3D view starts the way the flat map is turned: z up the screen */
 var FW=[[0,1],[-1,0],[0,-1],[1,0]];
-/* the party's height in 3D: its own when it was put down in 3D, else the floor under it nearest the height of a door within 400
-   units that has one in exits.js (the party comes in by a door), else its lowest floor */
-function partyY(f,p){if(p.y!=null)return M3.yAt(p.x,p.z,p.y);var ref=null,bd=400;(EXITS[f]||[]).forEach(function(e){if(e[0]==null||e[3]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd){bd=d;ref=e[3]}});
+/* the party's height in 3D: its own when it was put down in 3D, else that of its walk layer when that is known, else the floor under
+   it nearest the height of a door within 400 units that has one in exits.js (the party comes in by a door), else its lowest floor */
+function partyY(f,p){if(p.y!=null)return M3.yAt(p.x,p.z,p.y);if(p.lay!=null){var yl=M3.yLay(p.lay,p.x,p.z);if(yl!=null)return yl}var ref=null,bd=400;(EXITS[f]||[]).forEach(function(e){if(e[0]==null||e[3]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd){bd=d;ref=e[3]}});
  if(ref!=null)return M3.yAt(p.x,p.z,ref);var fl=M3.floors(p.x,p.z);return fl.length?fl[fl.length-1]:0}
 function py3(f){var p=S.party[f];return p?partyY(f,p):0}
 /* what the 3D camera looks at: moved by right-drag, else the middle of the room's walkable floor */
@@ -188,9 +191,9 @@ var ALL=function(){return true};
 /* the line as Link draws it in the room on the map: route2d to the target, or through the waypoints (routeVia) */
 function computeLine(){LINE=null;var f=S.view;if(S.k==null||f==null||f<0)return null;var p=S.party[f];if(!p)return null;
  var P=pages(S.k),hr=P[Math.min(S.pg,P.length-1)],tg=lineTarget(S.k,S.pg,f,p),W=wayOf(S.k,f),m=roomMesh(f),pts=null,why='',straight=[];
- if(W.length){var ch=wayChain(W,p,tg);if(m){pts=routeVia(m,f,15,ALL,p,ch);var at=p;ch.forEach(function(q,i){if(!route2d(m,f,15,ALL,at,{x:q[0],z:q[1]},null))straight.push(i);at={x:q[0],z:q[1]}})}else pts=[[p.x,p.z]].concat(ch)}
+ if(W.length){var ch=wayChain(W,p,tg);if(m){pts=routeVia(m,f,15,ALL,p,ch);var at=p;ch.forEach(function(q,i){if(!route2d(m,f,15,ALL,at,{x:q[0],z:q[1]},i?null:undefined))straight.push(i);at={x:q[0],z:q[1]}})}else pts=[[p.x,p.z]].concat(ch)}
  else if(tg){if(m){pts=route2d(m,f,15,ALL,p,tg);if(!pts)why='The floor route from the party to the '+(tg.kind==='spot'?'green spot':'door')+' can\'t be found, so Link draws no line here. Add waypoints (W).'}else pts=[[p.x,p.z],[tg.x,tg.z]]}
- else why=!hr?'This hint has no pages.':hr[0]===f?(S.pg<P.length-1&&!hr[1].length?'This page has no green spot, and no door in this room leads toward the page after it, so Link draws no line. Add a spot (S) or a door.':'This page has no green spot, so Link draws no line in its own room. Add one (S).'):'No door in this room leads toward '+roomLabel(hr[0])+', so Link draws no line. Add waypoints (W) to point the way.';
+ else why=!hr?'This hint has no pages.':hr[0]===f?(S.pg<P.length-1&&!hr[1].length?'This page has no green spot, and no door in this room leads toward the page after it, so Link draws no line. Add a spot (S) or a door.':hr[1].length?'The green spot is in a part of this room the party can\'t get to from here, so Link draws no line.':'This page has no green spot, so Link draws no line in its own room. Add one (S).'):'No door in this room leads toward '+roomLabel(hr[0])+', so Link draws no line. Add waypoints (W) to point the way.';
  LINE={pts:pts,tg:tg,ok:!!(pts&&pts.length>1),why:why,straight:straight,ways:W.length,mesh:!!m};return LINE}
 function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=[];var f=S.view,ls=$('lstate');ls.textContent='';ls.className='lstate';
  if(C3&&!(S.d3&&S.k!=null&&f!=null&&f>=0&&m3ok()))C3.style.display='none';
@@ -224,8 +227,8 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=
   g.strokeStyle='rgba(239,224,176,.85)';g.lineWidth=Math.max(1,DPR);g.stroke()}
  else if(!d3){/* no floor: a faint 200-unit grid so the points have a ground */g.strokeStyle='rgba(38,48,64,.7)';g.lineWidth=1;var st=200*t.sc;if(st>8){var o0=W2S(0,0);for(var gx=((o0[0]%st)+st)%st;gx<CW;gx+=st){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,CH);g.stroke()}for(var gy=((o0[1]%st)+st)%st;gy<CH;gy+=st){g.beginPath();g.moveTo(0,gy);g.lineTo(CW,gy);g.stroke()}}}
  /* doors (one icon for exits within 40 units, as the app joins them); the one the line heads for in yellow, a shut one red inside.
-    In 3D a door stands at its own height when exits.js has one (as in the app) */
- var ds=7*DPR,seen=[];(EXITS[f]||[]).forEach(function(e){if(e[0]==null)return;var sp=null;for(var j=0;j<seen.length;j++)if(Math.abs(seen[j].x-e[0])<40&&Math.abs(seen[j].z-e[1])<40){sp=seen[j];break}if(!sp){sp={x:e[0],z:e[1],y:null,to:[]};seen.push(sp)}if(sp.y==null&&e[3]!=null)sp.y=e[3];if(sp.to.indexOf(e[2])<0)sp.to.push(e[2])});
+    In 3D a door stands on its walk layer when mapfix.js has it, else at its own height when exits.js has one (as in the app) */
+ var ds=7*DPR,seen=[];(EXITS[f]||[]).forEach(function(e){if(e[0]==null)return;var sp=null;for(var j=0;j<seen.length;j++)if(Math.abs(seen[j].x-e[0])<40&&Math.abs(seen[j].z-e[1])<40){sp=seen[j];break}if(!sp){sp={x:e[0],z:e[1],y:null,to:[]};seen.push(sp)}if(sp.y==null){var yd=d3?layAt(f,e,e[2]):null;if(yd!=null)yd=M3.yLay(yd,e[0],e[1]);sp.y=yd!=null?yd:e[3]!=null?e[3]:null}if(sp.to.indexOf(e[2])<0)sp.to.push(e[2])});
  g.font=(11*DPR)+'px "IBM Plex Sans",sans-serif';g.textAlign='center';
  seen.forEach(function(d){var q=PJ(d.x,d.z,d.y);if(!q)return;var hot=tgD&&Math.abs(tgD.x-d.x)<40&&Math.abs(tgD.z-d.z)<40,shut=d.to.every(function(t2){return doorState(f,t2)==='shut'});
   g.globalAlpha=q.up?0.5:1;g.fillStyle='#100808';g.fillRect(q[0]-ds-DPR,q[1]-ds*1.3-DPR,2*ds+2*DPR,2.6*ds+2*DPR);g.fillStyle=hot?'#ffd23c':'#e8d8a8';g.fillRect(q[0]-ds,q[1]-ds*1.3,2*ds,2.6*ds);
@@ -276,7 +279,7 @@ cv.addEventListener('pointermove',function(e){var xy=evXY(e);if(S.view!=null&&S.
  if(!drag.moved&&drag.h&&drag.h.t!=='party')UNDO.push({k:S.k,before:ED.steps[S.k]?clone(ED.steps[S.k]):null}),REDO=[];
  drag.moved=true;var sx=xy[0]-drag.lx,sy=xy[1]-drag.ly;drag.lx=xy[0];drag.ly=xy[1];
  if(drag.h){var w2=pickXY(xy[0],xy[1]);if(!w2)return;var X=Math.round(w2[0]),Z=Math.round(w2[1]);
-  if(drag.h.t==='party'){S.party[S.view]=w2[2]!=null?{x:X,z:Z,y:Math.round(w2[2])}:{x:X,z:Z};draw();return}moveRaw(drag.h,X,Z);return}
+  if(drag.h.t==='party'){S.party[S.view]=w2[2]!=null?{x:X,z:Z,y:Math.round(w2[2]),man:1}:{x:X,z:Z,man:1};draw();return}moveRaw(drag.h,X,Z);return}
  if(drag.d3){if(!on3(S.view))return;if(drag.pan)pan3(sx,sy);else M3.orbit(sx/DPR,sy/DPR);draw();return}
  var t=vtOf(S.view),a=rotUV(dx/t.sc,dy/t.sc,(4-rotOf(S.view))&3);t.cx=drag.vt.cx-a[0];t.cz=drag.vt.cz+a[1];draw()});
 cv.addEventListener('pointerup',function(e){if(!drag)return;var d=drag;drag=null;var xy=evXY(e);
@@ -294,7 +297,7 @@ function moveRaw(h,X,Z){var k=S.k,c=cur(k);
  else if(h.t==='way'){var W=(c.way[S.view]||[]).slice();if(!W[h.i])return;W[h.i]=[X,Z];c.way[S.view]=W;setState(k,c,false)}
  draw()}
 function toolClick(X,Z,Y){var f=S.view,k=S.k;
- if(S.tool==='party'){S.party[f]=Y!=null?{x:X,z:Z,y:Y}:{x:X,z:Z};draw();sideChecks();return}   /* y: put down in 3D, on that floor */
+ if(S.tool==='party'){S.party[f]=Y!=null?{x:X,z:Z,y:Y,man:1}:{x:X,z:Z,man:1};draw();sideChecks();return}   /* y: put down in 3D, on that floor */
  if(S.tool==='spot'){var P=pages(k),i=Math.min(S.pg,P.length-1);if(!P.length){toast('Add a page first (right).',true);return}
   if(P[i][0]!==f){toast('Green spots go in the page\'s own room ('+roomLabel(P[i][0])+'). In this room, use Waypoint (W) to steer the line.',true);return}
   edit(k,function(c){c.path[i][1].push([X,Z])});S.sel={t:'spot',pg:i,i:pages(k)[i][1].length-1};draw();return}
@@ -305,7 +308,7 @@ function toolClick(X,Z,Y){var f=S.view,k=S.k;
 function delPicked(){var s=S.sel,k=S.k,f=S.view;if(!s||k==null)return;S.sel=null;
  if(s.t==='spot')edit(k,function(c){var p=c.path[s.pg];if(p)p[1].splice(s.i,1)});
  else if(s.t==='way')edit(k,function(c){var W=(c.way[f]||[]).slice();W.splice(s.i,1);if(W.length)c.way[f]=W;else delete c.way[f]})}
-function goThrough(to){if(to==null)return;if(to<0){toast('That way leads out to the world map.');return}S.from=S.view;S.party[to]=arrival(to,S.view);enterView(to,true)}
+function goThrough(to){if(to==null)return;if(to<0){toast('That way leads out to the world map.');return}var fr=S.view;S.party[to]=arrival(to,fr);enterView(to,true);S.from=fr;S.part=null}
 function closePop(){$('pop').hidden=true}
 function doorPop(d,xy){var el=$('pop'),f=S.view,h='';d.to.forEach(function(t2){var st=doorState(f,t2),cond=condText(f,t2);
   h+='<div class="t">'+esc(t2<0?'Way out to the world map':'Door to '+roomLabel(t2))+'</div>'+(cond?'<div class="note">Open when '+esc(cond)+': <b class="'+(st==='open'?'ok':st==='shut'?'bad':'wr')+'">'+(st==='open'?'open now':st==='shut'?'shut now':'depends on a switch')+'</b></div>':'')+
@@ -377,18 +380,18 @@ $('hl').onclick=function(e){var r=e.target.closest('.hi');if(r)pick(+r.dataset.k
 
 /* ---------- picking a hint and a page ---------- */
 function pick(k){S.k=k;store('xghe.k',k);S.pg=0;S.sel=null;S.step=prevKey(k);S.from=startRoom(k,0);S.sideK=null;var P=pages(k);renderList(true);renderTabs();sideText();enterView(P.length?P[0][0]:null,false)}
-function selPage(i){S.pg=i;S.sel=null;var P=pages(S.k);S.from=startRoom(S.k,i);renderTabs();sidePv();enterView(P[i]?P[i][0]:null,true)}
+function selPage(i){S.pg=i;S.sel=null;var P=pages(S.k);S.from=startRoom(S.k,i);renderTabs();sidePv();var q=P[i]&&S.party[P[i][0]];enterView(P[i]?P[i][0]:null,!!(q&&q.man))}
 function renderTabs(){var P=S.k!=null?pages(S.k):[],h='';P.forEach(function(p,i){var nm=p[0]<0?'World map':roomName(p[0]);h+='<button class="tab'+(i===S.pg?' sel':'')+'" data-pg="'+i+'" title="'+esc(roomLabel(p[0]))+(p[1].length?' · '+p[1].length+' spot'+(p[1].length>1?'s':''):' · no spot')+'"><span class="n">'+(i+1)+'</span>'+esc(nm)+(p[1].length||p[0]<0?'':' <span class="note">(no spot)</span>')+'</button>'});
  if(S.k!=null)h+='<button class="tab ghost" id="tabAdd" title="Add the room on the map as the next page">+ This room</button>';$('tabs').innerHTML=h}
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='tabAdd'){addPage(S.view);return}selPage(+b.dataset.pg)};
 function addPage(r){if(S.k==null)return;if(r==null){toast('Pick a room first.',true);return}var k=S.k,n=pages(k).length,at=n?Math.min(S.pg,n-1)+1:0;edit(k,function(c){c.path.splice(at,0,[r,[]])});selPage(at)}
 function refreshRoute(){var el=$('routeBar');if(S.k==null){el.innerHTML='';return}var P=pages(S.k);if(!P.length){el.innerHTML='<span class="note">No pages: add one on the right.</span>';return}
- var i=Math.min(S.pg,P.length-1),a=startRoom(S.k,i),c=chain(a,P[i][0]),h='<span class="note">'+(i===0?(a==null?'Page 1':'From the hint before'):'From page '+i)+':</span>';
- c.rooms.forEach(function(r,j){var gp=c.gap&&j===c.at+1;if(j)h+='<span class="ar">'+(gp?'&#8943;':'&#8594;')+'</span>';h+='<button class="rc'+(r===S.view?' sel':'')+(gp?' gap':'')+'" data-r="'+r+'" title="'+esc(roomLabel(r))+'">'+esc(r<0?'World map':roomName(r))+'</button>'});
+ var i=Math.min(S.pg,P.length-1),a=startRoom(S.k,i),c=wayTo(S.k,i),h='<span class="note">'+(i===0?(a==null?'Page 1':'From the hint before'):'From page '+i)+':</span>';
+ c.rooms.forEach(function(r,j){var gp=c.gap&&j===c.at+1;if(j)h+='<span class="ar">'+(gp?'&#8943;':'&#8594;')+'</span>';h+='<button class="rc'+(r===S.view&&(j===S.ix||c.rooms[S.ix]!==r)?' sel':'')+(gp?' gap':'')+'" data-r="'+r+'" data-j="'+j+'" title="'+esc(roomLabel(r))+'">'+esc(r<0?'World map':roomName(r))+'</button>'});
  if(c.gap)h+=i?'<span class="bad" style="font-size:12px;margin-left:6px">No way through doors after '+esc(roomName(c.rooms[c.at]))+': Link draws no line there. Add waypoints in that room, or a page.</span>'
   :'<span class="note" style="margin-left:6px">No door leads on from '+esc(roomName(c.rooms[c.at]))+', where the hint before ended (often a scene room: check it in the game).</span>';
  if(S.view!=null&&c.rooms.indexOf(S.view)<0)h+='<span class="note" style="margin-left:8px">Viewing '+esc(roomLabel(S.view))+'</span>';el.innerHTML=h}
-$('routeBar').onclick=function(e){var b=e.target.closest('.rc');if(!b)return;var r=+b.dataset.r;if(r<0){toast('The world map has no room map here.');return}var ch=curChain().rooms,ix=ch.indexOf(r);S.from=ix>0?ch[ix-1]:S.from;enterView(r,true)};
+$('routeBar').onclick=function(e){var b=e.target.closest('.rc');if(!b)return;var r=+b.dataset.r;if(r<0){toast('The world map has no room map here.');return}var ch=curChain().rooms,ix=+b.dataset.j,q=S.party[r];enterView(r,!!(q&&q.man)&&ch.indexOf(r)===ch.lastIndexOf(r),ix)};
 
 /* ---------- the side panel: four sections, refreshed apart so typing never loses its place ---------- */
 function quietRefresh(){renderList(false);renderTabs();refreshRoute();draw();sidePv();sideChecks()}
@@ -450,17 +453,17 @@ function vidxText(v){var e=VIDX[v];if(!e)return '';var s=e.s?Object.keys(e.s):[]
 /* the switches that matter to hint k: its later parts' conditions, and the door tests along the way to each page and in the room on the map */
 function switchesFor(k){var M={};function add(v,m,num,why){var e=M[v]||(M[v]={v:+v,mask:0,num:false,why:[]});e.mask|=m||0;if(num)e.num=true;if(e.why.indexOf(why)<0)e.why.push(why)}
  (HSPLIT[k]||[]).forEach(function(r,j){r[0].forEach(function(q){add(q[0],q[1],false,'part '+(j+2))})});
- var rooms={};pages(k).forEach(function(p,i){chain(startRoom(k,i),p[0]).rooms.forEach(function(r){rooms[r]=1})});if(S.view!=null)rooms[S.view]=1;
+ var rooms={};pages(k).forEach(function(p,i){wayTo(k,i).rooms.forEach(function(r){rooms[r]=1})});if(S.view!=null)rooms[S.view]=1;
  Object.keys(rooms).forEach(function(r){(EXITS[r]||[]).forEach(function(e){var c=DOORIF[r+'>'+e[2]];if(!c)return;c.forEach(function(al){al.forEach(function(t){if(t[0]==='s')return;var bit=t[1]==='&'||t[1]==='!&';add(t[0],bit?t[2]:0,!bit,'door '+roomName(+r)+' to '+roomName(e[2]))})})})});
  return Object.keys(M).map(function(v){return M[v]}).sort(function(a,b){return a.v-b.v})}
 function sideChecks(){var k=S.k,el=$('sChecks');if(k==null){el.innerHTML='';return}var P=pages(k),h='<h3>Checks</h3><div class="card">';
- P.forEach(function(p,i){var a=startRoom(k,i),c=chain(a,p[0]),okw=!c.gap,cls=okw?'ok':i?'bad':'wr';h+='<div class="chk"><span class="i '+cls+'">'+(okw?'&#10003;':i?'&#10005;':'!')+'</span><span>Page '+(i+1)+', '+esc(roomName(p[0]))+': '+
-  (a==null?'the first page':okw?(c.rooms.length>1?(c.rooms.length-1)+' door'+(c.rooms.length>2?'s':'')+' from '+esc(roomName(a)):'in the room before'):i?'no way through doors after '+esc(roomName(c.rooms[c.at])):'no door on from '+esc(roomName(c.rooms[c.at]))+', where the hint before ended (often a scene room)')+(p[0]>=0&&!p[1].length?' <span class="wr">· no spot: the line ends at the door into it</span>':'')+'</span></div>'});
+ P.forEach(function(p,i){var a=startRoom(k,i),c=wayTo(k,i),okw=!c.gap,cls=okw?'ok':i?'bad':'wr';h+='<div class="chk"><span class="i '+cls+'">'+(okw?'&#10003;':i?'&#10005;':'!')+'</span><span>Page '+(i+1)+', '+esc(roomName(p[0]))+': '+
+  (a==null?'the first page':okw?(c.rooms.length>1?(c.rooms.length-1)+' door'+(c.rooms.length>2?'s':'')+' from '+esc(roomName(a)):'in the room before'):i?'no way through doors after '+esc(roomName(c.rooms[c.at])):'no door on from '+esc(roomName(c.rooms[c.at]))+', where the hint before ended (often a scene room)')+(p[0]>=0&&!p[1].length?' <span class="wr">· no spot: '+(i<P.length-1?'in it the line goes on toward the page after':'the line ends at the door into it')+'</span>':'')+'</span></div>'});
  if(!P.length)h+='<div class="chk"><span class="i bad">&#10005;</span><span>No pages.</span></div>';
  if(LINE&&S.view!=null&&S.view>=0)h+='<div class="chk"><span class="i '+(LINE.ok?'ok':'bad')+'">'+(LINE.ok?'&#10003;':'&#10005;')+'</span><span>On the map ('+esc(roomName(S.view))+'): '+(LINE.ok?'Link draws the line'+(LINE.ways?' through '+LINE.ways+' waypoint'+(LINE.ways>1?'s':''):''):esc(LINE.why||'no line'))+(S.disc?'':' <span class="note">(open the disc to check the floor route)</span>')+'</span></div>';
  var sc=SPOTCHK.filter(function(r){return r[0]===k});if(sc.length){h+='<div class="lab" style="margin-top:6px">Spot check: who stands near each spot (from the scripts)</div>';
-  sc.forEach(function(r){var still=P.some(function(p){return p[0]===r[2]&&p[1].some(function(q){return Math.abs(q[0]-r[3])<2&&Math.abs(q[1]-r[4])<2})});
-   h+='<div class="chk"><span class="i '+(r[5]==='OK'?'ok':r[5]==='FAR'?'bad':'wr')+'">'+(r[5]==='OK'?'&#10003;':'!')+'</span><span>Page '+r[1]+', '+esc(roomName(r[2]))+': '+esc(r[5])+(r[6]!=null?' · person #'+r[6]+', '+r[9]+' away':'')+(r[10]?' <span class="say">"'+esc(r[10].slice(0,90))+'"</span>':'')+(still?'':' <span class="note">(the spot has moved since this check)</span>')+(r[7]!=null?' <button class="sm ghost" data-snap="'+r[2]+','+r[7]+','+r[8]+','+r[1]+'" title="Move the nearest spot onto that person">Snap to them</button>':'')+'</span></div>'})}
+  sc.forEach(function(r){var pn=-1;P.forEach(function(p,i){if(pn<0&&p[0]===r[2]&&p[1].some(function(q){return Math.abs(q[0]-r[3])<2&&Math.abs(q[1]-r[4])<2}))pn=i});var still=pn>=0,no=still?pn+1:r[1];
+   h+='<div class="chk"><span class="i '+(r[5]==='OK'?'ok':r[5]==='FAR'?'bad':'wr')+'">'+(r[5]==='OK'?'&#10003;':'!')+'</span><span>Page '+no+', '+esc(roomName(r[2]))+': '+esc(r[5])+(r[6]!=null?' · person #'+r[6]+', '+r[9]+' away':'')+(r[10]?' <span class="say">"'+esc(r[10].slice(0,90))+'"</span>':'')+(still?'':' <span class="note">(the spot has moved since this check)</span>')+(r[7]!=null?' <button class="sm ghost" data-snap="'+r[2]+','+r[7]+','+r[8]+','+no+'" title="Move the nearest spot onto that person">Snap to them</button>':'')+'</span></div>'})}
  h+='</div>';el.innerHTML=h;
  el.querySelectorAll('[data-snap]').forEach(function(b){b.onclick=function(){var a=b.dataset.snap.split(',').map(Number),r=a[0],pi=a[3]-1,P2=pages(k);if(!P2[pi]||P2[pi][0]!==r){toast('That page is no longer in that room.',true);return}
    edit(k,function(c){var L=c.path[pi][1];if(!L.length)L.push([a[1],a[2]]);else{var bi=0,bd=1e18;L.forEach(function(q,j){var d=Math.hypot(q[0]-a[1],q[1]-a[2]);if(d<bd){bd=d;bi=j}});L[bi]=[a[1],a[2]]}});selPage(pi)}})}
@@ -471,10 +474,10 @@ function parseRoom(s){s=String(s||'').trim();if(!s)return null;if(/^-?\d+$/.test
 try{S.rot=JSON.parse(store('xghe.rot')||'{}')||{}}catch(e){S.rot={}}
 S.d3=store('xghe.3d')==='1';$('b3d').classList.toggle('on',S.d3);
 $('roomList').innerHTML=Object.keys(ROOMS).map(function(r){return '<option value="'+esc(roomLabel(+r))+'">'}).join('');
-setTool(store('xghe.tool')||'spot');renderFilters();save();undoBtns();resize();
+Object.keys(ED.steps).forEach(function(k){if(!changed(+k))delete ED.steps[k]});setTool(store('xghe.tool')||'spot');renderFilters();save();undoBtns();resize();
 var k0=+store('xghe.k');pick(KEYS.indexOf(k0)>=0?k0:KEYS[0]);
 if(!store('xghe.seenHelp')){$('help').hidden=false;store('xghe.seenHelp','1')}
-/* for the tests (tests/he_test.py) */
+/* for the tests (test_editor.py) */
 window.HE={S:S,ED:function(){return ED},cur:cur,pages:pages,pick:pick,selPage:selPage,lineTarget:lineTarget,chain:chain,line:function(){return LINE},toolClick:toolClick,setTool:setTool,
  openDisc:openDisc,exportEdits:exportEdits,importText:importText,enterView:enterView,RC:function(){return RC},problems:problems,changed:changed,undo:undo,redo:redo,W2S:W2S,draw:draw,
  set3d:set3d,on3:on3,pickXY:pickXY,py3:py3,target3:target3,size:function(){return [CW,CH,DPR]},pts:function(){return PTS.concat(DOORS)}};
