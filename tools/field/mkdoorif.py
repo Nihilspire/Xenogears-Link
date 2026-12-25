@@ -17,17 +17,41 @@ Any other test is left out, which can only make a way more open. So is a test on
 party can open that way there (a door that opens the first time you walk up to it), unless the door shares its spot with a door to
 another room: there the tests pick which version of a place the game sends you to, and only the door's own room changes count
 (a door actor's EnterDoor, or a change after a trigger-zone test), not a scene that ends by moving the party to that room. And a way
-that leads to another room when its test fails, one exits.js has no door for (room 101's gate: 102 before step 75, 103 after; only
-103 is in exits.js), gets no test: the door is the one to walk to either way, and a test would only send the line round by another
-way. Those are listed, to add the missing door at the same spot. A pair
+that leads to another room when its test fails, one exits.js has no door for (so it was with room 101's gate until Dec 2026: 102
+before step 75, 103 after, and only 103 was in exits.js), gets no test: the door is the one to walk to either way, and a test would
+only send the line round by another way. Those are listed, to add the missing door at the same spot. A pair
 A>B gets an entry only when every change from A to B that counts sits under at least one kept test: a way with an unguarded
-change, or one under tests Link can't read, stays always open.
+change, or one under tests Link can't read, stays always open. The ways in BY_HAND below get the tests given there instead: most
+of those doors were added to exits.js by hand (Dec 2026), and their tests come from the story steps and the guides.
 Same rules as Xenogears Dual's tests/scripts/door_guards.py (the Nov 2026 hint study), which checked them against walks in play."""
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXITS_JS = os.path.join(HERE, '..', '..', 'app', 'www', 'exits.js')
 OUT_JS = os.path.join(HERE, '..', '..', 'app', 'www', 'doorif.js')
+
+# set by hand, over what the scripts give: a door the scripts don't show, or one that only a story step or a switch opens
+BY_HAND = {
+    # Bledavik before and after the festival has the same gates; so has the castle's forecourt
+    '101>102': [[['s', '<', 75]]], '101>103': [[['s', '>=', 75]]], '101>132': [[['s', '>=', 75]]],
+    # the well and the grate in Bledavik are locked before the Well Key; the nun's window onto the roof is a way out only
+    '102>130': [[['s', '>=', 66], ['s', '<=', 90]]], '125>130': [[['s', '>=', 66], ['s', '<=', 90]]],
+    '102>105': [[['s', '<', 0]]], '103>105': [[['s', '<', 0]]],
+    # Fatima Castle: the courtyard's north doors are locked while Bart is inside; the ladder to the waterways is open only then
+    '133>156': [[['s', '<', 70]], [['s', '>', 72]]], '133>147': [[['s', '>=', 70], ['s', '<', 75]]],
+    # the Thames: a scene leaves by the supply entrance at step 143, and at 148 the exterior leads to the Armor Ground's other version
+    '318>319': [[['s', '!=', 143]]], '319>316': [[['s', '!=', 148]]], '319>320': [[['s', '==', 148]]],
+    # the Yggdrasil's hatch leads to Nisan's dock while the ship lies there (at 87 it leads to room 283)
+    '302>96': [[['s', '>=', 81], ['s', '<', 87]]],
+    # Merkava, after Ramsus: the script's test there is an old scene's (None: always open)
+    '710>711': None,
+    # Shevat under attack: the big lift stops at the Emergency Shaft
+    '438>437': [[['s', '!=', 179]]],
+    # Solaris: the fall into the sewer
+    '509>510': [[['s', '>=', 213], ['s', '<=', 215]]],
+    # Anima Relic 1: a B lock. Anima Relic 2: the lower door of the control room, under the switches: a way out only
+    '632>634': [[[524, '&', 4]]], '649>648': [[['s', '<', 0]]],
+}
 
 LINE = re.compile(r'^\s+(\w+)\s*(.*?)\s*;\s*([0-9A-F]+)')
 def parse(path):
@@ -163,6 +187,9 @@ def main():
             gl = kept
         if any(not gs for gs in gl): free += 1; continue
         out['%d>%d' % (a, b)] = simplify(gl)
+    given = {k: v for k, v in BY_HAND.items() if (int(k.split('>')[0]), int(k.split('>')[1])) in PA}
+    out.update(given); out = {k: out[k] for k in sorted((k for k in out if out[k]), key=lambda k: tuple(int(n) for n in k.split('>')))}
+    print('set by hand: %d%s' % (len(given), '' if len(given) == len(BY_HAND) else '; no such way in exits.js: ' + ' '.join(k for k in BY_HAND if k not in given)))
     used = sorted({t[0] for v in out.values() for al in v for t in al if t[0] != 's'})
     print('exits.js ways %d: %d with conditions, %d always open in the scripts, %d not found as a literal change, %d with no door to their other version' % (len(pairs), len(out), free, none, len(missing)))
     print('ways sharing a spot with a door to another room: %d (%d with scene room changes left out); ways with a test left out as the room sets that switch itself: %d' % (len(T), len(scene), len(own)))
