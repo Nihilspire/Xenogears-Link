@@ -203,6 +203,13 @@ html.panelonly #railL,html.panelonly #railR{display:none}
 html.panelonly #railBtn{right:0;bottom:auto;top:calc(50% - 22rem);width:26rem;height:44rem;opacity:.55;transition:right .26s ease-out,opacity .26s}
 html.panelonly.railopen #railBtn{right:320rem;width:26rem;opacity:.85}
 html.panelonly #railBtn svg{width:12rem;height:12rem}
+/* THE END once it's signed (endbox, Dec 25; see boxSet): the panel is a small 4:3 box at the right edge, --cw x --ch */
+#endbox{display:none}
+html.endbox #app{width:var(--cw);height:var(--ch);top:calc(50% - var(--ch) / 2);bottom:auto;padding:0}
+html.endbox #app>*:not(.look){display:none!important}
+html.endbox #app>#endbox{display:block!important;position:absolute;inset:0;cursor:pointer;background:#0d0d24;border:1rem solid #d8b45a}
+#endbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+html.panelonly.endbox #railBtn{right:var(--cw)}
 /* the arrow takes taps in at least 48 x 64 CSS px (4 Dec, touch report item 7): an invisible band, centred on it, reaching left into
    the game. fit() reports that size in railGeom, and Dual passes taps inside it to the page */
 html.panelonly #railBtn::after{content:'';position:absolute;right:-6rem;top:50%;width:max(26rem,48px);height:max(44rem,64px);transform:translateY(-50%)}
@@ -216,6 +223,7 @@ html.panelonly #railBtn::after{content:'';position:absolute;right:-6rem;top:50%;
  <div id="pop" onclick="closePop()"></div>
  <div id="set"><div class="win"><div class="in" id="setin"></div></div></div>
  <div id="tourhi"></div><div id="tour"></div><div id="lost"></div>
+ <div id="endbox" role="button" aria-label="THE END: SHOW THE CARD"><canvas></canvas></div>
 </div>
 <div id="railL"></div><div id="railR"></div><div id="railBtn" onclick="railToggle()"></div>
 <script src="tables.js"></script>
@@ -347,12 +355,15 @@ if(RAIL)document.documentElement.classList.add('rail');if(PANEL)document.documen
    has at least SIZEW x SIZEH Link pixels (the Thor's Link screen: 3 to 4, everything a third bigger, 310 x 270); a step that can't
    (the Pocket Duo: 5 would leave 256 x 192, too small) makes the tappable rows 1.5 times as tall instead, and the next 2 times (--rb).
    The panel layouts keep their size and take the taller rows. */
-var SIZEW=300,SIZEH=230,sizeZoom=0,sizeRows=1;
+var SIZEW=300,SIZEH=230,sizeZoom=0,sizeRows=1,boxOn=false;   /* boxOn: THE END's small box (boxSet) */
+/* its size [w, h] in CSS px, as in the other Dual apps: 4:3, 30% of the screen's height, and at most a third of its width */
+function boxGeom(){var h=Math.min(Math.round(innerHeight*.3),Math.round(innerWidth/3*3/4)),w=Math.round(h*4/3),ds=document.documentElement.style;ds.setProperty('--cw',w+'px');ds.setProperty('--ch',h+'px');return [w,h]}
 function fit(){var u=PANEL?Math.min(innerWidth,innerHeight)/320:RAIL?innerHeight/360:Math.min(innerWidth/320,innerHeight/240),d=window.devicePixelRatio||1,n=Math.floor(u*d+0.001),st=CFG.size|0;sizeZoom=0;
  if(n>=2){if(!RAIL)while(sizeZoom<st&&innerWidth*d/(n+1)>=SIZEW&&innerHeight*d/(n+1)>=SIZEH){n++;sizeZoom++}u=n/d}
  sizeRows=[1,1.5,2][st-sizeZoom]||1;var ds=document.documentElement.style;ds.fontSize=u+'px';ds.setProperty('--rb',String(sizeRows));
  /* the slide-out arrow: Dual passes taps to the page in this box, centred half way up against the panel's edge (with its band, 48 x 64 CSS px at least) */
- if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{if(padOn)Native.railGeom(1,0,0);else Native.railGeom(320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}}   /* signing (padOn): the page takes the whole screen's touches */
+ if(RAIL){ds.setProperty('--rw',PANEL?'0px':Math.max(0,(innerWidth-innerHeight*4/3)/2)+'px');if(window.Native&&Native.railGeom)try{var bx=PANEL&&boxGeom();if(Native.railBox)Native.railBox(boxOn&&!padOn?bx[1]/innerHeight:1);if(padOn)Native.railGeom(1,0,0);else Native.railGeom(boxOn?bx[0]/innerWidth:320*u/innerWidth,PANEL?Math.max(26*u,48)/innerWidth:30*u/innerWidth,(PANEL?Math.max(44*u,64):44*u)/innerHeight)}catch(e){}}
+ if(boxOn)boxDraw()}   /* signing (padOn): the page takes the whole screen's touches */
 addEventListener('resize',fit);fit();
 /* ================= bitmap font from the game's menu atlas ================= */
 var GL={},FONT={},FONTC={};
@@ -686,7 +697,7 @@ function endingOpen(){var s=u16(A.STORY),f=u16(A.FIELD);return u32(A.SIG)===4&&f
    vanish under a finger or before SAVE has said it saved. 15 seconds after the ending, with no signature started or once closed, a new
    ending gets a new card. */
 var END=null;
-function endTrack(live){if(live){if(!END){END={d:endData(0),s:[],ink:false,v:0,pad:false,id:0,saved:false,closed:false,off:0,msg:''};sigClear()}else END.off=0}
+function endTrack(live){if(END)END.live=live;if(live){if(!END){END={d:endData(0),s:[],ink:false,v:0,pad:false,id:0,saved:false,closed:false,off:0,msg:''};sigClear()}else END.off=0}
  else if(END&&(!END.ink&&!END.pad||END.closed)){if(!END.off)END.off=Date.now();else if(Date.now()-END.off>15000)END=null}}
 function endingView(){return END?endHtml(END.d,0):endScreen(0)}
 /* is THE END's card on screen (live: the ending is playing)? */
@@ -819,8 +830,27 @@ function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';
  var e={id:id,date:ts.slice(0,10),clock:ts.slice(11),ts:ts,d:END.d,u:1,s:END.s.map(function(st){return st.map(function(p){return [+p[0].toFixed(4),+p[1].toFixed(4)]})})};
  h.forEach(function(r,i){if(r.id===id)at=i});if(at>=0)h[at]=e;else h.push(e);h=h.slice(-20);
  var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt)END.msg='Could not save.';
- else{END.id=id;END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.'}
+ else{END.id=id;END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.';if(PANEL&&railIsOpen)boxSet(true)}   /* before the field goes: straight to the box */
  padClose();sigState()}
+/* ---- the small box (Dec 25; the Dual Playbook's standard, Jack: "In single screen mode, the ending report card takes up too much space, you
+   can't see the game window to verify its actually the credits") ----
+   Dual's slide-in panel only. Once the card is saved the panel shrinks to a box at the right edge with just the time, the date and the
+   signature, so the credits stay in view. The whole box is one button that brings the card back; shutting the panel closes the card
+   (railOpen), and opened again while that ending still plays, a closed card is back. Dual is told the box's size (fit: railGeom's
+   width, and railBox, its height as a share of the screen's), so touches above and under it stay the game's. */
+var boxPress=null;
+function boxSet(on){on=!!on;if(on===boxOn)return;boxOn=on;boxPress=null;padSwap();document.documentElement.classList.toggle('endbox',on);fit();if(!on)last={}}
+/* drawn at the screen's real pixels: the time as large as fits (up to 6 screen pixels a letter's pixel per Link pixel), the date, the signature */
+function boxDraw(){var c=document.querySelector('#endbox canvas');if(!c||!END)return;var q=boxGeom(),d=window.devicePixelRatio||1,w=c.width=Math.round(q[0]*d),h=c.height=Math.round(q[1]*d),g=c.getContext('2d'),
+  t=endTime(END.d.sec||0),ts=String(END.ts||'').slice(0,10),m=Math.round(h*.06);
+ function line(s,y,share,col){var n=Math.max(1,Math.min(Math.floor((w-2*m)/(8*s.length)),Math.floor(h*share/8)));glText(g,s,Math.round((w-8*n*s.length)/2),y,n,col);return y+8*n}
+ g.clearRect(0,0,w,h);var y=line(t,m,.26,'w');y=line(ts,y+Math.round(m*.7),.13,'n')+Math.round(m*.6);
+ g.save();g.translate(m,y);inkFit(g,END.s,w-2*m,h-y-m);g.restore()}
+(function(){var b=document.getElementById('endbox');if(!b)return;
+ b.addEventListener('pointerdown',function(e){if(!e.button)boxPress=e.pointerId});
+ b.addEventListener('pointerup',function(e){if(boxPress!==e.pointerId)return;boxSet(false);render()});
+ b.addEventListener('pointercancel',function(){boxPress=null});
+ b.addEventListener('click',function(){if(boxOn&&performance.now()-padAt>250){boxSet(false);render()}})})();   /* a click with no press before it: TalkBack */
 function endClose(){if(END)END.closed=true;last={};render()}
 /* SIGNED RUNS (settings): each saved THE END, newest first, with its play time and signature */
 function hallShow(){var L=hallRead().slice().reverse(),o='<div class="row">'+T('SIGNED RUNS','y')+'<span class="sp"></span>'+T(L.length+' SAVED','g')+'</div><div class="sep"></div><div class="hall">';
@@ -2790,7 +2820,7 @@ var mainTop={},mainVw='';
 function render(){renderInner();if(RAIL)railDraw();if(STG!=='idle')hwStage('idle')}
 function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();transitTick();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
  var mn=document.getElementById('main'),mt=(mainVw==='items'&&mn.querySelector('.list')||mn).scrollTop;
- document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
+ document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;if(boxOn&&!ed)boxSet(false);closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
  /* a tab comes back where it was left, anything else opens at its top (Dec 25 2026: RECAP goes to NOW by itself, and EQUIP or THE END then
     opened that far down, with their first lines out of sight; and after a fight every list was back at its top) */
  var vw=md==='f'?tab:md,nv=vw!==mainVw;if(nv){mainTop[mainVw]=mt;mainVw=vw}
@@ -2939,7 +2969,8 @@ function drawSet(){
    The arrow slides the whole page in over the right half (RAIL's #app), the same page as on a second screen, 320 wide.
    Panel only (PANEL), for a 4:3 screen: no bars. The panel is as wide as the screen's shorter side, 3/4 of a 4:3 screen, and keeps whichever tab you left it on. */
 var railIsOpen=false,RAILB=null,railMapAt=0;
-function railOpen(on){on=!!on;if(on===railIsOpen)return;padClose();railIsOpen=on;document.documentElement.classList.toggle('railopen',on);if(window.Native&&Native.railDrawer)try{Native.railDrawer(on)}catch(e){}
+function railOpen(on){on=!!on;if(on===railIsOpen)return;padClose();if(!on&&boxOn){boxSet(false);if(END)END.closed=true}else if(on&&END&&END.closed&&END.live)END.closed=false;   /* the box goes with the panel, and its card; a card closed by mistake comes back */
+ railIsOpen=on;document.documentElement.classList.toggle('railopen',on);if(window.Native&&Native.railDrawer)try{Native.railDrawer(on)}catch(e){}
  if(!on){closePop();if(setOpen())closeSet();if(!PANEL&&tab!=='map'){tab='map';fullKey=''}}last={};fullKey='';poll();render()}
 function railToggle(){railOpen(!railIsOpen)}
 if(RAIL){if(!PANEL)tab='map';setTimeout(fit,0)}
