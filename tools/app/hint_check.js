@@ -2,7 +2,7 @@
 /* Checks the story hints without the disc. Exit code 1 when something is wrong.
    1. Data (hints.js, hsplit.js, mapfix.js): every room has its own sentence (page n = sentence n and room n; sentences left over at the
       end are about the last room), every split drops the same sentences and rooms, spots lie on their room's picture, world-map pages have a spot, only letters the app's font has, and every
-      door, spot and link in MAPPART and MAPLINK is still there.
+      door and spot in MAPPART is still there (the links and cuts in mapfix.js: mkways.js checks those).
    2. Walk: Link's own hint and door code (copied out of the page) with a pretend party that does what the line says: it starts where the
       hint finds it (hint_moves.json), walks to the spot, talks, takes the door the line points to and comes out where the game puts it.
       Every page must come up once and in order, and every page must have a way to it: doors that are open then (doorif.js), the world map,
@@ -26,10 +26,10 @@ const ARR=(()=>{const p=path.join(ROOT,'tools','room_viewer','data.js');if(fs.ex
  return JSON.parse(fs.readFileSync(path.join(ROOT,'tools','hint_editor','xenogears-hint-editor.html'),'utf8').match(/window\.HEX=(\{.*\});\n/)[1]).ARR})();
 const MP={};function map(r){if(!MAPS)return null;if(r in MP)return MP[r];let t;try{t=fs.readFileSync(path.join(MAPS,r+'.js'),'utf8')}catch(e){return MP[r]=null}const m=t.match(/="([^"]*)"/),by=m&&m[1]?new Uint8Array(Buffer.from(m[1],'base64')):null,q=by?c.parseMap(by):null;return MP[r]=q&&q.nt?q:null}
 
-/* the page's code on a pretend memory: step, script switches, room, party position and walk layer, talking or not */
+/* the page's code, strict as there, on a pretend memory: step, script switches, room, party position and walk layer, talking or not */
 Object.assign(c,{A:{STORY:1,SIG:2,SVAR:1e6,FIELD:3,ROOMCHG:4},CFG:{hint:true,follow:true,exits:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},
- S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,load:0,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,Date:{now:()=>c.S.now=(c.S.now||0)+2000},lastField:-1,mapLoad:map,playerLayer:()=>c.S.lay});
-vm.runInContext('function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u32(a){return a===4?S.load:S.room<0?5:4}function playerPos(){return S.p}function rawDialogue(){return S.talk}function inEvent(){return false}'
+ S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,load:0,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,Date:{now:()=>c.S.now=(c.S.now||0)+2000},lastField:-1,pollLog:[],mapLoad:map,playerLayer:()=>c.S.lay});
+vm.runInContext('"use strict";function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u32(a){return a===4?S.load:S.room<0?5:4}function playerPos(){return S.p}function rawDialogue(){return S.talk}function inEvent(){return false}function rawEvent(){return false}'
  +html.match(/function parseMap\(by\)\{[\s\S]*?sy:new Float32Array\(nv\)\}\}/)[0]+cut("var R2={key:''",'/* ================= JOURNAL')
  +cut('/* Parts (Dec 2026)',"/* the room's battle line-ups")+cut('function hintNext(','/* Story hint pop-up. lv 0')+cut('var HPG=null','/* the < 3/7 >')
  +cut('/* the rooms of a hint in visiting order','function hintParts(')+html.match(/^function hintParts\(.*$/m)[0],c);
@@ -101,7 +101,7 @@ function walk(tag,k,vars,mv,set,from){
   if(to&&f===r[0]&&r[1].some(s=>s[0]===to.x&&s[1]===to.z)){const el=onFloor(t,f,to,'spot');   /* at the spot: talk, then if that was all, on */
    c.S.p={x:to.x,z:to.z};if(el!=null)c.S.lay=el;const o=c.MAPPART[f]&&c.MAPPART[f].p&&c.partOf(f,to.x,to.z,null);if(o){c.S.part=o[3];if(el==null)c.S.lay=layer(f,[to.x,to.z],o[3])}c.hintFollow();see();if(p===R.length-1)return {trail,at:at()};
    if(sc[p+2]!==undefined&&nx[0]!==f){scene();continue}
-   c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck'),null;continue}
+   c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck'),null;continue}
   if(to){const v=c.RTM.v,e=c.waysOf(f).find(e=>e[0]===to.x&&e[1]===to.z&&c.doorStep(f,e)===v);if(!e)return err(t+': the line in '+nm(f)+' ends at no door or spot'),null;
    onFloor(t,f,to,e[2]===f?'way on':'door to '+nm(e[2]));N.doors++;
    if(e[2]!==f&&!c.doorOpen(f,e[2]))err(t+': the line in '+nm(f)+' leads to the door to '+nm(e[2])+', which is shut then (doorif.js)');

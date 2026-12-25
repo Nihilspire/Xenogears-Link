@@ -1776,7 +1776,7 @@ function renderList(scroll){var h='',last=null,el=$('hl'),top=el.scrollTop;KEYS.
 $('hl').onclick=function(e){var r=e.target.closest('.hi');if(r)pick(+r.dataset.k)};
 
 /* ---------- picking a hint and a page ---------- */
-function pick(k){S.k=k;store('xghe.k',k);S.pg=0;S.sel=null;S.step=prevKey(k);S.from=startRoom(k,0);S.sideK=null;var P=pages(k);renderList(true);renderTabs();sideText();enterView(P.length?P[0][0]:null,false)}
+function pick(k){if(k!==S.k)S.party={};S.k=k;store('xghe.k',k);S.pg=0;S.sel=null;S.step=prevKey(k);S.from=startRoom(k,0);S.sideK=null;var P=pages(k);renderList(true);renderTabs();sideText();enterView(P.length?P[0][0]:null,false)}
 function selPage(i){S.pg=i;S.sel=null;var P=pages(S.k);S.from=startRoom(S.k,i);renderTabs();sidePv();var q=P[i]&&S.party[P[i][0]];enterView(P[i]?P[i][0]:null,!!(q&&q.man))}
 function renderTabs(){var P=S.k!=null?pages(S.k):[],h='';P.forEach(function(p,i){var nm=p[0]<0?'World map':roomName(p[0]);h+='<button class="tab'+(i===S.pg?' sel':'')+'" data-pg="'+i+'" title="'+esc(roomLabel(p[0]))+(p[1].length?' · '+p[1].length+' spot'+(p[1].length>1?'s':''):' · no spot')+'"><span class="n">'+(i+1)+'</span>'+esc(nm)+(p[1].length||p[0]<0?'':' <span class="note">(no spot)</span>')+'</button>'});
  if(S.k!=null)h+='<button class="tab ghost" id="tabAdd" title="Add the room on the map as the next page">+ This room</button>';$('tabs').innerHTML=h}
