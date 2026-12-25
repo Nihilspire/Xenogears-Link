@@ -2430,7 +2430,8 @@ function recapShow(away){if(setOpen()||tourAt>=0)return;var hrs=Math.floor(away/
  function row(l,v,n){return '<div class="row">'+T(l+' ','c')+'<span class="sp"></span>'+(v.length>n?'</div>'+wrapRow(v,'w'):T(v,'w')+'</div>')}
  h+=row('YOU ARE IN',sig===5?'World map':(ar?ar.n:'')+(rn?(ar?': ':'')+rn:'')||'-',22);
  var pt=u32(A.PTIME),sec=pt==null?null:Math.floor(pt/60);if(sec!=null)h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(Math.floor(sec/3600)+':'+p2(Math.floor(sec/60)%60),'w')+'</div>';
- var pp=shownParty(rd(A.PARTY,3)||[]);if(pp.length)h+=row('PARTY',pp.map(function(id){var c=readChar(A.CHAR+id*REC);return cname(id)+(c?' '+c.lv:'')}).join('  '),27);
+ /* no-break spaces (drawn as blanks): on a line of its own the party breaks between two members, not between a name and its level */
+ var pp=shownParty(rd(A.PARTY,3)||[]);if(pp.length)h+=row('PARTY',pp.map(function(id){var c=readChar(A.CHAR+id*REC);return (cname(id)+(c?' '+c.lv:'')).replace(/ /g,'\u00a0')}).join('\u00a0 '),27);
  var hn=hintNext();if(hn&&hn.note){var nt=hn.note.charAt(0)==='?'?hn.note.slice(1):hn.note,pr=hintParts(nt)[0]||'';h+='<div class="row">'+T('NEXT','c')+'</div>'+wrapRow(pr,'g')}
  h+='<div class="row btns"><span class="sp"></span>'+(hn?chip('SHOW THE HINT',false,'event.stopPropagation();showHint()'):'')+chip('OK',true,'closePop()')+'</div>';
  popup(h,240)}
