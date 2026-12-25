@@ -210,17 +210,17 @@ M3.fit=function(xs,zs){fitBox=new T.Box3();for(var i=0;i<xs.length;i++){var fl=M
 M3.reset=function(){M3.room=null;M3.ready=false;M3.err=''};
 /* ---------- the way to go (SETTINGS > EXPERIMENTAL > ROUTE, v1.99.0.5; made light for the handheld in v1.99.0.6) ----------
    A green line on the floor from the party to a target the page gives (the next hint's spot in this room, or the door towards the
-   hint's room, or a door the player tapped). The way is found with A* over the walkable triangles of the walk mesh (blocked
-   0x800000, party-blocking 0x80 and the huge bounds sheets left out) and pulled straight through the shared edges with the funnel
-   method, then laid on the floor every RSTEP units.
+   hint's room, or a door the player tapped). The way is found over the walkable triangles of the walk mesh (blocked
+   0x800000, party-blocking 0x80 and the huge bounds sheets left out) and pulled straight through the shared edges, by the same code as the
+   flat map's line (way2, line2, pull2 in index.html, Dec 2026), then laid on the floor every RSTEP units.
    - The floor graph is built a few milliseconds at a time after the room appears (prepRoute), so entering a room never stalls.
      Triangles join where they share an edge (same corners by x, y and z: the merged floor list repeats corners per layer), and an
      edge with no neighbour is probed 3 units outside its middle for a floor within 24 units of height (walk layers meet at stairs
      without shared corners).
-   - While the party stays on the found corridor of triangles only the straightening is redone, from the triangle it is on; A* runs
+   - While the party stays on the found corridor of triangles only the straightening is redone, from the triangle it is on; the search runs
      again only for a new target or once the party leaves the corridor.
    - The line's buffers are kept and refilled; the beam on the target is moved, not rebuilt. */
-var RM=null,RMP=null,RT={key:'',t:0,fx:0,fz:0,corr:null,idx:null,portal:null,to:null,mesh:null,beam:null};
+var RM=null,RMP=null,RT={key:'',t:0,fx:0,fz:0,corr:null,flat:false,idx:null,mesh:null,beam:null};
 var RSTEP=MOBILE?40:24,RMAX=700;
 function prepRoute(){if(RM||RMP||!walk)return;var F=walk,gen=F,nT=F.T.length,nV=F.VX.length,GC=128;RMP=gen;
  var ok=new Uint8Array(nT),cx=new Float32Array(nT),cy=new Float32Array(nT),cz=new Float32Array(nT),grid={},vid=new Int32Array(nV),vm={},nid=0,edges=new Map(),adj=[],ph=0,i=0;
@@ -244,7 +244,9 @@ function prepRoute(){if(RM||RMP||!walk)return;var F=walk,gen=F,nT=F.T.length,nV=
  (function run(){if(walk!==gen){RMP=null;return}var t0=performance.now(),n=0;
   while(ph<3){work();if((++n&63)===0&&performance.now()-t0>(MOBILE?5:10))break}
   if(ph<3){setTimeout(run,0);return}
-  RM=M;RMP=null;M.g=new Float32Array(nT);M.came=new Int32Array(nT);M.ca=new Int32Array(nT);M.cb=new Int32Array(nT);M.st=new Uint32Array(nT);M.gen=0;RT.key='';redrawSoon()})()}
+  RM=M;RMP=null;RT.key='';
+  /* the floor as way2 and the rest of the flat map's code take it. No walk layers (fl 0): floors are joined here only where their heights meet */
+  M.m2={nt:nT,vx:F.VX,vz:F.VZ,tr:new Int32Array(nT*3),fl:new Uint8Array(nT)};for(var q=0;q<nT*3;q++)M.m2.tr[q]=F.T[(q-q%3)/3][q%3];M.lp=[];M.mk=G.marks2(M3.room,nT,cx,cz,function(i){return F.surf[F.T[i][3]]});redrawSoon()})()}
 /* triangles under (x, z): flat list of [triangle, floor height] pairs */
 function triAt(M,x,z){var L=M.grid[Math.floor(x/M.GC)+','+Math.floor(z/M.GC)],out=[],F=M.F;if(!L)return out;
  for(var q=0;q<L.length;q++){var i=L[q],t=F.T[i],ax=F.VX[t[0]],az=F.VZ[t[0]],bx=F.VX[t[1]],bz=F.VZ[t[1]],cx=F.VX[t[2]],cz=F.VZ[t[2]];
@@ -253,27 +255,10 @@ function triAt(M,x,z){var L=M.grid[Math.floor(x/M.GC)+','+Math.floor(z/M.GC)],ou
 function pickTri(M,x,z,y){var L=triAt(M,x,z),bi=-1,by=0;for(var q=0;q<L.length;q+=2){if(!M.ok[L[q]])continue;if(bi<0||y!=null&&Math.abs(L[q+1]-y)<Math.abs(by-y)){bi=L[q];by=L[q+1]}}if(bi>=0)return bi;
  var bd=400;for(var i=0;i<M.n;i++){if(!M.ok[i])continue;var dx=M.cx[i]-x,dz=M.cz[i]-z;if(dx>bd||dx<-bd||dz>bd||dz<-bd)continue;var d=Math.sqrt(dx*dx+dz*dz)+(y!=null?Math.abs(M.cy[i]-y)*0.5:0);if(d<bd){bd=d;bi=i}}return bi<0?null:bi}
 function floorNear(M,x,z,y){var L=triAt(M,x,z),b=null;for(var q=0;q<L.length;q+=2)if(b==null||Math.abs(L[q+1]-y)<Math.abs(b-y))b=L[q+1];return b!=null&&Math.abs(b-y)<40?b:null}
-/* A* from triangle s to g: the corridor of triangles and the shared edge (two corners) crossed after each, or null */
-function aStar(M,s,g){var gen=++M.gen,G=M.g,st=M.st,cx=M.cx,cy=M.cy,cz=M.cz,hk=[],hv=[],n=0;
- function push(k,v){hk.push(k);hv.push(v);var i=hk.length-1;while(i>0){var p=(i-1)>>1;if(hk[p]<=hk[i])break;var t=hk[p];hk[p]=hk[i];hk[i]=t;t=hv[p];hv[p]=hv[i];hv[i]=t;i=p}}
- function pop(){var v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;var i=0,N=hk.length;for(;;){var l=2*i+1,r=l+1,m=i;if(l<N&&hk[l]<hk[m])m=l;if(r<N&&hk[r]<hk[m])m=r;if(m===i)break;var t=hk[m];hk[m]=hk[i];hk[i]=t;t=hv[m];hv[m]=hv[i];hv[i]=t;i=m}}return v}
- st[s]=gen;G[s]=0;M.came[s]=-1;push(0,s);var gx=cx[g],gy=cy[g],gz=cz[g];
- while(hk.length&&n++<30000){var c=pop();if(c===g)break;var A=M.adj[c];
-  for(var q=0;q<A.length;q+=3){var nb=A[q],dx=cx[nb]-cx[c],dy=cy[nb]-cy[c],dz=cz[nb]-cz[c],ng=G[c]+Math.sqrt(dx*dx+dy*dy+dz*dz);if(st[nb]===gen&&G[nb]<=ng)continue;
-   st[nb]=gen;G[nb]=ng;M.came[nb]=c;M.ca[nb]=A[q+1];M.cb[nb]=A[q+2];var hx=gx-cx[nb],hy=gy-cy[nb],hz=gz-cz[nb];push(ng+Math.sqrt(hx*hx+hy*hy+hz*hz),nb)}}
- if(st[g]!==gen)return null;var corr=[g],por=[],cur=g,gd=0;while(cur!==s){if(cur==null||cur<0||++gd>20000)return null;por.push([M.ca[cur],M.cb[cur]]);cur=M.came[cur];corr.push(cur)}   /* v2.0.0.18: a broken chain (NaN heights) gave up instead of looping forever */corr.reverse();por.reverse();return {corr:corr,por:por}}
-/* the funnel: the shortest line from p through the portals from corridor index k on to q, as [x, y, z] corners */
-function funnel(M,R,k,p,q){var F=M.F,P=[[p.x,p.y,p.z],[p.x,p.y,p.z]];
- for(var i=k;i<R.por.length;i++){var a=R.por[i][0],b=R.por[i][1],t=R.corr[i],dx=M.cx[R.corr[i+1]]-M.cx[t],dz=M.cz[R.corr[i+1]]-M.cz[t],
-   A=[F.VX[a],F.VY[a],F.VZ[a]],B=[F.VX[b],F.VY[b],F.VZ[b]],sa=dx*(A[2]-M.cz[t])-dz*(A[0]-M.cx[t]);P.push(sa>0?A:B,sa>0?B:A)}
- P.push([q.x,q.y,q.z],[q.x,q.y,q.z]);
- function ar(a,b,c){return (c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2])}
- function eq(a,b){return Math.abs(a[0]-b[0])<0.01&&Math.abs(a[2]-b[2])<0.01}
- var out=[P[0]],apex=P[0],left=P[0],right=P[1],ai=0,li=0,ri=0,n=P.length/2;
- for(var i2=1;i2<n;i2++){var l=P[2*i2],r=P[2*i2+1];
-  if(ar(apex,right,r)<=0){if(eq(apex,right)||ar(apex,left,r)>0){right=r;ri=i2}else{out.push(left);apex=left;ai=li;left=right=apex;li=ri=ai;i2=ai;continue}}
-  if(ar(apex,left,l)>=0){if(eq(apex,left)||ar(apex,right,l)<0){left=l;li=i2}else{out.push(right);apex=right;ai=ri;left=right=apex;li=ri=ai;i2=ai;continue}}}
- out.push(P[P.length-1]);return out}
+/* the way from triangle s to triangle g, or to one beside it when the target is over no floor ({corr, por, turn}, see way2 and round2), or null;
+   to = where it ends: the place of its last triangle nearest to the target */
+function way3(M,s,g,from,to){if(s==null||g==null)return null;var e=onTri(M,g,to.x,to.z),L=G.round2(M.m2,M,to.x,to.z,g,function(i){return Math.abs(onTri(M,i,to.x,to.z)[1]-e[1])<60}),W=G.way2(M.m2,M,s,L,from,L[1]?to:{x:e[0],z:e[2]});
+ if(W){e=onTri(M,W.corr[W.corr.length-1],to.x,to.z);W.to={x:e[0],z:e[2]}}return W}
 /* the point of triangle i nearest to (x, z), on its floor: [x, y, z] (v1.99.0.14: the line's end. It used the triangle's middle height,
    which for a spot off the walkable floor, or a long sloped triangle, left the end hanging in the air: 219 units up in room 337) */
 function onTri(M,i,x,z){var F=M.F,t=F.T[i],P=[0,1,2].map(function(k){return [F.VX[t[k]],F.VY[t[k]],F.VZ[t[k]]]});
@@ -282,13 +267,22 @@ function onTri(M,i,x,z){var F=M.F,t=F.T[i],P=[0,1,2].map(function(k){return [F.V
  var w=bary(x,z);if(w&&w[0]>=-0.001&&w[1]>=-0.001&&w[2]>=-0.001)return [x,w[0]*P[0][1]+w[1]*P[1][1]+w[2]*P[2][1],z];
  var best=null,bd=1e18;for(var e=0;e<3;e++){var a=P[e],b=P[(e+1)%3],ex=b[0]-a[0],ez=b[2]-a[2],l2=ex*ex+ez*ez,u=l2?((x-a[0])*ex+(z-a[2])*ez)/l2:0;u=Math.max(0,Math.min(1,u));
   var px=a[0]+ex*u,pz=a[2]+ez*u,d=(px-x)*(px-x)+(pz-z)*(pz-z);if(d<bd){bd=d;best=[px,a[1]+(b[1]-a[1])*u,pz]}}return best}
-/* corners laid on the floor every RSTEP units (any floor within 40 of the line's height) */
-function layRoute(M,out){var lay=[];for(var q=0;q<out.length-1;q++){var a=out[q],b=out[q+1],dx=b[0]-a[0],dz=b[2]-a[2],n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dz*dz)/RSTEP));
-  for(var k=0;k<n;k++){var t=k/n,x=a[0]+dx*t,z=a[2]+dz*t,y=a[1]+(b[1]-a[1])*t,fy=null;
-   fy=floorNear(M,x,z,y);lay.push([x,fy!=null?fy:y,z]);if(lay.length>=RMAX-1)break}}
- lay.push(out[out.length-1]);return lay}
-M3.route=function(from,to){var M=RM;if(!M)return null;var s=pickTri(M,from.x,from.z,from.y),g=pickTri(M,to.x,to.z,to.y!=null?to.y:from.y);if(s==null||g==null)return null;
- var R=aStar(M,s,g);if(!R)return null;var e=onTri(M,g,to.x,to.z),q={x:e[0],y:e[1],z:e[2]};return layRoute(M,funnel(M,R,0,from,q))};
+/* the line L ([x, z] corners, line2 or pull2) laid on the floor every RSTEP units (further apart when it is too long for RMAX places): hy = the
+   floor's height at a step of it (L.at), over a gap it keeps the height it had. From a place where the way turns back (L.ti) it goes on with
+   the step after it (L.tc): the same place on the floor above or below */
+function layWay(L,y,hy){var lay=[],j=0,T2=0,st,i;for(i=1;i<L.length;i++)T2+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);st=Math.max(RSTEP,T2/Math.max(9,RMAX-L.length-2));
+ for(var q=0;q<L.length-1;q++){var a=L[q],b=L[q+1],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dz*dz)/st));for(i=0;i<L.ti.length;i++)if(L.ti[i]===q&&L.tc[i]>j)j=L.tc[i];
+  for(var k=q?1:0;k<=n;k++){var x=a[0]+dx*k/n,z=a[1]+dz*k/n,s=L.at(x,z,j);if(s){j=s[0];y=hy(s,x,z,y)}lay.push([x,y,z]);if(lay.length>=RMAX)return lay}}
+ return lay}
+function hy3(M){return function(s,x,z){return onTri(M,s[2],x,z)[1]}}   /* a way of way3: on its own triangles */
+function hyFlat(s,x,z,y){return M3.yLayer(x,z,s[1],y)}                 /* a way of the flat map: on the walk layer it is on there */
+/* the floor height of walk layer l at (x, z), or at the place of that layer nearest to it (a door stands a little off its floor) */
+function yLay(l,x,z){var W=layers&&layers.L[l],b=null;if(!W)return null;for(var i=0;i<W.T.length;i++){if((layers.surf&&layers.surf[W.T[i][3]]||0)&0x800080)continue;var e=onTri({F:W},i,x,z),d=(e[0]-x)*(e[0]-x)+(e[2]-z)*(e[2]-z);if(!b||d<b[0])b=[d,e[1]]}
+ return b&&b[1]}
+/* the same for the page's door marks, kept while the room is the same */
+var YL={w:null};M3.yLay=function(l,x,z){if(YL.w!==layers)YL={w:layers};var k=l+'/'+x+','+z;return k in YL?YL[k]:YL[k]=yLay(l,x,z)};
+M3.route=function(from,to){var M=RM;if(!M)return null;var W=way3(M,pickTri(M,from.x,from.z,from.y),pickTri(M,to.x,to.z,to.y!=null?to.y:from.y),from,to);
+ return W&&layWay(G.line2(M.m2,M,W,from,W.to),from.y,hy3(M))};
 M3.routeReady=function(){return !!RM};
 function routeHide(){if(routeG)routeG.visible=false}
 /* the line and the beam share one material and are made with the room (drawing nothing), so their shader is compiled while the room
@@ -300,27 +294,31 @@ function routeObjs(){if(RT.mesh&&RT.mesh.parent===routeG)return;var geo=new T.Bu
  RT.beam=new T.Mesh(new T.CylinderGeometry(6,6,80,8,1,true),mt);RT.beam.renderOrder=5;RT.beam.visible=false;routeG.add(RT.beam)}
 M3.routeWarm=function(){if(routeG&&M3.ready){routeObjs();RT.beam.visible=false;RT.mesh.geometry.setDrawRange(0,0);routeG.visible=true}};
 /* waypoints (index.html wayChain, Nov 2026): one leg to each point and then to `to`, on the floor where a way is found, else straight
-   (laid on whatever floor is under it near the line's height) */
+   (laid on whatever floor is under it near the line's height, 40 units at most) */
 function viaRoute(M,from,to,via){var P=via.map(function(q){return {x:q[0],y:null,z:q[1]}}).concat([to]),at=from,out=[];
  function yAt(x,z,y){var L=triAt(M,x,z),b=null;for(var q=0;q<L.length;q+=2)if(b==null||y!=null&&Math.abs(L[q+1]-y)<Math.abs(b-y))b=L[q+1];return b}
- for(var i=0;i<P.length&&out.length<RMAX-1;i++){var q=P[i],seg=null,s=pickTri(M,at.x,at.z,at.y),g=pickTri(M,q.x,q.z,q.y!=null?q.y:at.y);
-  if(s!=null&&g!=null){var R=aStar(M,s,g);if(R){var e=onTri(M,g,q.x,q.z);seg=funnel(M,R,0,at,{x:e[0],y:e[1],z:e[2]})}}
-  if(!seg){var y0=at.y!=null?at.y:yAt(at.x,at.z,null),y1=q.y!=null?q.y:yAt(q.x,q.z,y0);if(y0==null)y0=y1!=null?y1:0;if(y1==null)y1=y0;seg=[[at.x,y0,at.z],[q.x,y1,q.z]]}
-  seg=layRoute(M,seg);if(out.length)seg.shift();out=out.concat(seg);var last=out[out.length-1];at={x:last[0],y:last[1],z:last[2]}}
+ for(var i=0;i<P.length&&out.length<RMAX-1;i++){var q=P[i],seg=null,W=way3(M,pickTri(M,at.x,at.z,at.y),pickTri(M,q.x,q.z,q.y!=null?q.y:at.y),at,q);
+  if(W)seg=layWay(G.line2(M.m2,M,W,at,W.to),at.y,hy3(M));
+  else{var y0=at.y!=null?at.y:yAt(at.x,at.z,null),y1=q.y!=null?q.y:yAt(q.x,q.z,y0);if(y0==null)y0=y1!=null?y1:0;if(y1==null)y1=y0;seg=[];
+   for(var n=Math.max(1,Math.ceil(Math.hypot(q.x-at.x,q.z-at.z)/RSTEP)),k=0;k<=n;k++){var x=at.x+(q.x-at.x)*k/n,z=at.z+(q.z-at.z)*k/n,y=y0+(y1-y0)*k/n,fy=k<n?floorNear(M,x,z,y):null;seg.push([x,fy!=null?fy:y,z])}}
+  if(out.length)seg.shift();out=out.concat(seg);var last=out[out.length-1];at={x:last[0],y:last[1],z:last[2]}}
  return out.length>=2?out.slice(0,RMAX):null}
-/* to = {x, y (or null), z} or null to hide; via = [[x, z]...] points to pass on the way (hint waypoints), or null */
-M3.setRoute=function(from,to,via){if(!routeG)return;if(!to||!from||!M3.ready){routeHide();RT.key='';return}
+/* to = {x, y (or null), z, lay (its walk layer, or none)} or null to hide; via = [[x, z]...] points to pass on the way (hint waypoints), or null;
+   flat = the flat map's line there (route2d), asked for when only it can tell which floor the target is on, and drawn when there is no way
+   here (Dec 2026: ladders, lifts and jumps join floors there, MAPLINK, but not in the walk mesh) */
+M3.setRoute=function(from,to,via,flat){if(!routeG)return;if(!to||!from||!M3.ready){routeHide();RT.key='';return}
  if(!RM){prepRoute();M3.routeWarm();return}var M=RM;via=via&&via.length?via:null;
- var key=Math.round(to.x)+','+Math.round(to.z)+','+(to.y==null?'-':Math.round(to.y))+(via?'|'+via.map(function(q){return Math.round(q[0])+','+Math.round(q[1])}).join(';'):''),now=Date.now(),dx=from.x-RT.fx,dz=from.z-RT.fz,mv=Math.sqrt(dx*dx+dz*dz);
+ var key=Math.round(to.x)+','+Math.round(to.z)+','+(to.y==null?'-':Math.round(to.y))+','+(to.lay==null?'':to.lay)+(via?'|'+via.map(function(q){return Math.round(q[0])+','+Math.round(q[1])}).join(';'):''),now=Date.now(),dx=from.x-RT.fx,dz=from.z-RT.fz,mv=Math.sqrt(dx*dx+dz*dz);
  if(key===RT.key&&mv<(MOBILE?20:12)&&now-RT.t<3000)return;RT.t=now;RT.fx=from.x;RT.fz=from.z;
  var pts;
  if(via){RT.key=key;RT.corr=null;pts=viaRoute(M,from,to,via);if(!pts){routeHide();return}}
  else{
- var s=pickTri(M,from.x,from.z,from.y),k=-1;if(s==null){routeHide();return}
- if(key===RT.key&&RT.corr){var ix=RT.idx.get(s);if(ix!=null)k=ix}
- if(k<0){var g=pickTri(M,to.x,to.z,to.y!=null?to.y:from.y),R=g==null?null:aStar(M,s,g);RT.key=key;if(!R){RT.corr=null;routeHide();return}
-  RT.corr=R;RT.idx=new Map();R.corr.forEach(function(t,i){RT.idx.set(t,i)});var e0=onTri(M,g,to.x,to.z);RT.to={x:e0[0],y:e0[1],z:e0[2]};k=0}
- pts=layRoute(M,funnel(M,RT.corr,k,from,RT.to));if(pts.length<2){routeHide();return}}
+ var s=pickTri(M,from.x,from.z,from.y),k=key===RT.key&&RT.corr&&s!=null?RT.idx.get(s):null,L=null;
+ if(k!=null)L=G.pull2(M.m2,M,RT.corr,k,from,RT.corr.to);
+ else{var F2=null,ly=to.lay,ty=to.y;if(key!==RT.key||!RT.flat){if(ly==null&&ty==null&&flat){F2=flat();if(F2)ly=F2.lay}if(ly!=null){var yl=yLay(ly,to.x,to.z);if(yl!=null)ty=yl}
+   var W=way3(M,s,pickTri(M,to.x,to.z,ty!=null?ty:from.y),from,to);RT.corr=W;RT.flat=!W;if(W){RT.idx=new Map();W.corr.forEach(function(t,i){RT.idx.set(t,i)});L=G.line2(M.m2,M,W,from,W.to)}}
+  RT.key=key;if(RT.flat)L=F2||flat&&flat()}   /* RT.flat: no way here to this target; not looked for again at each step */
+ if(!L||L.length<2){routeHide();return}pts=layWay(L,from.y,RT.flat?hyFlat:hy3(M))}
  routeObjs();
  var arr=RT.mesh.geometry.attributes.position.array,W2=FP?6:11,n=Math.min(pts.length,RMAX);
  for(var j=0;j<n;j++){var a=pts[Math.max(0,j-1)],b=pts[Math.min(n-1,j+1)],ex=b[0]-a[0],ez=b[2]-a[2],l=Math.sqrt(ex*ex+ez*ez)||1,nx=-ez/l*W2,nz=ex/l*W2,p=pts[j],o2=6*j;

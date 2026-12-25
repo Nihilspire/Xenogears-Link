@@ -3,7 +3,7 @@
    Inlined: Link's data files (app/www: rooms, areas, chapters, hints, hsplit, exits, doorif, plan, mapfix), the disc reader (chd.js,
    discbuild.js), Link's 3D map (three.min.js, map3d.js with map3d_editor.js inside it), the room viewer's arrival spots, spot check, room names and switch index (tools/room_viewer/data.js: run its mkdata.js
    first if exits.js changed), editor.js, and Link's own route code copied out of app/index.html (parseMap, hintParts, route2d and the
-   waypoint functions, routeBest .. routeOut), so the editor draws the app's line. Fails if any of those can't be found.
+   waypoint functions, partOf .. partHere, routeBest .. routeOut), so the editor draws the app's line. Fails if any of those can't be found.
    node tools/hint_editor/mk.js [copy to, e.g. "../Xenogears Story Hint Editor.html"] */
 const fs=require('fs'),path=require('path');
 const H=__dirname,ROOT=path.join(H,'..','..'),W=path.join(ROOT,'app','www');
@@ -14,9 +14,10 @@ const route=[
  cut('parseMap',/function parseMap\(by\)\{[\s\S]*?sy:new Float32Array\(nv\)\}\}/),
  cut('hintParts',/function hintParts\(t\)\{[^\n]*/),
  cut('route2d .. routeWay',/\/\* ROUTE ON THE FLAT MAP[\s\S]*?(?=\/\* ================= JOURNAL)/),
- cut('routeBest .. routeOut',/function routeBest\(f,done\)\{[\s\S]*?function routeOut\(f,goals\)\{[^\n]*\n[^\n]*\n/)
-].join('\n');
-for(const f of ['function route2d(','function wayChain(','function routeVia(','function routeHop(','function routeOut(','function worldOut(','function reachesWorld('])if(route.indexOf(f)<0)throw new Error('mk.js: '+f+' missing');
+ cut('partOf .. partHere',/\/\* Parts \(Dec 2026\)[\s\S]*?(?=\/\* ROUTE \(3D map\))/),
+ cut('routeBest .. routeOut',/function routeBest\(f,done,k,open\)\{[\s\S]*?function routeOut\(f,goals,k\)\{[^\n]*\n[^\n]*\n/)
+].join('\n')+'\nwindow.way2=way2;window.line2=line2;window.pull2=pull2;window.marks2=marks2;window.round2=round2;   /* map3d.js asks for them */';
+for(const f of ['function route2d(','function wayChain(','function routeVia(','function partHere(','function waysOf(','function routeHop(','function routeOut(','function worldOut(','function reachesWorld('])if(route.indexOf(f)<0)throw new Error('mk.js: '+f+' missing');
 /* the viewer's data: arrival spots (exit_check.js), spot check, room names from the FAQs, switch index */
 global.window={};eval(rd(path.join(H,'..','room_viewer','data.js')));const XD=window.XD;
 const HEX={ARR:XD.ARR||{},SPOTCHK:XD.SPOTCHK||[],FAQ:XD.FAQ||{},VIDX:XD.VIDX||{}};

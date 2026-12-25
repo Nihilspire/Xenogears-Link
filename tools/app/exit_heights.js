@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Fills the fourth number (y, the floor height) of every exit in app/www/exits.js that has none, for the 3D map's doors.
 // The level comes from the game: the way back from the exit's destination puts the party on an entrance-table spot in this room,
-// with its walk layer. y is the floor of that layer under the exit (or, when the exit point is off the walk mesh, under the arrival
-// spot). Exits with no way back known use the floor under them when every level there agrees within 40 units; otherwise they are left
-// for the app's fallback (the floor nearest the party). Exits already holding a y (placed in the room viewer) are kept.
+// with its walk layer. y is the floor of that layer under the exit, or under the arrival spot when the exit point is off the walk mesh, or
+// when only another layer has floor there, more than 100 units off (a roof over the doorstep). Exits with no way back known use the floor
+// under them when every level there agrees within 40 units; otherwise they are left for the app's fallback (the floor nearest
+// the party). Exits already holding a y (placed in the room viewer) are kept.
 // node tools/app/exit_heights.js [--dry]
 const H=require('./harness.js'),fs=require('fs');const W=__dirname+'/../../app/www/';global.window=global;
 eval(fs.readFileSync(W+'exits.js','utf8'));
@@ -30,6 +31,7 @@ function floorsAt(WL,x,z,only){const out=[];WL.L.forEach((L,l)=>{if(only!=null&&
    const ya=floorsAt(WL,s.x,s.z,s.layer).concat(floorsAt(WL,s.x,s.z));const ref=ya.length?ya[0]:null;
    const here=floorsAt(WL,x,z,s.layer);const pool=here.length?here:all;
    if(ref!=null&&pool.length)y=pool.reduce((b,v)=>Math.abs(v-ref)<Math.abs(b-ref)?v:b);else if(ref!=null)y=ref;else if(pool.length)y=pool[0];
+   if(ref!=null&&!here.length&&Math.abs(y-ref)>100)y=ref;   /* only a roof or a beam is over the doorstep, not the floor the door is on */
    if(y!=null){if(!had)st.arrival++;if(bd>400&&all.length>1&&Math.max(...all)-Math.min(...all)>40)far.push([+B,i,A,x,z,Math.round(bd)])}}
   else if(all.length&&Math.max(...all)-Math.min(...all)<=40){y=all[0];if(!had)st.single++}
   if(had){st.kept++;return}if(y==null){st.left++;noY.push([+B,i,A,x,z]);return}ex[3]=Math.round(y)})}

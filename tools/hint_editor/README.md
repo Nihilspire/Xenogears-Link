@@ -36,7 +36,17 @@ Edits are also kept in the browser (localStorage) until exported or cleared. The
     node tools/hint_editor/check_syntax.js
     python3 tools/hint_editor/test_editor.py [shots dir]                    # headless, with the disc (XG_DISC or ~/xgtmp/retail.bin)
 
-`mk.js` copies `parseMap`, `hintParts`, `route2d` with the waypoint functions, and `routeBest` .. `routeOut` out of `app/index.html`,
-and stops if it can't find them. Rebuild after any change to those, to `map3d.js`, or to the data files. The test needs WebGL in
+`mk.js` copies `parseMap`, `hintParts`, `route2d` with the waypoint functions, `partOf` .. `partHere`, and `routeBest` .. `routeOut` out
+of `app/index.html`, and stops if it can't find them. Rebuild after any change to those, to `map3d.js`, or to the data files. The test needs WebGL in
 headless Chromium; it launches it with SwiftShader, as Xenogears Dual's `maps3d_test.py` does. The arrival spots, spot check, FAQ room
 names and switch index come from the Room Viewer's `data.js`: run its `mkdata.js` first when `exits.js` has changed.
+
+## After changing hints or doors
+    node tools/app/mkways.js [maps folder]            # which part of a room each door and spot is on, lifts and ladders -> mapfix.js
+    node tools/app/hint_check.js [--maps folder]      # walks every hint, page by page, with Link's own code
+
+`mkways.js` puts what the floor maps don't show into `app/www/mapfix.js`: the lifts, ladders, jumps and drops set by hand in
+`ways_src.js`, and which rooms are several places the party can't walk between. `hint_check.js` takes a pretend party through every
+hint: the pages must come up in order, and each must have a way to it by doors, the world map, or a scene of the game's
+(`hint_moves.json` lists those). The maps folder is `app/www/maps`, which Link's build makes from the disc, or `assets/www/maps` of a
+built app; with it, `hint_check.js` also walks each line on the room's floor.

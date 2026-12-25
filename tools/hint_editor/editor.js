@@ -20,11 +20,12 @@ function roomName(f){if(f===-1)return 'World map';return ROOMS[f]||FAQ[f]||('Roo
 function roomLabel(f){if(f==null)return '?';if(f<0)return 'World map';var a=areaOf(f),n=roomName(f);return (a&&n.indexOf(a)<0?a+': ':'')+n+' ('+f+')'}
 function chapterOf(s){var c='';CHAPTERS.forEach(function(x){if(s>=x[0])c=x[1]});return c}
 
-/* ---------- Link's own code, copied from app/index.html by mk.js: parseMap, hintParts, route2d, wayChain, routeVia, routeBest,
-   routeHop, worldOut, reachesWorld, routeOut. The few app things it touches are stood in for here. ---------- */
+/* ---------- Link's own code, copied from app/index.html by mk.js: parseMap, hintParts, route2d, wayChain, routeVia, partOf .. partHere,
+   routeBest, routeHop, worldOut, reachesWorld, routeOut. The few app things it touches are stood in for here. ---------- */
 var exitTap=null,exitTapF=null;function hintNext(){return null}
 function hwStage(){}
-function playerLayer(){return null}
+function playerLayer(){var p=S.party[S.view];return p&&p.lay!=null?p.lay:null}   /* known where the party stands at a door or spot whose walk layer mapfix.js knows */
+function mapLoad(f){return roomMesh(f)}
 /*LINK_ROUTE*/
 
 /* ---------- state ---------- */
@@ -69,26 +70,28 @@ function textOf(note){return note&&note.charAt(0)==='?'?note.slice(1):note||''}
 function checkedOf(note){return !!note&&note.charAt(0)!=='?'}
 /* where the line toward page i starts: the page before, or for page 1 the last page of the hint before */
 function startRoom(k,i){var P=pages(k);if(i>0)return P[i-1][0];var pk=prevKey(k),pp=pk?pages(pk):[];return pp.length?pp[pp.length-1][0]:null}
-/* rooms from a to b through doors as the app finds them (routeHop, else the way out to the world map); gap: where it can't go on */
+/* rooms from a to b through doors as the app finds them (routeBest from part to part, else the way out to the world map); gap: where it can't go on */
 function chain(a,b){if(b==null)return {rooms:[],gap:false};if(a==null||a===b)return {rooms:[b],gap:false};
  /* from the world map: fine when the room can be walked into from it (the app's own test) */
  if(a===-1)return worldOut(b)||reachesWorld(b)?{rooms:[-1,b],gap:false}:{rooms:[-1,b],gap:true,at:0};
- var out=[a],r=a,seen={};seen[a]=1;
- for(var i=0;i<40;i++){var h=b<0?null:routeHop(r,b);if(h==null)h=routeOut(r,[b]);if(h==null)return {rooms:out.concat([b]),gap:true,at:out.length-1};
+ var out=[a],r=a,k=null,seen={},is=function(x){return x===b};seen[a]=1;
+ for(var i=0;i<40;i++){var h=b<0?null:routeBest(r,is,k);if(h==null)h=routeOut(r,[b],k);if(h==null)return {rooms:out.concat([b]),gap:true,at:out.length-1};
   if(h===-1){out.push(-1);if(b!==-1)out.push(b);return {rooms:out,gap:false}}
-  if(seen[h])return {rooms:out.concat([b]),gap:true,at:out.length-1};seen[h]=1;out.push(h);r=h;if(h===b)return {rooms:out,gap:false}}
+  if(seen[h])return {rooms:out.concat([b]),gap:true,at:out.length-1};seen[h]=1;r=h&1023;k=h>>10;if(out[out.length-1]!==r)out.push(r);if(r===b)return {rooms:out,gap:false}}
  return {rooms:out.concat([b]),gap:true,at:out.length-1}}
 /* the pages with no way through doors from the page before (works without the disc). Page 1 isn't counted: it starts from where the
    hint before ended, often a scene room with no doors, so a gap there is a guess, shown only as a note */
 var PROB={};
 function problems(k){if(PROB[k])return PROB[k];var P=pages(k),o=[];P.forEach(function(p,i){if(i&&chain(startRoom(k,i),p[0]).gap)o.push(i)});return PROB[k]=o}
 /* where the line in room f heads for page i (the app's routeTo for the page last read): the page's spot nearest the party in its own
-   room, else the door toward its room */
-function lineTarget(k,i,f,p){var P=pages(k);if(!P.length)return null;var hr=P[Math.min(i,P.length-1)],to=hr[0];
- if(to===f){if(!hr[1].length)return null;var b=null,bd=1e18;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});return {x:b[0],z:b[1],y:null,kind:'spot'}}
- var hop=to<0?null:routeHop(f,to);if(hop==null)hop=routeOut(f,[to]);if(hop==null)return null;
- var be=null,bd2=1e18;(EXITS[f]||[]).forEach(function(e){if(e[2]!==hop||e[0]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd2){bd2=d;be=e}});
- return be?{x:be[0],z:be[1],y:be[3]==null?null:be[3],kind:'door',dest:hop}:null}   /* y: the door's height when exits.js has one (the 3D line ends there) */
+   room; with no spot there, on to the page after it; else the door toward its room. next: the page it heads for when that isn't page i */
+function lineTarget(k,i,f,p){var P=pages(k);if(!P.length)return null;var pg=Math.min(i,P.length-1),hr=P[pg],to=hr[0],pt=partHere(f,p),q1=pg;
+ if(to===f&&!hr[1].length){q1=pg+1;while(q1<P.length&&P[q1][0]===f&&!P[q1][1].length)q1++;if(q1>=P.length)return null;hr=P[q1];to=hr[0]}
+ var next=q1!==pg?q1:null,SP=hr[1];
+ function near(L,door){var b=null,bd=1e18;L.forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});if(!b)return null;var o=partOf(f,b[0],b[1],door?b[2]:null);return {x:b[0],z:b[1],y:door&&b[3]!=null?b[3]:null,lay:o&&o[5],kind:door?'door':'spot',dest:door?b[2]:null,next:next}}
+ if(to===f){var S1=SP.filter(function(q){return spotIn(f,q,pt)});if(S1.length)return near(S1,false)}
+ var hop=to<0?null:routeBest(f,function(r,j){return r===to&&(!SP.length||SP.some(function(q){return spotIn(r,q,j)}))},pt);if(hop==null)hop=routeOut(f,[to],pt);if(hop==null)return null;
+ return near(waysOf(f).filter(function(e){return e[0]!=null&&doorStep(f,e)===hop&&doorIn(f,e,pt)}),true)}   /* y: the door's height when exits.js has one (the 3D line ends there) */
 function wayOf(k,f){var w=cur(k).way;return (w&&w[f])||[]}
 function hasWay(k){var w=cur(k).way;return Object.keys(w||{}).some(function(r){return w[r]&&w[r].length})}
 
@@ -116,10 +119,20 @@ function openDisc(file){if(!file)return;$('discNote').textContent='Reading '+fil
   .catch(function(e){S.disc=null;$('discNote').textContent='No disc open';toast(String(e&&e.message||e),true)})}
 
 /* ---------- the view: which room, where the party is ---------- */
-/* the party's place in room f coming in from room fr: the game's arrival spot, else the door back, else the room's middle (a guess) */
-function arrival(f,fr){var A=ARR[f]&&fr!=null&&ARR[f][fr];if(A&&A.length)return {x:A[0][0],z:A[0][1]};
- var e=(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null})[0];if(e)return {x:e[0],z:e[1]};
- var m=roomMesh(f);if(m&&m.box)return {x:Math.round((m.box[0]+m.box[1])/2),z:Math.round((m.box[2]+m.box[3])/2),guess:!m};
+/* the green spot of the page before the one shown (or of the last page of the hint before) when that is in room f too, else null */
+function spotBefore(f){var k=S.k,i=S.pg,P;if(k==null)return null;for(P=pages(k);;){if(--i<0){k=prevKey(k);P=k?pages(k):[];i=P.length-1;if(i<0)return null}if(P[i][0]!==f)return null;if(P[i][1].length)return P[i][1][0]}}
+/* the walk layer of door or spot q (to: the room it leads to, null for a spot), where mapfix.js has it, else null */
+function layAt(f,q,to){var o=partOf(f,q[0],q[1],to);return o&&o[5]!=null?o[5]:null}
+/* the walkable place nearest to (x, z) in room f, whose floor is m: [x, z, how far off]; big: on its biggest piece of floor with a door only */
+function floorNear(m,f,x,z,big){var G=floor2(m,f),A={},D={},w=null,b=null,i,q;
+ if(big){(EXITS[f]||[]).forEach(function(e){if(e[0]!=null&&(q=pick2(m,G,e[0],e[1],null,null,130))!=null)D[G.co[q]]=1});for(i=0;i<m.nt;i++)if(G.ok[i]){var u=m.tr[i*3],v=m.tr[i*3+1],h=m.tr[i*3+2];A[G.co[i]]=(A[G.co[i]]||0)+Math.abs((m.vx[v]-m.vx[u])*(m.vz[h]-m.vz[u])-(m.vx[h]-m.vx[u])*(m.vz[v]-m.vz[u]))}for(i in A)if(w==null||(D[i]||0)>(D[w]||0)||D[i]===D[w]&&A[i]>A[w])w=+i}
+ for(i=0;i<m.nt;i++){if(!G.ok[i]||w!=null&&G.co[i]!==w)continue;if(inTri2(m,i,x,z))return [x,z,0];q=triNear2(m,i,x,z);if(!b||q[2]<b[2])b=[q[0]+(G.cx[i]-q[0])/9,q[1]+(G.cz[i]-q[1])/9,q[2]]}return b||[x,z,1e9]}
+/* the party's place in room f coming in from room fr: the game's arrival spot, else the door back (an arrival spot with no floor by it is a
+   scene's). In the room the way starts in: the green spot of the page before. Else near the room's middle (a guess) */
+function arrival(f,fr){var m=roomMesh(f),q=fr==null||fr===f?spotBefore(f):null,d;if(q)return {x:q[0],z:q[1],lay:layAt(f,q,null)};
+ q=(ARR[f]&&fr!=null&&ARR[f][fr]||[]).filter(function(a){return !m||floorNear(m,f,a[0],a[1])[2]<130})[0]||(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null})[0];
+ if(q){d=(EXITS[f]||[]).filter(function(e){return e[2]===fr&&e[0]!=null&&Math.hypot(e[0]-q[0],e[1]-q[1])<250}).map(function(e){return layAt(f,e,fr)});return {x:q[0],z:q[1],guess:!m,lay:d.length&&d.every(function(v){return v===d[0]})?d[0]:null}}
+ if(m&&m.box){q=floorNear(m,f,(m.box[0]+m.box[1])/2,(m.box[2]+m.box[3])/2,true);return {x:Math.round(q[0]),z:Math.round(q[1]),guess:false}}
  if(PLAN[f])return {x:Math.round(PLAN[f][0]),z:Math.round(PLAN[f][1]),guess:true};return {x:0,z:0,guess:true}}
 function curChain(){if(S.k==null)return {rooms:[],gap:false};var P=pages(S.k);if(!P.length)return {rooms:[],gap:false};var i=Math.min(S.pg,P.length-1);return chain(startRoom(S.k,i),P[i][0])}
 function enterView(f,keepParty){S.view=f;S.sel=null;closePop();if(f!=null&&f>=0){var ch=curChain().rooms,ix=ch.indexOf(f);if(ix>0)S.from=ch[ix-1];
@@ -176,8 +189,8 @@ var ALL=function(){return true};
 function computeLine(){LINE=null;var f=S.view;if(S.k==null||f==null||f<0)return null;var p=S.party[f];if(!p)return null;
  var P=pages(S.k),hr=P[Math.min(S.pg,P.length-1)],tg=lineTarget(S.k,S.pg,f,p),W=wayOf(S.k,f),m=roomMesh(f),pts=null,why='',straight=[];
  if(W.length){var ch=wayChain(W,p,tg);if(m){pts=routeVia(m,f,15,ALL,p,ch);var at=p;ch.forEach(function(q,i){if(!route2d(m,f,15,ALL,at,{x:q[0],z:q[1]},null))straight.push(i);at={x:q[0],z:q[1]}})}else pts=[[p.x,p.z]].concat(ch)}
- else if(tg){if(m){pts=route2d(m,f,15,ALL,p,tg,null);if(!pts)why='The floor route from the party to the '+(tg.kind==='spot'?'green spot':'door')+' can\'t be found, so Link draws no line here. Add waypoints (W).'}else pts=[[p.x,p.z],[tg.x,tg.z]]}
- else why=!hr?'This hint has no pages.':hr[0]===f?'This page has no green spot, so Link draws no line in its own room. Add one (S).':'No door in this room leads toward '+roomLabel(hr[0])+', so Link draws no line. Add waypoints (W) to point the way.';
+ else if(tg){if(m){pts=route2d(m,f,15,ALL,p,tg);if(!pts)why='The floor route from the party to the '+(tg.kind==='spot'?'green spot':'door')+' can\'t be found, so Link draws no line here. Add waypoints (W).'}else pts=[[p.x,p.z],[tg.x,tg.z]]}
+ else why=!hr?'This hint has no pages.':hr[0]===f?(S.pg<P.length-1&&!hr[1].length?'This page has no green spot, and no door in this room leads toward the page after it, so Link draws no line. Add a spot (S) or a door.':'This page has no green spot, so Link draws no line in its own room. Add one (S).'):'No door in this room leads toward '+roomLabel(hr[0])+', so Link draws no line. Add waypoints (W) to point the way.';
  LINE={pts:pts,tg:tg,ok:!!(pts&&pts.length>1),why:why,straight:straight,ways:W.length,mesh:!!m};return LINE}
 function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=[];var f=S.view,ls=$('lstate');ls.textContent='';ls.className='lstate';
  if(C3&&!(S.d3&&S.k!=null&&f!=null&&f>=0&&m3ok()))C3.style.display='none';
@@ -193,7 +206,7 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=
  if(d3){var p0=S.party[f],T3=target3(f);PY=py3(f);M3.follow(f);M3.firstPerson(false);
   /* the line as the app sets it in 3D (index.html drawMap): to the target, through the hint's waypoints in this room */
   var tg3=p0?lineTarget(S.k,S.pg,f,p0):null,W3=wayOf(S.k,f),ch3=p0&&W3.length?wayChain(W3,p0,tg3):null;if(ch3&&!ch3.length)ch3=null;
-  if(!p0||(!tg3&&!ch3))M3.routeWarm();else{var l3=ch3&&ch3[ch3.length-1];M3.setRoute({x:p0.x,y:PY,z:p0.z},ch3?{x:l3[0],z:l3[1],y:tg3?tg3.y:null}:tg3,ch3?ch3.slice(0,-1):null)}
+  if(!p0||(!tg3&&!ch3))M3.routeWarm();else{var l3=ch3&&ch3[ch3.length-1];M3.setRoute({x:p0.x,y:PY,z:p0.z},ch3?{x:l3[0],z:l3[1],y:tg3?tg3.y:null}:tg3,ch3?ch3.slice(0,-1):null,function(){return m&&tg3&&!ch3?route2d(m,f,15,ALL,p0,tg3):null})}
   M3.draw(CW,CH,{x:T3.x,y:M3.yAt(T3.x,T3.z,PY),z:T3.z},FW[r])}
  /* where a point goes on the canvas: the flat map, or in 3D on its own height (y) or the floor under it nearest the party's height;
     null behind the camera. A point whose floor is more than Fei's height above the party (the app leaves those out) is still drawn
@@ -238,7 +251,7 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=
  var pp=S.party[f],s2=pp?PJ(pp.x,pp.z,d3?PY:null):null;if(s2){g.beginPath();g.arc(s2[0],s2[1],7*DPR,0,6.2832);g.fillStyle='#ff9a3c';g.fill();g.strokeStyle='#100808';g.lineWidth=2*DPR;g.stroke();
   g.fillStyle='#100808';g.font='700 '+(9*DPR)+'px "IBM Plex Mono",monospace';g.textAlign='center';g.fillText('P',s2[0],s2[1]+3*DPR);PTS.push({t:'party',sx:s2[0],sy:s2[1]})}
  /* what the line does */
- var toWhat=L?'to the '+(L.tg?(L.tg.kind==='spot'?'green spot':'door to '+(L.tg.dest<0?'the world map':roomName(L.tg.dest))):'last waypoint')+(L.ways?' through '+L.ways+' waypoint'+(L.ways>1?'s':''):''):'';
+ var toWhat=L?'to the '+(L.tg?(L.tg.kind==='spot'?'green spot':(L.tg.dest===f?'way on in this room (a lift or a jump)':'door to '+(L.tg.dest<0?'the world map':roomName(L.tg.dest)))+(L.tg.next!=null?', toward page '+(L.tg.next+1):'')):'last waypoint')+(L.ways?' through '+L.ways+' waypoint'+(L.ways>1?'s':''):''):'';
  /* in 3D the line is the app's 3D one (map3d.js's own floor route), which can differ from the flat map's */
  if(L&&d3){if(!M3.routeReady()){ls.textContent='3D line: working out the floor...'}else if(M3.routeOn()){ls.textContent='3D line: '+toWhat;ls.className='lstate good'}else{ls.textContent='No line in 3D'+(L.why?': '+L.why:'');ls.className='lstate bad'}}
  else if(L){if(L.ok){ls.textContent=(L.mesh?'Line: ':'Line (straight: open the disc for the floor route): ')+toWhat+(L.straight.length?' · '+L.straight.length+' leg'+(L.straight.length>1?'s':'')+' straight (no floor route)':'');ls.className='lstate good'}

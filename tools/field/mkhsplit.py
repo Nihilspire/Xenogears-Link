@@ -21,10 +21,13 @@ S={
  42: [[[F(0x8006F0E6,0x0001)],[0],[0]]],                            # in the desert: "I'd better follow them"
  52: [[[F(0x8006F024,0x0008)],[0,1],[0,1]],                        # Grand Hall sand sensor off
       [[F(0x8006F024,0x0010)],[0,2],[0,2]]],                        # Waterfall Grotto sand sensor off
- 63: [[[F(0x8006F068,0x0008)],[0],[0]],                             # tried the waterway grate (no key)
-      [[F(0x8006F068,0x2000),F(0x8006F06C,0x0002)],[1],[1]]],       # signed up at the castle booth
+ 56: [[[F(0x8006F126,0x1000)],[0,1],[0,1]]],                        # Maison has shown the way to the planning room
+ 57: [[[F(0x8006F126,0x1000)],[0,1],[0,1]]],
+ # Dec 2026: 63's and the second of 81 had the distance from B counted twice (0x82 as 0x104, 0x84 as 0x108, 0x10E as 0x21C), so they never fired
+ 63: [[[F(0x8006EFE6,0x0008)],[0],[0]],                             # tried the waterway grate (no key)
+      [[F(0x8006EFE6,0x2000),F(0x8006EFE8,0x0002)],[1],[1]]],       # signed up at the castle booth
  81: [[[F(0x8006F160,0x0010)],[0,1],[0,1]],                         # Sigurd on the command bridge
-      [[F(0x8006F180,0x8000)],[0,1,2],[0,1,2]]],                    # reached Nisan's secret dock
+      [[F(0x8006F072,0x8000)],[0,1,2],[0,1,2]]],                    # reached Nisan's secret dock
  114:[[[F(0x8006F164,0x0001)],[],[],'?In the Sewer Entrance, look at the murder sites (the writing in blood) and take the Kislev Map from the chest. Go down to Sewers 2: talk to the Catless Rat Sweeper robot, then check it again for the Sewer Keys. Go through the red doors into Sewers 1 and talk to Gramps. Head east and open the Sewage Treatment Plant by the waterfall with the keys. Take the Bell Amulet from the chest (an Ether Veiler sits up on the pipes). Ring the bell at the slimy drain with no murder site near it, at the north end of Sewers 1, and beat Redrum (bring Zetasols for Murder).',
        [[239, [[1187, 606]]], [241, [[-1468, 1055]]], [240, [[-40, 180]]], [240, [[1890, 1342]]], [242, [[0, -137]]], [240, [[54, 2377]]]]],
       [[F(0x8006F166,0x8000)],[],[],'?Go back to the sewer entrance.',[[239,[]]]]],
@@ -37,7 +40,7 @@ S={
       [[F(0x8006F0B2,0x0010)],[0,1,2,3],[0,1,2,3]],                 # manual scan run on the sealed door
       [[F(0x8006F0B2,0x0004),F(0x8006F0B2,0x0008)],[0,1,2,3,4],[0,1,2,3,4]]],   # emergency level reset
  # after the last story step (350, Deus; Dec 14 2026): room 706's two columns of light, var 0x0E6 bits 5 and 3 (actors 38 and 31)
- 351:[[[F(0x8006F04A,0x0020)],[0,1,2],[0,1,2]]],                     # east light lit -> the north light
+ 351:[[[F(0x8006F04A,0x0020)],[0,1,2,3],[0,1,2,3]]],                 # east light lit -> the north light
  352:[[[F(0x8006F04A,0x0008)],[0,1,2],[0,1,2]]],                     # north light lit -> the gate
 }
 out={}

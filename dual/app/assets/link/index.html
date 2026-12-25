@@ -174,7 +174,7 @@ html.panelonly #railBtn svg{width:12rem;height:12rem}
 <script src="marks.js"></script>
 <script src="shops.js"></script>
 <script src="hsplit.js"></script><script src="hints.js"></script>
-<script src="exits.js"></script>
+<script src="exits.js"></script><script src="doorif.js"></script>
 <script src="mapfix.js"></script>
 <script src="rooms.js"></script>
 <script src="font.js"></script>
@@ -596,7 +596,7 @@ function plan(set){tick++;var key=u32(A.SIG)+'/'+u16(A.FIELD);
   return}
  fullKey=key;
  if(snapOn()){want(set,A.STORY,0x404);want(set,A.PTIME,4);want(set,A.GOLD,4);want(set,A.PARTY,3)}
- if(CFG.boss&&!bossDone&&inBattle())want(set,A.FORM,0x210);want(set,A.MODE,4);if(u32(A.SIG)===7){want(set,A.BTLP-0x48,0x58);want(set,A.BTLE-0x48,0x58);want(set,A.BTLIX,8)}want(set,A.CLK_S,0x74);want(set,A.SIG,4);want(set,A.GOLD,16);want(set,A.STORY,2);want(set,A.RIDE,3);if(CFG.hint)hintFlagWant(set);want(set,A.PARTY-4,7);want(set,A.FIELD,2);
+ if(CFG.boss&&!bossDone&&inBattle())want(set,A.FORM,0x210);want(set,A.MODE,4);if(u32(A.SIG)===7){want(set,A.BTLP-0x48,0x58);want(set,A.BTLE-0x48,0x58);want(set,A.BTLIX,8)}want(set,A.CLK_S,0x74);want(set,A.SIG,4);want(set,A.GOLD,16);want(set,A.STORY,2);want(set,A.RIDE,3);if(CFG.hint){hintFlagWant(set);doorWant(set)}want(set,A.PARTY-4,7);want(set,A.FIELD,2);
  if(Date.now()-namesAt>3000||!rd(A.NAMES,620)){namesAt=Date.now();want(set,A.NAMES,620)}
  if(inBattle()){want(set,A.BACT,44);for(var ba=0;ba<11;ba++){var bap=ptr(u32(A.BACT+4*ba));if(bap!=null){want(set,bap+0xAC,4);want(set,bap+0x3C,4);want(set,bap+4,4)}}want(set,A.BSLOT,11*BREC);want(set,A.BPID,3);want(set,A.BLIVE,11);want(set,A.BGONE,11);want(set,A.BTURN,1);want(set,A.BFORM,0x20);if(CFG.turns)want(set,A.BTIME,22);var bp=rd(A.BPID,3)||[];for(var bi=0;bi<3;bi++)if(bp[bi]!=null&&bp[bi]<=10){want(set,A.SKILL+bp[bi]*0x20,0x20);want(set,A.CHAR+bp[bi]*REC,REC)}}
  else{var p=rd(A.PARTY,3)||[];for(var i=0;i<3;i++){var id=p[i];if(id==null||id>10)continue;want(set,A.CHAR+id*REC,REC);want(set,A.SKILL+id*0x20,0x20);var g=u8(A.CHAR+id*REC+0xA0);if(g!=null&&g<20)want(set,A.GEAR+g*REC,REC)}
@@ -1488,7 +1488,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  /* icon places: flat map, or with 3D on the room drawn in 3D and each spot put on the floor under it nearest the party's height */
  var py3=pr?pr.y:0,PJ={};
  if(on3){if(M3.fitKey!==f+'/'+lvis+'/'+fc){M3.fitKey=f+'/'+lvis+'/'+fc;var fxs=[],fzs=[];for(i=0;i<m.nv;i++)if(m.wk[i]&&(fc<0||m.cv[i]===fc)){fxs.push(m.vx[i]);fzs.push(m.vz[i])}M3.fit(fxs,fzs)}
-  hwStage('map 3D');M3.follow(f);M3.firstPerson(map3eye);M3.smooth=CFG.smooth;M3.sky=CFG.sky;hwStage('route 3D');var rtg=CFG.route&&p?routeTo(f,p):null;hwStage('map 3D draw');if(CFG.route&&!rtg)M3.routeWarm();else M3.setRoute(CFG.route&&p&&pr?{x:p.x,y:pr.y,z:p.z}:null,rtg);if(map3eye){var lv3=liveVars();if(lv3)M3.peopleSetup(u16(A.STORY)|0,lv3);M3.people(livePeople())}M3.draw(W,H,p&&pr?{x:p.x,y:pr.y,z:p.z}:null,[fx,fz]);
+  hwStage('map 3D');M3.follow(f);M3.firstPerson(map3eye);M3.smooth=CFG.smooth;M3.sky=CFG.sky;hwStage('route 3D');var rtg=CFG.route&&p?routeTo(f,p):null,wy3=CFG.route&&p?routeWay(f,p,rtg):null,wl3=wy3&&wy3[wy3.length-1];hwStage('map 3D draw');if(CFG.route&&!rtg&&!wy3)M3.routeWarm();else M3.setRoute(CFG.route&&p&&pr?{x:p.x,y:pr.y,z:p.z}:null,wy3?{x:wl3[0],z:wl3[1],y:rtg?rtg.y:null}:rtg,wy3?wy3.slice(0,-1):null,function(){return rtg&&!wy3?route2d(m,f,lvis,shown,p,rtg):null});if(map3eye){var lv3=liveVars();if(lv3)M3.peopleSetup(u16(A.STORY)|0,lv3);M3.people(livePeople())}M3.draw(W,H,p&&pr?{x:p.x,y:pr.y,z:p.z}:null,[fx,fz]);
   /* the map's own outline, each edge on its triangle's walk layer; edges on a floor above the cut are left out */
   var OY={};g.beginPath();if(!M3.isFP())for(i=0;i<m.nt;i++){var e3=(m.fl[i]>>2)&7;if(!e3||!shown(i))continue;var ly=(m.fl[i]>>5)&3;
    for(var k3=0;k3<3;k3++)if(e3>>k3&1){var q3=m.tr[i*3+k3],r3=m.tr[i*3+(k3+1)%3],A3=OY[q3+'/'+ly]||(OY[q3+'/'+ly]=oyP(m.vx[q3],m.vz[q3],ly)),B3=OY[r3+'/'+ly]||(OY[r3+'/'+ly]=oyP(m.vx[r3],m.vz[r3],ly));
@@ -1524,7 +1524,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
    else{g.fillStyle='#100808';g.fillRect(tx-q-dpr,ty-q*.8-dpr,q*2+2*dpr,q*1.6+2*dpr);g.fillStyle='#ffd23c';g.fillRect(tx-q,ty-q*.8,q*2,q*1.6);g.fillStyle='#8a5a10';g.fillRect(tx-q,ty-dpr*.5,q*2,dpr)}});
  /* exits as small doors (cv._ex keeps their screen places for taps), the tapped one labelled; the way in as a red arrow */
  var exl=roomExits(f);cv._ex=[];   /* in 3D (1.99.0.4) the doors stand at their own height when exits.js gives one (placed in the room viewer), else on the floor nearest the party; the 3D view no longer clips upper levels, so every door with a height is drawn */
- function EP(e){return YP(e[0],e[1],e[3])}
+ function EP(e){var q=on3?partOf(f,e[0],e[1],e[2][0]):null,y=q&&q[5]!=null?M3.yLay(q[5],e[0],e[1]):null;return YP(e[0],e[1],y!=null?y:e[3])}   /* on the walk layer mapfix.js puts it on, where it does (Dec 2026: some heights are those of the roof over the door) */
  exl.forEach(function(e,i){var pq=EP(e),ex=pq[0],ey=pq[1],q=3.4*dpr;cv._ex.push([ex,ey]);if(ex<-1e4)return;
    g.fillStyle='#100808';g.fillRect(ex-q-dpr,ey-q*1.3-dpr,2*q+2*dpr,2.6*q+2*dpr);g.fillStyle='#e8d8a8';g.fillRect(ex-q,ey-q*1.3,2*q,2.6*q);g.fillStyle='#8c7352';g.fillRect(ex-q+dpr,ey-q*1.3+dpr,2*q-2*dpr,2.6*q-2*dpr);g.fillStyle='#ffd23c';g.fillRect(ex+q*.2,ey-dpr*.5,dpr*1.2,dpr*1.2)});
  if(exitTap!=null&&exitTapF!==f)exitTap=null;
@@ -1533,7 +1533,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  if(!on3&&CFG.exits&&entry&&entry.f===f&&entry.d){var ax=SX(entry.x,entry.z),ay=SY(entry.x,entry.z),ed=DIR(entry.x,entry.z,entry.d[0],entry.d[1]),dx=ed[0],dy=ed[1],l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;var L=7*dpr,Wd=4.5*dpr;
    g.beginPath();g.moveTo(ax+dx*L,ay+dy*L);g.lineTo(ax-dy*Wd,ay+dx*Wd);g.lineTo(ax-dx*L*.3,ay-dy*L*.3);g.lineTo(ax+dy*Wd,ay-dx*Wd);g.closePath();g.fillStyle='#e33';g.fill();g.strokeStyle='#fff';g.lineWidth=dpr;g.stroke()}
  /* v1.99.0.15: the guide line on the flat map too, walked over this map's own triangles (route2d) */
- if(!on3&&CFG.route&&p){var rt2=routeTo(f,p),L2=rt2?route2d(m,f,lvis,shown,p,rt2):null;if(L2&&L2.length>1){g.beginPath();L2.forEach(function(q,j){var sq=PP(q[0],q[1]);if(j)g.lineTo(sq[0],sq[1]);else g.moveTo(sq[0],sq[1])});
+ if(!on3&&CFG.route&&p){var rt2=routeTo(f,p),wy2=routeWay(f,p,rt2),L2=wy2?routeVia(m,f,lvis,shown,p,wy2):rt2?route2d(m,f,lvis,shown,p,rt2):null;if(L2&&L2.length>1){g.beginPath();L2.forEach(function(q,j){var sq=PP(q[0],q[1]);if(j)g.lineTo(sq[0],sq[1]);else g.moveTo(sq[0],sq[1])});
    g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(16,8,8,.55)';g.lineWidth=5*dpr;g.stroke();g.strokeStyle='rgba(85,255,102,.85)';g.lineWidth=2.6*dpr;g.stroke();
    var le=PP(L2[L2.length-1][0],L2[L2.length-1][1]);g.beginPath();g.arc(le[0],le[1],2.6*dpr,0,6.2832);g.fillStyle='#5f5';g.fill()}}
  /* the story hint's spot, when this is the room the next step is set in: a green ring */
@@ -1541,54 +1541,198 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  if(p&&!(on3&&M3.isFP())){var mp=on3?M3.project(p.x,py3,p.z,W,H):PP(p.x,p.z);marker(g,mp[0],mp[1],heading?DIR(p.x,p.z,heading[0],heading[1]):null,dpr)}}
 /* ROUTE ON THE FLAT MAP (v1.99.0.15): the same idea as the 3D line (map3d.js) on the map's own triangles: walkable ones (not tone 2) on every
    walk layer (a way can pass over or under a layer the map is not showing), joined where two share an edge (by its corners' x/z, so steps between walk layers join too), A* between centroids,
-   then the funnel to pull the line tight through the shared edges. Start: the triangle under the party on its own layer if possible. */
+   then the funnel to pull the line tight through the shared edges. Start: the triangle under the party on its own layer if possible.
+   Dec 2026: the search and the funnel (way2, line2, pull2) are the 3D line's too. Pieces of floor the party goes between by a ladder, a lift, a
+   jump or a doorway are joined by MAPLINK (mapfix.js), and the line ends at the target: it goes to the place of the party's own piece of floor nearest to it, and straight on from there
+   (it ended in the middle of the triangle nearest the target, up to 350 units short, or found no way when that was another piece). */
 var R2={key:'',G:null};
-function route2d(m,f,lvis,shown,p,to){hwStage('route 2D');var key=f+'/'+lvis+'/'+m.nt;if(R2.key!==key){R2.key=key;R2.G=null}
- if(!R2.G){var n=m.nt,ok=new Uint8Array(n),cx=new Float32Array(n),cz=new Float32Array(n),adj=[],E={},i,k;
-  for(i=0;i<n;i++){adj.push([]);ok[i]=(m.fl[i]&3)!==2?1:0;var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2];cx[i]=(m.vx[a]+m.vx[b]+m.vx[c])/3;cz[i]=(m.vz[a]+m.vz[b]+m.vz[c])/3;
-   if(!ok[i])continue;for(k=0;k<3;k++){var u=m.tr[i*3+k],v=m.tr[i*3+(k+1)%3],ku=Math.round(m.vx[u])+','+Math.round(m.vz[u]),kv=Math.round(m.vx[v])+','+Math.round(m.vz[v]),ek=ku<kv?ku+'|'+kv:kv+'|'+ku;
-    (E[ek]||(E[ek]=[])).forEach(function(o){if(o[0]===i)return;adj[i].push(o[0],u,v);adj[o[0]].push(i,o[1],o[2])});E[ek].push([i,u,v])}}
-  /* seams: an edge with no neighbour that lies along an edge of a triangle just outside it (another walk layer whose corners differ,
-     e.g. the steps in Bledavik's streets): joined too. Checked with a point 3 units outside the edge's middle and a parallel edge
-     within 4 units of it, so the ground under a bridge is not joined to the bridge's side. */
-  var GC=200,grid={};for(i=0;i<n;i++){if(!ok[i])continue;var xs=[0,1,2].map(function(t){return m.vx[m.tr[i*3+t]]}),zs=[0,1,2].map(function(t){return m.vz[m.tr[i*3+t]]});
-   for(var gx=Math.floor(Math.min.apply(0,xs)/GC);gx<=Math.floor(Math.max.apply(0,xs)/GC);gx++)for(var gz=Math.floor(Math.min.apply(0,zs)/GC);gz<=Math.floor(Math.max.apply(0,zs)/GC);gz++)(grid[gx+','+gz]||(grid[gx+','+gz]=[])).push(i)}
-  var linked={};function inT(t,x,z){var a=m.tr[t*3],b=m.tr[t*3+1],c=m.tr[t*3+2],ax=m.vx[a],az=m.vz[a],bx=m.vx[b],bz=m.vz[b],qx=m.vx[c],qz=m.vz[c],d=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);if(!d)return false;
-   var A=((bz-qz)*(x-qx)+(qx-bx)*(z-qz))/d,B=((qz-az)*(x-qx)+(ax-qx)*(z-qz))/d;return A>=-0.02&&B>=-0.02&&1-A-B>=-0.02}
-  for(var ek2 in E){if(E[ek2].length!==1)continue;var o=E[ek2][0],t0=o[0],u0=o[1],v0=o[2],ax0=m.vx[u0],az0=m.vz[u0],bx0=m.vx[v0],bz0=m.vz[v0],ex0=bx0-ax0,ez0=bz0-az0,el=Math.hypot(ex0,ez0);if(el<1)continue;
-   var mx=(ax0+bx0)/2,mz=(az0+bz0)/2,nx=-ez0/el,nz=ex0/el;if((cx[t0]-mx)*nx+(cz[t0]-mz)*nz>0){nx=-nx;nz=-nz}var qx0=mx+nx*3,qz0=mz+nz*3,L=grid[Math.floor(qx0/GC)+','+Math.floor(qz0/GC)]||[];
-   L.forEach(function(t){if(t===t0||linked[t0+'/'+t]||!inT(t,qx0,qz0))return;var hit=false;for(var k2=0;k2<3&&!hit;k2++){var p0=m.tr[t*3+k2],p1=m.tr[t*3+(k2+1)%3],fx=m.vx[p1]-m.vx[p0],fz=m.vz[p1]-m.vz[p0],fl2=Math.hypot(fx,fz);if(fl2<1)continue;
-     if(Math.abs(ex0*fz-ez0*fx)/(el*fl2)>0.05)continue;if(Math.abs((mx-m.vx[p0])*fz-(mz-m.vz[p0])*fx)/fl2<4)hit=true}
-    if(!hit)return;linked[t0+'/'+t]=linked[t+'/'+t0]=1;adj[t0].push(t,u0,v0);adj[t].push(t0,u0,v0)})}
-  R2.G={ok:ok,cx:cx,cz:cz,adj:adj}}
- var G=R2.G,pl=playerLayer();
- function inTri(i,x,z){var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2],ax=m.vx[a],az=m.vz[a],bx=m.vx[b],bz=m.vz[b],qx=m.vx[c],qz=m.vz[c],d=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);if(!d)return false;
-  var A=((bz-qz)*(x-qx)+(qx-bx)*(z-qz))/d,B=((qz-az)*(x-qx)+(ax-qx)*(z-qz))/d;return A>=-0.02&&B>=-0.02&&1-A-B>=-0.02}
- function pick(x,z,lay){var best=-1,i;for(i=0;i<m.nt;i++){if(!G.ok[i]||!inTri(i,x,z))continue;if(best<0||lay!=null&&((m.fl[i]>>5)&3)===lay)best=i}if(best>=0)return best;
-  var bd=400;for(i=0;i<m.nt;i++){if(!G.ok[i])continue;var d=Math.hypot(G.cx[i]-x,G.cz[i]-z);if(d<bd){bd=d;best=i}}return best<0?null:best}
- var s=pick(p.x,p.z,pl),tk=Math.round(to.x)+','+Math.round(to.z);if(s==null)return null;
- /* the last corridor is kept while the party stays on it (one A* per new target or detour, not per step) */
- var C=R2.C,k0=-1;if(C&&C.tk===tk&&C.key===key){k0=C.corr.indexOf(s)}
- if(k0<0){var g=pick(to.x,to.z,null);if(g==null)return null;
-  var gs={},came={},ca={},cb={},hk=[],hv=[],done={},it=0;
+/* the floor graph of room f: ok, cx, cz per triangle, adj[i] = [neighbour, corner, corner...], co = the piece of floor each is in.
+   A MAPLINK is one more triangle, with no floor of its own, between the floors at its two ends; its corners are places (lp), numbered -1, -2...
+   With a seventh number it is a drop: only from its first end to its second */
+function floor2(m,f){var key=f+'/'+m.nt;if(R2.key===key&&R2.G)return R2.G;R2.key=key;R2.C=null;
+ var n=m.nt,LK=window.MAPLINK&&MAPLINK[f]||[],N=n+LK.length,ok=new Uint8Array(N),cx=new Float32Array(N),cz=new Float32Array(N),adj=[],E={},lp=[],i,k;
+ for(i=0;i<n;i++){adj.push([]);ok[i]=(m.fl[i]&3)!==2?1:0;var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2];cx[i]=(m.vx[a]+m.vx[b]+m.vx[c])/3;cz[i]=(m.vz[a]+m.vz[b]+m.vz[c])/3;
+  var tk=ok[i]&&[a,b,c].map(function(q){return Math.round(m.vx[q])+','+Math.round(m.vz[q])}).sort().join()+'/'+(m.fl[i]&96);if(tk){if(E[tk])ok[i]=0;E[tk]=[]}   /* a second copy of a triangle (rooms 444-448) */
+  if(!ok[i])continue;for(k=0;k<3;k++){var u=m.tr[i*3+k],v=m.tr[i*3+(k+1)%3],ku=Math.round(m.vx[u])+','+Math.round(m.vz[u]),kv=Math.round(m.vx[v])+','+Math.round(m.vz[v]),ek=ku<kv?ku+'|'+kv:kv+'|'+ku,ed=((cx[i]-m.vx[u])*(m.vz[v]-m.vz[u])-(cz[i]-m.vz[u])*(m.vx[v]-m.vx[u]))/(Math.hypot(m.vx[v]-m.vx[u],m.vz[v]-m.vz[u])||1),sd=Math.abs(ed)<1.5?0:(ed>0)===(ku<kv)?1:-1;
+   (E[ek]||(E[ek]=[])).forEach(function(o){if(o[0]===i||sd&&o[3]===sd)return;adj[i].push(o[0],u,v);adj[o[0]].push(i,o[1],o[2])});E[ek].push([i,u,v,sd])}}   /* sd: the side of the edge it is on (0: a sliver along it). Two on the same side lie one over the other: no way across */
+ /* seams: an edge with no neighbour that lies along an edge of a triangle just outside it (another walk layer whose corners differ,
+    e.g. the steps in Bledavik's streets): joined too. Checked with a point 3 units outside the edge's middle and a parallel edge
+    within 4 units of it, so the ground under a bridge is not joined to the bridge's side. (Where one layer runs into the next both have the strip
+    between them, a few units apart: the triangle found may lie on the same side of the edge, see same2.) */
+ var GC=200,grid={};for(i=0;i<n;i++){if(!ok[i])continue;var xs=[0,1,2].map(function(t){return m.vx[m.tr[i*3+t]]}),zs=[0,1,2].map(function(t){return m.vz[m.tr[i*3+t]]});
+  for(var gx=Math.floor(Math.min.apply(0,xs)/GC);gx<=Math.floor(Math.max.apply(0,xs)/GC);gx++)for(var gz=Math.floor(Math.min.apply(0,zs)/GC);gz<=Math.floor(Math.max.apply(0,zs)/GC);gz++)(grid[gx+','+gz]||(grid[gx+','+gz]=[])).push(i)}
+ var linked={},mid={};
+ for(var ek2 in E){if(E[ek2].length!==1)continue;var o=E[ek2][0],t0=o[0],u0=o[1],v0=o[2],ax0=m.vx[u0],az0=m.vz[u0],bx0=m.vx[v0],bz0=m.vz[v0],ex0=bx0-ax0,ez0=bz0-az0,el=Math.hypot(ex0,ez0);if(el<1)continue;
+  var mx=(ax0+bx0)/2,mz=(az0+bz0)/2,nx=-ez0/el,nz=ex0/el;if((cx[t0]-mx)*nx+(cz[t0]-mz)*nz>0){nx=-nx;nz=-nz}var qx0=mx+nx*3,qz0=mz+nz*3,L=grid[Math.floor(qx0/GC)+','+Math.floor(qz0/GC)]||[];
+  L.forEach(function(t){if(t===t0||!inTri2(m,t,qx0,qz0))return;var ky=t0<t?t0+'/'+t:t+'/'+t0,wy=(cx[t]-mx)*nx+(cz[t]-mz)*nz>0?2:1,lo=0,hi=el,at=function(q){return ((m.vx[q]-ax0)*ex0+(m.vz[q]-az0)*ez0)/el};if(linked[ky]>=wy)return;var hit=false;for(var k2=0;k2<3&&!hit;k2++){var p0=m.tr[t*3+k2],p1=m.tr[t*3+(k2+1)%3],fx=m.vx[p1]-m.vx[p0],fz=m.vz[p1]-m.vz[p0],fl2=Math.hypot(fx,fz);if(fl2<1)continue;
+    if(Math.abs(ex0*fz-ez0*fx)/(el*fl2)>0.05)continue;if(Math.abs((mx-m.vx[p0])*fz-(mz-m.vz[p0])*fx)/fl2<4){hit=true;lo=Math.max(0,Math.min(at(p0),at(p1))-3);hi=Math.min(el,Math.max(at(p0),at(p1))+3)}}
+   if(!hit)return;linked[ky]=wy;var ua=u0,va=v0;if(lo>40||hi<el-40){ua=-lp.length-1;va=ua-1;lp.push([ax0+ex0*lo/el,az0+ez0*lo/el],[ax0+ex0*hi/el,az0+ez0*hi/el]);mid[ua]=[mx,mz]}adj[t0].push(t,ua,va);adj[t].push(t0,ua,va)})}   /* linked: 1 on the same side, 2 across it */
+ /* MAPCUT: a line the party can't walk over though the floor goes on there (a drop from an upper floor to a lower one): what it crosses is
+    not joined. With a fifth number 1, a box in which floor of one walk layer is not joined to floor of another: this map has no heights, so
+    the edge of a catwalk or a gallery and the floor right under it share their corners here. 2: see marks2 */
+ var CT=window.MAPCUT&&MAPCUT[f];if(CT)for(i=0;i<n;i++)adj[i]=adj[i].filter(function(v,j,A){var h=j-j%3,o=A[h],u=A[h+1],w=A[h+2],M=mid[u]||[(m.vx[u]+m.vx[w])/2,(m.vz[u]+m.vz[w])/2],ex=M[0],ez=M[1];
+  return !CT.some(function(q){if(q[4])return q[4]===1&&(m.fl[i]^m.fl[o])&96&&ex>=q[0]&&ex<=q[2]&&ez>=q[1]&&ez<=q[3];
+   return side2(q,cx[i],cz[i])!==side2(q,cx[o],cz[o])&&side2([cx[i],cz[i],cx[o],cz[o]],q[0],q[1])!==side2([cx[i],cz[i],cx[o],cz[o]],q[2],q[3])})});
+ var G=R2.G={ok:ok,cx:cx,cz:cz,adj:adj,lp:lp,co:null,mk:marks2(f,n,cx,cz,function(i){return (m.fl[i]&3)===1})};
+ var ow=[];LK.forEach(function(q,j){var t=n+j,A=pick2(m,G,q[0],q[1],q[2],null,60),B=pick2(m,G,q[3],q[4],q[5],null,60),pa=-lp.length-1,pb=pa-1;adj[t]=[];lp.push([q[0],q[1]],[q[3],q[4]]);if(A==null||B==null)return;
+  cx[t]=(q[0]+q[3])/2;cz[t]=(q[1]+q[4])/2;adj[A].push(t,pa,pa);adj[t].push(A,pa,pa,B,pb,pb);adj[B].push(t,pb,pb);if(q[6])ow.push([B,t])});
+ var co=G.co=new Int32Array(N).fill(-1),nc=0;for(i=0;i<n;i++){if(!ok[i]||co[i]>=0)continue;var st=[i];co[i]=nc;while(st.length){var A2=adj[st.pop()];for(k=0;k<A2.length;k+=3)if(co[A2[k]]<0){co[A2[k]]=nc;st.push(A2[k])}}nc++}
+ ow.forEach(function(q){adj[q[0]]=adj[q[0]].filter(function(v,j,A){return A[j-j%3]!==q[1]})});
+ return G}
+/* the marked floor of room f (n triangles with their middles; on(i): is it marked?): the map's darker floor, tone 1. Not in a MAPCUT box with a
+   fifth number 2: there the mark lies right across the way (a slope in the lane, a doorstep), and the line would go to where it is narrowest */
+function marks2(f,n,cx,cz,on){var mk=new Uint8Array(n),B=(window.MAPCUT&&MAPCUT[f]||[]).filter(function(q){return q[4]===2}),i;
+ for(i=0;i<n;i++)if(on(i)&&!B.some(function(q){return cx[i]>=q[0]&&cx[i]<=q[2]&&cz[i]>=q[1]&&cz[i]<=q[3]}))mk[i]=1;return mk}
+function side2(q,x,z){return (q[2]-q[0])*(z-q[1])>(q[3]-q[1])*(x-q[0])}
+/* how deep (x, z) lies inside triangle i: its smallest share of a corner, below 0 = outside */
+function depth2(m,i,x,z){var a=m.tr[i*3],b=m.tr[i*3+1],c=m.tr[i*3+2],ax=m.vx[a],az=m.vz[a],bx=m.vx[b],bz=m.vz[b],qx=m.vx[c],qz=m.vz[c],d=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);if(!d)return -9;
+ var A=((bz-qz)*(x-qx)+(qx-bx)*(z-qz))/d,B=((qz-az)*(x-qx)+(ax-qx)*(z-qz))/d;return Math.min(A,B,1-A-B)}
+function inTri2(m,i,x,z){return depth2(m,i,x,z)>=-0.02}
+/* near an edge both triangles count as under a place: is it really in the next one, t, and not in i? (the line went round by the edge's end) */
+function past2(m,i,t,x,z){return t!=null&&t<m.nt&&i<m.nt&&depth2(m,i,x,z)<0&&depth2(m,t,x,z)>=0}
+/* the place of triangle i nearest to (x, z), which is outside it: [x, z, how far] */
+function triNear2(m,i,x,z){var o=null;for(var k=0;k<3;k++){var a=m.tr[i*3+k],b=m.tr[i*3+(k+1)%3],ax=m.vx[a],az=m.vz[a],ex=m.vx[b]-ax,ez=m.vz[b]-az,l=ex*ex+ez*ez,u=l?Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/l)):0,px=ax+ex*u,pz=az+ez*u,d=Math.hypot(px-x,pz-z);if(!o||d<o[2])o=[px,pz,d]}return o}
+/* how far (x, z) is from the box round triangle i, at most as far as from the triangle (2% of its size less, as inTri2 allows that): most triangles needn't be looked at closer */
+function box2(m,G,i,x,z){var b=G.box,k,e;if(!b){b=G.box=new Float32Array(m.nt*4);for(k=0;k<m.nt;k++){var X=[0,1,2].map(function(h){return m.vx[m.tr[k*3+h]]}),Z=[0,1,2].map(function(h){return m.vz[m.tr[k*3+h]]}),x0=Math.min.apply(0,X),x1=Math.max.apply(0,X),z0=Math.min.apply(0,Z),z1=Math.max.apply(0,Z);e=(x1-x0)*0.041+0.1;b[k*4]=x0-e;b[k*4+1]=x1+e;e=(z1-z0)*0.041+0.1;b[k*4+2]=z0-e;b[k*4+3]=z1+e}}
+ i*=4;var u=b[i]-x,v=b[i+2]-z;if(x-b[i+1]>u)u=x-b[i+1];if(z-b[i+3]>v)v=z-b[i+3];if(v>u)u=v;return u>0?u:0}
+/* the walkable triangle under (x, z), on walk layer lay if there is one (or one within 130 units: gear rooms have floor the map leaves
+   out), else the nearest one within max units; co: of that piece of floor only. One it is really in goes before one it is only at the edge of */
+function pick2(m,G,x,z,lay,co,max){var on=-1,od=0,best=-1,i,n=m.nt,bd,d,l,L=function(i){return ((m.fl[i]>>5)&3)===lay};
+ for(i=0;i<n;i++){if(!G.ok[i]||co!=null&&G.co[i]!==co||box2(m,G,i,x,z)>0||!inTri2(m,i,x,z))continue;d=Math.min(0,depth2(m,i,x,z));l=lay!=null&&L(i);if(on<0||l&&(!L(on)||d>=od)||!l&&d>od&&(lay==null||!L(on))){on=i;od=d}}if(on>=0&&(lay==null||L(on)))return on;
+ for(bd=on<0?max:Math.min(max,130),i=0;i<n;i++){if(!G.ok[i]||co!=null&&G.co[i]!==co||on>=0&&!L(i)||box2(m,G,i,x,z)>=bd)continue;d=triNear2(m,i,x,z)[2];if(lay!=null&&!L(i))d+=30;if(d<bd){bd=d;best=i}}return best>=0?best:on>=0?on:null}
+/* the triangles of piece co the way to (x, z) can end on when the walk layer of that place isn't known: the nearest one of each layer that
+   is there or as near as a doorstep (45 units), or else the nearest within max units */
+function goals2(m,G,x,z,co,max){var B={},o=[],i,d,l;for(i=0;i<m.nt;i++){if(!G.ok[i]||G.co[i]!==co)continue;l=(m.fl[i]>>5)&3;if((d=box2(m,G,i,x,z))>max||d>0&&B[l]&&d>=B[l][1])continue;d=inTri2(m,i,x,z)?0:triNear2(m,i,x,z)[2];if(d<=max&&(!B[l]||d<B[l][1]))B[l]=[i,d]}
+ for(l in B)o.push(B[l]);o.sort(function(a,b){return a[1]-b[1]});return o.filter(function(q){return q===o[0]||q[1]<=45}).map(function(q){return q[0]})}
+/* a target over no floor (the middle of a pit), nearest to triangle g: the triangles round it that are about as near will do as well, so the
+   way ends where it comes to the edge. like(i): only of those (the same walk layer, or in 3D the same height). The 3D floor has no pieces (co) */
+function round2(m,G,x,z,g,like){var d=inTri2(m,g,x,z)?0:triNear2(m,g,x,z)[2],o=[g];if(d>45)for(var i=0;i<m.nt;i++)if(i!==g&&G.ok[i]&&(!G.co||G.co[i]===G.co[g])&&box2(m,G,i,x,z)<=d*1.15&&like(i)&&triNear2(m,i,x,z)[2]<=d*1.15)o.push(i);return o}
+/* where the way starts and ends: the triangle under the party, and the one under the target or, when its walk layer isn't known, one for
+   each layer there (the shortest way wins). A target that stands on another piece of floor (a door behind a counter, a spot on a table)
+   ends at the place of the party's own piece nearest to it, if that is as near as a doorway (130 units; 400 for a target over no floor at
+   all). If not, the way starts on the target's piece where that is near the party, whose walk layer may not be known, or which may stand
+   on a patch of floor of its own */
+function ends2(m,G,p,lay,to){var tl=to.lay==null?null:to.lay,s=pick2(m,G,p.x,p.z,lay,null,400),q;if(s==null)return null;var g0=pick2(m,G,to.x,to.z,tl,null,10);
+ function L(co,max){var o=[];(tl==null?goals2(m,G,to.x,to.z,co,max):[pick2(m,G,to.x,to.z,tl,co,max)]).forEach(function(t){if(t!=null)o=o.concat(round2(m,G,to.x,to.z,t,function(i){return !step2(m,t,i)}))});return o}
+ if(lay==null&&g0!=null&&G.co[g0]!==G.co[s]&&(q=pick2(m,G,p.x,p.z,null,G.co[g0],2))!=null)return [q,L(G.co[g0],10)];
+ var gs=L(G.co[s],g0==null?400:130);if(gs.length)return [s,gs];
+ if(g0==null)g0=pick2(m,G,to.x,to.z,tl,null,400);q=g0==null?null:pick2(m,G,p.x,p.z,null,G.co[g0],130);return q==null?null:[q,[g0]]}
+/* A* from the party's place on triangle s to the target on one of the triangles gl: {corr: the triangles, por: the edge crossed after each,
+   turn: see pull2}, or null. It goes from edge to edge, by up to five places on each (by the triangles' centres, as it was, the way over big
+   triangles looked long and the line went round the block instead). A step to another walk layer counts LAYC units more, so the line does not
+   hop over roofs and catwalks this flat map seems to join to the ground when there is a plain way. Marked floor (G.mk) counts MARKC times its
+   length: most of it is what the party can't cross or wouldn't (banisters, furniture, steep edges, the well of a stair), but some rooms and
+   passages are marked all over, so it is not shut */
+var LAYC=300,MARKC=4,SMP=[0.02,0.25,0.5,0.75,0.98];
+function way2(m,G,s,gl,p,to){
+  var B=G.base,own=G.own,n=G.adj.length,i,j,k;
+  if(!B){B=G.base=new Int32Array(n+1);for(i=0;i<n;i++)B[i+1]=B[i]+G.adj[i].length/3;k=B[n];own=G.own=new Int32Array(k);G.inn=new Int32Array(k);G.by=new Uint8Array(k);G.cst=new Uint16Array(k);G.px=new Float64Array(k*5);G.pz=new Float64Array(k*5);
+   /* once per floor, for each edge: the triangle it leads out of (own) and into (inn), its places (px, pz), every how manieth of them counts (by), and what a step of layer over it costs (cst) */
+   G.adj.forEach(function(A,t){for(var q=0;q<A.length;q+=3){var j=B[t]+q/3,a=vt2(m,G,A[q+1]),b=vt2(m,G,A[q+2]),ln=Math.hypot(b[0]-a[0],b[1]-a[1]);own[j]=t;G.inn[j]=A[q];G.by[j]=ln<25?5:ln<160?2:1;G.cst[j]=step2(m,t,A[q])?LAYC:0;for(var k=0;k<5;k++){G.px[j*5+k]=a[0]+(b[0]-a[0])*SMP[k];G.pz[j*5+k]=a[1]+(b[1]-a[1])*SMP[k]}}})}
+  /* a state is a place on an edge: 5*(number of the edge as seen from the triangle it leads out of) + number of the place; END the target, ST the party */
+  var END=B[n]*5,ST=END+1,PX=G.px,PZ=G.pz,tx=to.x,tz=to.z,gs=new Float32Array(ST+1).fill(1e9),came=new Int32Array(ST+1).fill(-1),done=new Uint8Array(ST+1),hk=[],hv=[],a,b,x,z,t,A,q,w,end;
   function push(k,v){hk.push(k);hv.push(v);var i=hk.length-1;while(i>0){var pp=(i-1)>>1;if(hk[pp]<=hk[i])break;var t=hk[pp];hk[pp]=hk[i];hk[i]=t;t=hv[pp];hv[pp]=hv[i];hv[i]=t;i=pp}}
   function pop(){var v=hv[0],lk=hk.pop(),lv=hv.pop();if(hk.length){hk[0]=lk;hv[0]=lv;var i=0,N=hk.length;for(;;){var l=2*i+1,r=l+1,mm=i;if(l<N&&hk[l]<hk[mm])mm=l;if(r<N&&hk[r]<hk[mm])mm=r;if(mm===i)break;var t=hk[mm];hk[mm]=hk[i];hk[i]=t;t=hv[mm];hv[mm]=hv[i];hv[i]=t;i=mm}}return v}
-  gs[s]=0;came[s]=-1;push(0,s);
-  while(hk.length&&it++<30000){var c=pop();if(c===g)break;if(done[c])continue;done[c]=1;var A=G.adj[c];
-   for(var q=0;q<A.length;q+=3){var nb=A[q],ng=gs[c]+Math.hypot(G.cx[nb]-G.cx[c],G.cz[nb]-G.cz[c]);if(gs[nb]!=null&&gs[nb]<=ng)continue;gs[nb]=ng;came[nb]=c;ca[nb]=A[q+1];cb[nb]=A[q+2];push(ng+Math.hypot(G.cx[g]-G.cx[nb],G.cz[g]-G.cz[nb]),nb)}}
-  if(came[g]==null){R2.C=null;return null}var corr=[g],por=[],cur=g,gd=0;while(cur!==s){if(cur==null||cur<0||++gd>20000){R2.C=null;return null}por.push([ca[cur],cb[cur]]);cur=came[cur];corr.push(cur)}corr.reverse();por.reverse();
-  R2.C=C={tk:tk,key:key,corr:corr,por:por,g:g};k0=0}
- var corr=C.corr.slice(k0),por=C.por.slice(k0),g=C.g;
- /* the end: the target if it is on the goal triangle, else the goal triangle's middle */
- var ex=inTri(g,to.x,to.z)?[to.x,to.z]:[G.cx[g],G.cz[g]];
- /* funnel */
- var P2=[[p.x,p.z],[p.x,p.z]];for(var j=0;j<por.length;j++){var t=corr[j],dx=G.cx[corr[j+1]]-G.cx[t],dz=G.cz[corr[j+1]]-G.cz[t],A2=[m.vx[por[j][0]],m.vz[por[j][0]]],B2=[m.vx[por[j][1]],m.vz[por[j][1]]],sa=dx*(A2[1]-G.cz[t])-dz*(A2[0]-G.cx[t]);P2.push(sa>0?A2:B2,sa>0?B2:A2)}
- P2.push(ex,ex);function ar(a,b,c){return (c[0]-a[0])*(b[1]-a[1])-(b[0]-a[0])*(c[1]-a[1])}function eq(a,b){return Math.abs(a[0]-b[0])<0.01&&Math.abs(a[1]-b[1])<0.01}
- var out=[P2[0]],apex=P2[0],left=P2[0],right=P2[1],ai=0,li=0,ri=0,N=P2.length/2;
- for(var i2=1;i2<N;i2++){var l=P2[2*i2],r=P2[2*i2+1];
-  if(ar(apex,right,r)<=0){if(eq(apex,right)||ar(apex,left,r)>0){right=r;ri=i2}else{out.push(left);apex=left;ai=li;left=right=apex;li=ri=ai;i2=ai;continue}}
-  if(ar(apex,left,l)>=0){if(eq(apex,left)||ar(apex,right,l)<0){left=l;li=i2}else{out.push(right);apex=right;ai=ri;left=right=apex;li=ri=ai;i2=ai;continue}}}
- out.push(ex);return out}
+  /* the place of state c, and the triangle it leads into */
+  function at(c){k=c%5;j=(c-k)/5;t=own[j];q=(j-B[t])*3;A=G.adj[t];x=PX[c];z=PZ[c]}
+  gs[ST]=0;push(0,ST);
+  while(hk.length){var c=pop(),e,f,s0;if(c===END)break;if(done[c])continue;done[c]=1;if(c===ST){t=s;x=p.x;z=p.z}else{t=G.inn[(c-c%5)/5];x=PX[c];z=PZ[c]}
+   w=G.mk[t]?MARKC:1;if(gl.indexOf(t)>=0){e=gs[c]+w*Math.hypot(to.x-x,to.z-z);if(e<gs[END]){gs[END]=e;came[END]=c;end=t;push(e,END)}continue}
+   for(j=B[t];j<B[t+1];j++){f=gs[c]+0.1+G.cst[j];k=G.by[j];for(i=j*5+(k===5?2:0),s0=j*5+5;i<s0;i+=k){if(done[i])continue;a=PX[i];b=PZ[i];e=f+w*Math.sqrt((a-x)*(a-x)+(b-z)*(b-z));if(e<gs[i]){gs[i]=e;came[i]=c;push(e+Math.sqrt((tx-a)*(tx-a)+(tz-b)*(tz-b)),i)}}}}
+  if(came[END]<0)return null;var W={corr:[end],por:[],turn:[]},co=W.corr,pt=[];
+  /* back from the target. By a corner the way may step out of a triangle and back in: such a loop is left out */
+  for(c=came[END];c!==ST;c=came[c]){at(c);i=co.indexOf(t);if(i>=0){co.length=i+1;W.por.length=pt.length=i}else{W.por.push([A[q+1],A[q+2]]);pt.push([x,z]);co.push(t)}}
+  co.reverse();W.por.reverse();pt.reverse();var X=null;
+  for(i=0;i<W.por.length;i++){e=W.por[i];a=vt2(m,G,e[0]);b=vt2(m,G,e[1]);
+   if(same2(m,G,e,co[i],co[i+1]))W.turn.push([i,i,pt[i][0],pt[i][1],a,b]);
+   else if(X!=null&&back2(m,G,W.por[X],e,co[X],co[i+1])){W.turn=W.turn.filter(function(q){return q[0]<X});W.turn.push([X,i,pt[X][0],pt[X][1]].concat(both2(vt2(m,G,W.por[X][0]),vt2(m,G,W.por[X][1]),a,b)));X=null}
+   else X=i}
+  return W}
+function vt2(m,G,i){return i<0?G.lp[-1-i]:[m.vx[i],m.vz[i]]}
+function step2(m,t,o){return t<m.nt&&o<m.nt&&((m.fl[t]^m.fl[o])&96)!==0}
+/* how far the middle of triangle t is from the line of edge e, and on which side */
+function off2(m,G,e,t){var a=vt2(m,G,e[0]),b=vt2(m,G,e[1]),x=b[0]-a[0],z=b[1]-a[1];return ((G.cx[t]-a[0])*z-(G.cz[t]-a[1])*x)/(Math.hypot(x,z)||1)}
+/* do the triangles t and o lie on the same side of the edge that joins them (two layers over each other)? Then the way does not cross it */
+function same2(m,G,e,t,o){var a=off2(m,G,e,t),b=off2(m,G,e,o);return a*b>0&&Math.min(Math.abs(a),Math.abs(b))>1.5}
+/* the part of a-b that c-d, along the same line, has too: [end, end] */
+function both2(a,b,c,d){var x=b[0]-a[0],z=b[1]-a[1],l=x*x+z*z,u=((c[0]-a[0])*x+(c[1]-a[1])*z)/l,v=((d[0]-a[0])*x+(d[1]-a[1])*z)/l,p=Math.max(0,Math.min(u,v)),q=Math.min(1,Math.max(u,v));if(p>q)p=q=Math.max(0,Math.min(1,(p+q)/2));
+ return [[a[0]+x*p,a[1]+z*p],[a[0]+x*q,a[1]+z*q]]}
+/* the place on a-b by which the way from p to q is shortest */
+function by2(p,q,a,b){var u=0,v=1,n;function d(s){var x=a[0]+(b[0]-a[0])*s,z=a[1]+(b[1]-a[1])*s;return Math.hypot(x-p[0],z-p[1])+Math.hypot(x-q[0],z-q[1])}for(n=0;n<24;n++){var s=u+(v-u)/3,t=v-(v-u)/3;if(d(s)<=d(t))v=t;else u=s}u=(u+v)/2;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+/* does the way cross edge e out of triangle t and come straight back over it (f: along the same line) into o? So it does on stairs that turn
+   round: up the first flight, and back over it on another walk layer */
+function back2(m,G,e,f,t,o){var a=vt2(m,G,e[0]),b=vt2(m,G,e[1]),x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z);
+ return l>1&&off2(m,G,e,t)*off2(m,G,e,o)>0&&f.every(function(v){v=vt2(m,G,v);return Math.abs((v[0]-a[0])*z-(v[1]-a[1])*x)/l<4})}
+/* lay: the start's walk layer when given (a waypoint's leg starts on any: null) */
+function route2d(m,f,lvis,shown,p,to,lay){hwStage('route 2D');var G=floor2(m,f),key=R2.key,pl=lay!==undefined?lay:playerLayer();
+ /* the last corridor is kept while the party stays on it (one A* per new target or detour, not per step) */
+ var tk=Math.round(to.x)+','+Math.round(to.z)+','+to.lay,C=R2.C,kp=C&&C.tk===tk&&C.key===key,k0=kp?on2(m,G,C,p,pl):-1,s;
+ if(k0<0){s=pick2(m,G,p.x,p.z,pl,null,400);if(s==null)return null;if(kp){if(G.co[s]!==C.co)s=pick2(m,G,p.x,p.z,null,C.co,130);k0=s==null?-1:C.corr.indexOf(s)}}
+ if(k0>=0)return pull2(m,G,C,k0,p,to);
+ var en=ends2(m,G,p,pl,to),W=en&&way2(m,G,en[0],en[1],p,to),L;R2.C=null;if(!W)return null;C=W.corr;
+ while(past2(m,C[C.length-1],C[C.length-2],to.x,to.z)&&!W.turn.some(function(q){return q[1]>C.length-3})){C.pop();W.por.pop()}
+ L=line2(m,G,W,p,to);W.tk=tk;W.key=key;W.co=G.co[en[0]];W.past=0;R2.C=W;return L}
+/* where on the way C the party is: the number of the first of its triangles under it, or -1. Two flights of a stair, or a gallery and the
+   floor below it, can have the same walk layer, and this map can't tell which of them the party is on. So the way remembers how far the
+   party has come: a place where it turns back (C.turn), or the far end of a ladder or a jump, is behind the party once it has been there */
+function on2(m,G,C,p,lay){var n=C.corr.length,h;function near(a,b){var x=b[0]-a[0],z=b[1]-a[1],l=x*x+z*z,u=l?Math.max(0,Math.min(1,((p.x-a[0])*x+(p.z-a[1])*z)/l)):0;return Math.hypot(a[0]+x*u-p.x,a[1]+z*u-p.z)<20}
+ /* the first it is really in, or else the one whose edge it is nearest to (2 units, more by a big triangle, as in inTri2) */
+ function from(h){for(var b=-1,bd=99;h<n;h++){var t=C.corr[h];if(t>=m.nt||lay!=null&&((m.fl[t]>>5)&3)!==lay||box2(m,G,t,p.x,p.z)>=2)continue;var d=depth2(m,t,p.x,p.z);if(d>=0)return h;var e=triNear2(m,t,p.x,p.z)[2];if(e<bd&&(d>-0.02||e<2)){bd=e;b=h}}return b}
+ C.turn.forEach(function(q){if(q[1]>=C.past&&near(q[4],q[5]))C.past=q[1]+1});
+ for(h=C.past;h<n-1;h++)if(C.corr[h]>=m.nt){var e=vt2(m,G,C.por[h][0]);if(near(e,e))C.past=h+1}
+ h=from(C.past);if(h<0)for(var j=Math.max(1,C.past);j<n-1;j++)if(C.corr[j]>=m.nt&&near(vt2(m,G,C.por[j-1][0]),vt2(m,G,C.por[j][0])))return j;   /* between the two ends of a ladder or a jump */
+ return h<0?from(0):h}
+/* the line along the new way W. The places where it turns back or changes layer are moved along their edges to where it is shortest */
+function line2(m,G,W,p,to){W.g=W.corr[W.corr.length-1];var L=pull2(m,G,W,0,p,to);
+ for(var i=0;i<3&&W.turn.length;i++){W.turn.forEach(function(q,j){var h=L.ti[j],a=h-1,b=h+1;while(a>0&&Math.hypot(L[a][0]-q[2],L[a][1]-q[3])<0.01)a--;while(b<L.length-1&&Math.hypot(L[b][0]-q[2],L[b][1]-q[3])<0.01)b++;a=by2(L[a],L[b],q[4],q[5]);q[2]=a[0];q[3]=a[1]});L=pull2(m,G,W,0,p,to)}
+ return L}
+/* the way C from its triangle number k0 on, pulled tight (the funnel). C.turn: [number of the edge, number of the edge back, x, z, the edge's ends]
+   where it touches an edge without crossing it: it comes back over it (back2) or goes on in the other layer there (same2). It is pulled tight as
+   far as that place, and again from there; .ti = which points of the line those are, .tc = the step of the way (from k0 on) after each */
+function pull2(m,G,C,k0,p,to){while(past2(m,C.corr[k0],C.corr[k0+1],p.x,p.z)&&!C.turn.some(function(q){return q[0]===k0}))k0++;
+ var g=C.g,out=[[p.x,p.z]],a=k0,on=inTri2(m,g,to.x,to.z),ex=on?[to.x,to.z]:triNear2(m,g,to.x,to.z).slice(0,2),n=C.corr.length-1;
+ function leg(b,e){var s=out[out.length-1],P2=[s,s],h;
+  /* small triangles near its ends that they are past already are left out */
+  function in2(h,v){return C.corr[h]<m.nt&&depth2(m,C.corr[h],v[0],v[1])>-1e-4}
+  for(h=Math.min(b,a+6);h>a;h--)if(!step2(m,C.corr[a],C.corr[h])&&in2(h,s)){a=h;break}
+  for(h=Math.max(a,b-6);h<b;h++)if(!step2(m,C.corr[b],C.corr[h])&&in2(h,e)){b=h;break}
+  /* left and right of each edge crossed, from the middles of the triangles before and after it: the nearest ones that aren't slivers lying along it */
+  for(var j=a;j<b;j++){var e2=C.por[j],t=j,o=j+1,A2=vt2(m,G,e2[0]),B2=vt2(m,G,e2[1]);while(t>a&&Math.abs(off2(m,G,e2,C.corr[t]))<0.5)t--;while(o<b&&Math.abs(off2(m,G,e2,C.corr[o]))<0.5)o++;t=C.corr[t];o=C.corr[o];
+   var sa=(B2[0]-A2[0])*(G.cz[o]-G.cz[t])-(B2[1]-A2[1])*(G.cx[o]-G.cx[t]);var N2=P2.length,q2=N2>2&&e2[0]>=0,f2=function(v,w){return q2&&Math.hypot(v[0]-w[0],v[1]-w[1])<5?w:v};P2.push(f2(sa>0?A2:B2,P2[N2-2]),f2(sa>0?B2:A2,P2[N2-1]))}   /* f2: an end within 5 units of the last edge's end on that side is the same corner */
+  P2.push(e,e);function ar(a,b,c){return (c[0]-a[0])*(b[1]-a[1])-(b[0]-a[0])*(c[1]-a[1])}function eq(a,b){return Math.abs(a[0]-b[0])<0.01&&Math.abs(a[1]-b[1])<0.01}
+  var apex=P2[0],left=P2[0],right=P2[1],ai=0,li=0,ri=0,N=P2.length/2;
+  /* an edge the corner itself lies on (the next ones along the same line): crossed right there, it limits nothing */
+  function by(a,b){var x=b[0]-a[0],z=b[1]-a[1],q=x*x+z*z,u=q?((apex[0]-a[0])*x+(apex[1]-a[1])*z)/q:0;return u>=0&&u<=1&&Math.abs(a[0]+x*u-apex[0])<0.01&&Math.abs(a[1]+z*u-apex[1])<0.01}
+  /* the corner may be level with the edge l-r or past it already, by less than 12 units, where two walk layers overlap: [] when it has crossed it,
+     the end of it nearest to the corner when it is beside it, else null */
+  function past(l,r){var x=r[0]-l[0],z=r[1]-l[1],q=x*x+z*z||1,d=(x*(apex[1]-l[1])-z*(apex[0]-l[0]))/Math.sqrt(q),u=((apex[0]-l[0])*x+(apex[1]-l[1])*z)/q;return d<-2||d>12?null:u<0?l:u>1?r:d<0.01?null:[]}
+  for(var i2=1;i2<N;i2++){var l=P2[2*i2],r=P2[2*i2+1],h1=eq(apex,left)&&eq(apex,right)?by(l,r)?[]:past(l,r):null;if(h1&&!h1.length){ai=li=ri=i2;continue}if(h1)l=r=h1;
+   if(ar(apex,right,r)<=0){if(eq(apex,right)||ar(apex,left,r)>0){right=r;ri=i2}else{out.push(left);apex=left;ai=li;left=right=apex;li=ri=ai;i2=ai;continue}}
+   if(ar(apex,left,l)>=0){if(eq(apex,left)||ar(apex,right,l)<0){left=l;li=i2}else{out.push(right);apex=right;ai=ri;left=right=apex;li=ri=ai;i2=ai;continue}}}
+  out.push(e)}
+ out.ti=[];out.tc=[];C.turn.forEach(function(q){var w=q[0]>=k0;if(w){leg(q[0],[q[2],q[3]]);a=q[1]+1}out.ti.push(out.length-1);out.tc.push(w?q[1]+1-k0:0)});leg(n,ex);
+ /* the end: the target if it is on the goal triangle, else the triangle's place nearest to it (and then straight on to it) */
+ if(!on)out.push([to.x,to.z]);
+ var corr=C.corr.slice(k0);
+ /* for the 3D map: the step of the way (from step j on), the walk layer and the triangle at (x, z); the layer it ends on */
+ out.at=function(x,z,j){for(;j<corr.length;j++)if(corr[j]<m.nt&&inTri2(m,corr[j],x,z))return [j,(m.fl[corr[j]]>>5)&3,corr[j]];return null};out.lay=g<m.nt?(m.fl[g]>>5)&3:null;
+ return out}
+/* WAYPOINTS (Nov 2026, the Story Hint Editor, tools/hint_editor): HWAY[step][room] = [[x, z]...] in hints.js, points the hint's line
+   passes through in that room, in order, before the door or spot it heads for (with nowhere to head, it ends at the last one). They
+   mend lines the floor route can't find (separate floor pieces, lifts, walkways) and steer round what the floor route goes the wrong
+   side of. The line heads for the next point until the party comes within WAYR of it (or of a later one), then on to the one after;
+   st = {i: points passed}, kept per hint and room (WAYST) and started again on coming into the room. The editor starts from i = 0. */
+var WAYR=100,WAYST={key:'',i:0};
+function wayChain(W,p,to,st){st=st||{i:0};for(var j=W.length-1;j>=st.i;j--)if(Math.hypot(W[j][0]-p.x,W[j][1]-p.z)<WAYR){st.i=j+1;break}
+ var P=W.slice(st.i);if(to)P.push([to.x,to.z]);return P}
+/* the line through a chain of points: a floor route for each leg (the first from the party's own layer), straight where none is found,
+   and on to the point itself where the floor route ends short of it (a point just off the floor) */
+function routeVia(m,f,lvis,shown,p,chain){var out=[[p.x,p.z]],at=p;
+ chain.forEach(function(q,i){var to={x:q[0],z:q[1]},L=route2d(m,f,lvis,shown,at,to,i?null:undefined);
+  if(L&&L.length>1)for(var j=1;j<L.length;j++)out.push(L[j]);var e=out[out.length-1];if(Math.abs(e[0]-q[0])>1||Math.abs(e[1]-q[1])>1)out.push([q[0],q[1]]);at=to});return out}
+/* the waypoint chain for the line in room f, or null: none set, or a door tapped by hand */
+function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hintNext(),W=hn&&window.HWAY&&HWAY[hn.step]&&HWAY[hn.step][f];if(!W||!W.length){if(WAYST.key.split('/')[1]!==String(f))WAYST.key='';return null}
+ var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
 /* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
    chapter began, logged by the app as it sees them) and BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops). The log and the bestiary are kept
@@ -1642,35 +1786,88 @@ function encInfo(){var w,n,c,base,max,i,v,best=null,sig=u32(A.SIG);
  if(w==null||n==null||c==null||!(w>0&&w<=0x4000)||!(n>0&&n<=max)||c<0||c>w)return null;
  for(i=0;i<n;i++){v=u16(base+i*2);if(v==null)return null;if(v>0&&v<=w+1&&(best==null||v<best))best=v}
  return{w:w,n:n,c:c,next:best}}
+/* Parts (Dec 2026). A few rooms are one map for several places the party can't walk between: corridors laid out side by side (Fort Jasper's
+   486), two floors of a tower, a path that crosses over another. MAPPART (mapfix.js) says which part of the room each door and hint spot
+   stands in and which part of the next room a door leads to, and the way is looked for from part to part. A step of the way is a room
+   number + 1024 x its part; every room not in MAPPART is one part, 0. */
+function partOf(r,x,z,d){var P=window.MAPPART&&MAPPART[r],L=P&&P.d||[];for(var i=0;i<L.length;i++)if(L[i][0]===x&&L[i][1]===z&&L[i][2]===d)return L[i];return null}
+/* the ways out of room r: its doors, and the lifts and jumps from one part of it to another (in MAPPART as doors to the room itself).
+   Room 302's hatch has a door for each place the Yggdrasil can lie at. One that's shut now isn't a way at all: the ship isn't there, and
+   the way to it is by the helm and the world map */
+function waysOf(r){var P=window.MAPPART&&MAPPART[r],E=window.EXITS&&EXITS[r]||[];if(r===302)E=E.filter(function(e){return doorOpen(r,e[2])});return P?E.concat(P.d.filter(function(q){return q[2]===r}).map(function(q){return [q[0],q[1],r]})):E}
+/* the step door e of room r leads to, and whether e can be walked to from part k of the room (k null: not known, so any) */
+function doorStep(r,e){var q=e[2]<0?null:partOf(r,e[0],e[1],e[2]);return q?e[2]+1024*q[4]:e[2]}
+function doorIn(r,e,k){if(k==null||e[0]==null)return true;var q=partOf(r,e[0],e[1],e[2]);return (q?q[3]:0)===k}
+/* the same for a green spot of the hint */
+function spotIn(r,s,k){var q=k==null?null:partOf(r,s[0],s[1],null);return !q||q[3]===k}
+/* the part of room f the party is in, from the piece of floor under it; null when the room is one part, its map isn't here yet, or the
+   party's walk layer isn't known and floors of two parts lie over each other there */
+function partHere(f,p){var P=window.MAPPART&&MAPPART[f],m=P&&P.p&&p?mapLoad(f):null;if(!m)return null;var G=floor2(m,f),y=playerLayer(),s=pick2(m,G,p.x,p.z,y,null,400),k,i,q;if(s==null)return null;
+ if(!G.pt){G.pt={};P.p.forEach(function(q){var t=pick2(m,G,q[0],q[1],q[2],null,60);if(t!=null&&G.pt[G.co[t]]==null)G.pt[G.co[t]]=q[3]})}k=G.pt[G.co[s]];
+ if(y==null)for(i=0;i<m.nt;i++)if(G.ok[i]&&(q=G.pt[G.co[i]])!=null&&q!==k&&inTri2(m,i,p.x,p.z))return null;
+ return k==null?null:k}
 /* ROUTE (3D map): where the green line goes. A door the player tapped; else the next hint's green spot in this room (the nearest);
    else the door towards the next room of the hint's path after this one (or its first room), the first step of a breadth-first walk
    over EXITS (exits.js); nothing when the hint is done here or no way is known. Doors keep their height (exits.js) so the line ends
    on the right floor. */
 var RTM={key:'',v:null};
-function routeTo(f,p){hwStage('route');var E=window.EXITS&&EXITS[f]||[];
+/* the first step (see routeBest) from part k of room f towards page hr ([room, spots]) of a hint: the part of its room a spot of it is in,
+   or the way out to the world map; null when there is none */
+function pageStep(f,hr,k){var to=hr[0],S=hr[1],h=to<0?null:routeBest(f,function(r,j){return r===to&&(!S.length||S.some(function(q){return spotIn(r,q,j)}))},k);return h!=null?h:routeOut(f,[to],k)}
+function routeTo(f,p){hwStage('route');var E=waysOf(f);
  /* v2.0.0.15: a tapped door belongs to the room it was tapped in. It was kept by its place in the list, so after a room change the
     line went to whatever door had that place in the new room (Jack, 20 Oct: Lahan pointed at the RPS Maniac's house, not the Mountain Path) */
  if(exitTap!=null&&exitTapF!==f)exitTap=null;
- if(exitTap!=null){var ex=roomExits(f)[exitTap];if(ex)return{x:ex[0],z:ex[1],y:ex[3]==null?null:ex[3]}}
- var hn=hintNext();if(!hn)return null;
+ if(exitTap!=null){var ex=roomExits(f)[exitTap],xo=ex&&partOf(f,ex[0],ex[1],ex[2][0]);if(ex)return{x:ex[0],z:ex[1],y:ex[3]==null?null:ex[3],lay:xo&&xo[5]}}
+ var hn=hintNext();if(!hn)return null;var k=partHere(f,p);
+ function near(L,to){var b=null,bd=1e9;L.forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});var o=b&&partOf(f,b[0],b[1],to?b[2]:null);return b?{x:b[0],z:b[1],y:to&&b[3]!=null?b[3]:null,lay:o&&o[5]}:null}
+ function door(h){return h==null?null:near(E.filter(function(e){return e[0]!=null&&doorStep(f,e)===h&&doorIn(f,e,k)}),true)}
  /* once the hint has been opened, the line follows the room of the page last read: its green spot when the party is in it, else the
     door towards it (the world-map exit for a world-map page) */
  var pgS=hintSavedPage(hn);if(pgS!=null){var HR=hintRooms(hn);if(HR.length){pgS=Math.min(pgS,HR.length-1);var hr=HR[pgS],to=hr[0];
    /* in the page's room with no spot there: on to the page after it (Dec 2026), as the page stays until the party leaves the room */
    if(to===f&&!hr[1].length){var q1=pgS+1;while(q1<HR.length&&HR[q1][0]===f&&!HR[q1][1].length)q1++;if(q1>=HR.length)return null;hr=HR[q1];to=hr[0]}
-   if(to===f){var b0=null,d0=1e9;hr[1].forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<d0){d0=d;b0=q}});return{x:b0[0],z:b0[1],y:null}}
-   var hk='p'+f+'/'+to,hop;if(RTM.key===hk)hop=RTM.v;else{hop=to<0?null:routeHop(f,to);if(hop==null&&E.some(function(e){return e[2]===-1&&e[0]!=null}))hop=-1;RTM.key=hk;RTM.v=hop}
-   if(hop==null)return null;var b1=null,d1=1e9;E.forEach(function(e){if(e[2]!==hop||e[0]==null)return;var d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<d1){d1=d;b1=e}});
-   return b1?{x:b1[0],z:b1[1],y:b1[3]==null?null:b1[3]}:null}}
- var sp=hintSpots(f);if(sp.length){var b=null,bd=1e9;sp.forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q}});return{x:b[0],z:b[1],y:null}}
+   var S=hr[1];if(to===f){var S1=S.filter(function(q){return spotIn(f,q,k)});if(S1.length)return near(S1)}   /* none in this part of the room: round by the doors to the part it is in */
+   var hk='p'+f+'/'+to+'/'+k+'/'+pgS+'/'+doorSig(),hop;if(RTM.key===hk)hop=RTM.v;else{RTM.key=hk;RTM.v=hop=pageStep(f,hr,k)}
+   return door(hop)}}
+ var sp=hintSpots(f).filter(function(q){return spotIn(f,q,k)});if(sp.length)return near(sp);
  var L=hn.path?hn.path.map(function(q){return q[0]}):hn.rows.map(function(r){return r[0]}),i=L.indexOf(f),goal=(i>=0?L.slice(i+1):L).filter(function(r){return r>=0&&r!==f});if(!goal.length)return null;
- var key=f+'/'+goal.join(','),d;if(RTM.key===key)d=RTM.v;else{d=null;for(var g=0;g<goal.length&&d==null;g++)d=routeHop(f,goal[g]);if(d==null&&E.some(function(e){return e[2]===-1&&e[0]!=null}))d=-1;RTM.key=key;RTM.v=d}if(d==null)return null;   /* not reachable through rooms: the way out to the world map */
- var best=null,bd2=1e9;E.forEach(function(e){if(e[2]!==d||e[0]==null)return;var dd=Math.hypot(e[0]-p.x,e[1]-p.z);if(dd<bd2){bd2=dd;best=e}});
- return best?{x:best[0],z:best[1],y:best[3]==null?null:best[3]}:null}
-/* the first room to go to from f on the shortest way (by doors) to room g, or null */
-function routeHop(f,g){var first={},q=[f],seen={};seen[f]=1;
- while(q.length){var r=q.shift();if(r===g)return first[r];(EXITS[r]||[]).forEach(function(e){var d=e[2];if(d<0||seen[d])return;if(r===f&&e[0]==null)return;seen[d]=1;first[d]=r===f?d:first[r];q.push(d)})}
+ var key=f+'/'+goal.join(',')+'/'+k+'/'+doorSig(),d;if(RTM.key===key)d=RTM.v;else{d=null;goal.forEach(function(g){if(d==null)d=routeBest(f,function(r){return r===g},k)});if(d==null)d=routeOut(f,goal,k);RTM.key=key;RTM.v=d}   /* not reachable through rooms: the way out to the world map */
+ return door(d)}
+/* Doors with conditions (after 2.0.0.23, from the Nov 2026 hint study). Places that are separate rooms at different points of the story (Nisan and
+   occupied Nisan, Bledavik before and after the festival, Kislev's D Block side) have a door to each version at the same spot in exits.js,
+   and the route search picked whichever it met first: in play the party came out in the other version five times. doorif.js has the
+   room scripts' own tests around each room change (tools/field/mkdoorif.py). The search (routeBest) takes the way through the fewest
+   doors those tests keep shut now, then the fewest doors: with nothing shut it's the same walk as before, and a goal behind a shut
+   door is still found, by the way that avoids the other shut ones. The step is read as the hints read it, switches from the same copy
+   of the script variables as the hint splits; a test that can't be read counts as open. */
+function doorBank(){return u32(A.SIG)===4?A.SVAR:A.STORY}
+function doorOpen(a,b){var c=window.DOORIF&&DOORIF[a+'>'+b];if(!c)return true;var s=u16(A.STORY),bk=doorBank();
+ return c.some(function(al){return al.every(function(t){var x=t[0]==='s'?s:u16(bk+t[0]),n=t[2];if(x==null)return true;
+  switch(t[1]){case'>':return x>n;case'<':return x<n;case'>=':return x>=n;case'<=':return x<=n;case'==':return x===n;case'!=':return x!==n;case'&':return(x&n)!==0;case'!&':return(x&n)===0}return true})})}
+function doorVars(){if(doorVars.v)return doorVars.v;var o={};if(window.DOORIF)for(var k in DOORIF)DOORIF[k].forEach(function(al){al.forEach(function(t){if(t[0]!=='s')o[t[0]]=1})});return doorVars.v=Object.keys(o).map(Number)}
+function doorWant(set){var bk=doorBank();doorVars().forEach(function(v){want(set,bk+v,2)})}
+function doorSig(){if(!window.DOORIF)return'';var bk=doorBank();return u16(A.STORY)+':'+doorVars().map(function(v){return u16(bk+v)}).join(',')}   /* what the tests see now, for the route cache */
+/* the first step (a room, see Parts above) from f on the best way to a step (not f) where done(room, part) holds, or null: the fewest
+   doors doorOpen says are shut now, then the fewest doors. One bucket per cost (a door 1, a shut one 1001), each in the order a
+   breadth-first walk meets the rooms, so with nothing shut it's exactly the earlier breadth-first walk. k: the part of f the party is
+   in, null when not known (then any door of f, and never back to f). open: only by doors that aren't shut.
+   A way to a room with no place (exits.js: x, z null) is a ride or a scene that takes the party on by itself: when the best way starts with
+   one there is no line to draw, and none is (routeTo's door()), rather than one to some way round. */
+function routeBest(f,done,k,open){var D={},first={},s=k==null?f:f+1024*k,B=[[s]];D[s]=0;
+ for(var w0=0;w0<B.length;w0++){var L=B[w0];if(!L)continue;for(var i=0;i<L.length;i++){var n=L[i],r=n&1023;if(D[n]!==w0)continue;if(n!==s&&done(r,n>>10))return first[n];
+  waysOf(r).forEach(function(e){if(e[2]<0||!doorIn(r,e,n===s?k:n>>10))return;var t=doorStep(r,e);if(t===s||k==null&&e[2]===f)return;
+   var o=doorOpen(r,e[2]),w=w0+(o?1:1001);if(open&&!o||D[t]!=null&&D[t]<=w)return;D[t]=w;first[t]=n===s?t:first[n];(B[w]||(B[w]=[])).push(t)})}}
  return null}
+/* the first room to go to from f on the way to room g, or null (open: only by doors that aren't shut now) */
+function routeHop(f,g,open){var h=routeBest(f,function(r){return r===g},null,open);return h==null?null:h&1023}
+/* no way through rooms to the goals: the way out to the world map. This room's own (-1) when it has one with a place. Since 2.0.0.23 (the
+   hint sweep: Dazil's rental shop, Ethos HQ, Fort Jasper) also the first step towards the nearest room that has one, but only when a goal
+   is the world map or can be walked into from it, so a scene or a lift Link has no door for doesn't send the party outside */
+function worldOut(f,k){return (window.EXITS&&EXITS[f]||[]).some(function(e){return e[2]===-1&&e[0]!=null&&doorIn(f,e,k)})}
+function reachesWorld(g){var q=[g],seen={};seen[g]=1;while(q.length){var r=q.shift();if(r!==g&&worldOut(r))return true;(EXITS[r]||[]).forEach(function(e){var d=e[2];if(d<0||seen[d]||e[0]==null)return;seen[d]=1;q.push(d)})}return false}
+function routeOut(f,goals,k){if(worldOut(f,k))return -1;if(!window.EXITS||!goals.some(function(g){return g<0||worldOut(g)||reachesWorld(g)}))return null;
+ return routeBest(f,worldOut,k)}
 /* the room's battle line-ups: 16 records of 0x20 bytes at 0x800658DC (room file block 7), then 16 weights at 0x80065ADC; a weight of
    0 means the line-up is only used by scripted fights. Record: +0 monster bank (disc file 2618 + 2 x bank), +8 eight enemies
    (0xFF = none, low 7 bits = record in the bank, 0x80 = gear-sized). */
@@ -1778,39 +1975,57 @@ function hintPages(hn){var nt=hn.note||'';if(nt.charAt(0)==='?')nt=nt.slice(1);r
 /* FOLLOW THE PATH (v2.0.0.2): the page of the hint, and so the guide line, moves on by itself.
    - A page whose room has no green spot is done on leaving that room (Dec 2026; it was on walking in, so its text was gone before it
      could be read), or at once when the next page is in the same room. The line already points on to the next page's room.
-   - A page with a spot is done when a talk or scene opens near the spot (320 units) and then closes, or when the party has been
-     near the spot (160 units) and leaves the room.
+   - A page with a spot is done when a talk or scene opens near the spot (320 units) and then closes or leaves the room, or when the
+     party has been near the spot (160 units, on the same floor) and leaves the room.
    - Walking into (not standing in) a room one of the next three pages names jumps to that page (a short cut, or the way already known); only three, as
-     12 paths come back to a room they named before. A room on the way to the page being shown is no short cut (Dec 2026: walking
-     through Citan's yard to see Yui skipped her page).
-   - A world-map page with a spot moves on when the next page's room, or a room it can be walked to from, is reached (Dec 2026: at
-     the forest's first room the line pointed back out to the world map).
-   - A page picked by hand (pop-up or the map's < > ) is kept until the party changes room.
+     14 paths come back to a room they named before. A room the line led to from the last one is no short cut (Dec 2026: walking
+     through Citan's yard to see Yui skipped her page). Nor, until the party has been in the room of the page being shown, is a room it
+     has been in since the page came up, or one that a page already done named too (Dec 2026: in Fort Jasper, back to the control room
+     to save skipped the second seal, and the scene there when the power comes on skipped the way down to its terminal).
+   - Looking into the room of a page with a spot and going back out the way it came, with no talk or scene there and no walk up to the
+     spot, doesn't count as having been there.
+   - A world-map page moves on when the party gets to the next page's room, or walks into a room it can be walked to from (Dec 2026: at
+     the forest's first room the line pointed back out to the world map). Not in the room where the page came up, nor on the way out,
+     and a way through a door that is shut now doesn't count (the Yggdrasil's hatch to the Thames, when it isn't docked).
+   - A page picked by hand (pop-up or the map's < > ) is kept until the party changes room. What it does there for that page counts then.
    It only goes forward, and stops at the last room page. */
-var HF={key:null,pg:-1,near:false,talk:false,nearR:null,manual:null,flash:0,room:null};
+var HF={key:null,pg:-1,near:false,talk:false,been:false,did:false,from:null,d0:null,went:{},nearR:null,manual:null,flash:0,room:null,part:null};
 function hintRoomNow(){var s=u32(A.SIG);return s===4?(lastField>=0?lastField:null):s===5?-1:null}
+/* a page comes up. been: the party has been in its room; from: the room it came there from; d0: how far from the spot it came in; did: it
+   did something there (a talk, a scene, a walk up to the spot); went: the rooms it has been in since the page came up */
+function hintFresh(){HF.near=HF.talk=HF.been=HF.did=false;HF.nearR=HF.from=HF.d0=null;HF.went={}}
 function hintSetPage(hn,pg,auto){pg=Math.max(0,Math.min(hintPages(hn)-1,pg|0));
- if(!HPG||HPG.key!==hn.key||HPG.pg!==pg){HPG={key:hn.key,pg:pg};LS.set('hintpg',JSON.stringify(HPG));var mc=document.getElementById('mapcv');if(mc)mc._sig=null;RTM.key='';if(auto)HF.flash=Date.now();else if(HF.key===hn.key)HF.manual=hintRoomNow()}
- if(HF.key===hn.key&&HF.pg!==pg){HF.pg=pg;HF.near=HF.talk=false;HF.nearR=null}}
+ if(!HPG||HPG.key!==hn.key||HPG.pg!==pg){HPG={key:hn.key,pg:pg,rm:HF.room};LS.set('hintpg',JSON.stringify(HPG));var mc=document.getElementById('mapcv');if(mc)mc._sig=null;RTM.key='';if(auto)HF.flash=Date.now();else if(HF.key===hn.key)HF.manual=hintRoomNow()}
+ if(HF.key===hn.key&&HF.pg!==pg){HF.pg=pg;hintFresh()}}
+/* the part of the room the party is in (partHere), so that the next look can tell which door it left by; the last one known, when it can't be told */
+function hintPart(f){var k=partHere(f,playerPos());if(k!=null)HF.part=k}
 function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint)return;var hn=hintNext();if(!hn)return;var f=hintRoomNow();if(f==null)return;
+ var fn=u16(A.FIELD);if(f>=0&&fn!=null&&(fn&0x7FF)!==f)return;   /* the next room is loading: its number and its places are there before lastField knows */
  var rooms=hintRooms(hn),R=rooms.length,pg=hintSavedPage(hn);
- if(HF.key!==hn.key){HF.key=hn.key;HF.pg=pg==null?0:pg;HF.near=HF.talk=false;HF.nearR=null;HF.manual=null}
+ if(HF.room==null&&pg!=null&&HPG.rm!=null)HF.room=HPG.rm;   /* Link was started again: the room it finds the party in isn't one it just walked into */
+ if(HF.key!==hn.key){HF.key=hn.key;HF.pg=pg==null?0:pg;hintFresh();HF.manual=null}
  if(pg==null){hintSetPage(hn,0,false);HF.manual=null;pg=0}
- if(HF.pg!==pg){HF.pg=pg;HF.near=HF.talk=false;HF.nearR=null;HF.manual=f}   /* changed somewhere else: by hand */
- if(HF.manual!=null){if(HF.manual===f)return;HF.manual=null}
- var np=pg,ent=f!==HF.room,pr=HF.room,done=function(){np++;HF.near=HF.talk=false;HF.nearR=null};HF.room=f;   /* short cuts count only on walking into a room, so finishing a page does not jump to a later page in the same room */
+ if(HF.pg!==pg){HF.pg=pg;hintFresh();HF.manual=f}   /* changed somewhere else: by hand */
+ var man=HF.manual===f;if(!man)HF.manual=null;   /* picked by hand: the page stays as long as the party is in this room */
+ var was=HF.went[f];HF.went[f]=1;
+ var np=pg,ent=f!==HF.room,pr=HF.room,pk=HF.part,done=function(){np++;was=0;hintFresh()};HF.room=f;if(ent)HF.part=null;hintPart(f);if(HPG.rm!==f){HPG.rm=f;LS.set('hintpg',JSON.stringify(HPG))}   /* short cuts count only on walking into a room, so finishing a page does not jump to a later page in the same room */
  for(var it=0;it<=R&&np<R-1;it++){var r=rooms[np];
-  if(r[0]!==f){if(HF.near&&HF.nearR===r[0]){done();continue}   /* been to the page's spot or room, then left the room */
-   if(r[0]<0&&f>=0){var nr=rooms[np+1][0];if(nr===f||nr>=0&&routeHop(f,nr)!=null){done();continue}}
+  if(r[0]!==f){if(man)break;
+   if(ent&&HF.been&&!HF.did&&f===HF.from){HF.near=HF.been=false;was=1}   /* only looked in, and back out the way it came */
+   if((HF.near||HF.talk)&&HF.nearR===r[0]){done();continue}   /* been to the page's spot or room, then left the room */
+   var led=ent&&pr!=null&&pr>=0?pageStep(pr,r,pk):null;led=led!=null&&led>=0&&(led&1023)===f;   /* the line led here from the room before */
+   if(r[0]<0&&f>=0){var nr=rooms[np+1][0];if(nr===f||ent&&!led&&nr>=0&&routeHop(f,nr,1)!=null){done();continue}}
    var j=-1;for(var k=np+1;k<=Math.min(np+3,R-1);k++)if(rooms[k][0]===f){j=k;break}
-   if(j<0||!ent||r[0]>=0&&pr!=null&&pr>=0&&routeHop(pr,r[0])===f)break;np=j;HF.near=HF.talk=false;HF.nearR=null;continue}
-  if(!r[1].length){if(rooms[np+1][0]===f){done();continue}HF.near=true;HF.nearR=f;break}
+   if(j<0||!ent||led||!HF.been&&(was||rooms.slice(0,np).some(function(q){return q[0]===f})))break;np=j;hintFresh();continue}
+  HF.been=true;if(ent){HF.from=pr;HF.d0=null}if(!r[1].length){if(rooms[np+1][0]===f&&!man){done();continue}HF.near=HF.did=true;HF.nearR=f;break}
   if(f<0)break;
-  var p=playerPos();if(!p)break;var d=1e9;r[1].forEach(function(q){d=Math.min(d,Math.hypot(q[0]-p.x,q[1]-p.z))});
+  var p=playerPos();if(!p)break;var d=1e9,dn=1e9,y=playerLayer();   /* dn: to a spot on the party's own floor; under it or over it isn't near */
+  r[1].forEach(function(q){var h=Math.hypot(q[0]-p.x,q[1]-p.z),o=partOf(f,q[0],q[1],null);d=Math.min(d,h);if(spotIn(f,q,HF.part)&&(y==null||!o||o[5]==null||o[5]===y))dn=Math.min(dn,h)});
   var dl=rawDialogue()||inEvent();
-  if(d<160){HF.near=true;HF.nearR=f}
-  if(dl&&d<320)HF.talk=true;
-  if(HF.talk&&!dl){done();continue}
+  if(HF.d0==null)HF.d0=dn;if(dl||dn<60||dn<160&&HF.d0>=160)HF.did=true;
+  if(dn<160){HF.near=true;HF.nearR=f}
+  if(dl&&d<320){HF.talk=true;HF.nearR=f}
+  if(HF.talk&&!dl&&!man){done();continue}
   break}
  if(np!==pg)hintSetPage(hn,np,true)}
 /* the < 3/7 > on the room map: change the page the line follows without opening the hint */
