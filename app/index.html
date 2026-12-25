@@ -116,7 +116,10 @@ body{font-size:1rem;color:#efefef;font-family:monospace}
 .hpgr>.ha:first-child::after{left:min(0px,calc(19rem - 24px))}.hpgr>.ha:last-child::after{right:min(0px,calc(19rem - 24px))}
 input{background:#100808;color:#efefef;border:1rem solid #8c7352;font:8rem monospace;padding:2rem;width:110rem;user-select:text;-webkit-user-select:text}
 .list{flex:1;min-height:0;overflow-y:auto}
-.list .in{margin:1rem 2rem;display:grid;grid-template-columns:1fr 1fr;column-gap:8rem;row-gap:3rem}
+/* ITEMS: as many columns as fit, each count close to its own name and the wide gap between the columns (Dec 25 2026: a count stood 8rem
+   from the next column's name and 13 letters from its own on the Pocket Duo, 30 on a phone held sideways). The empty bag's message goes across them all. */
+.list .in{margin:1rem 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(122rem,1fr));column-gap:20rem;row-gap:3rem}
+.list:not(.shop) .it{max-width:128rem}.list .emp{grid-column:1/-1}
 .it{display:flex;justify-content:space-between}
 .lg{width:6rem;height:6rem;flex:none;margin-right:4rem;align-self:center;box-sizing:border-box}
 .hpic{position:relative;width:104rem;height:104rem;align-self:center;background:#0b0b1c;border:1rem solid #524a31;overflow:hidden;flex:none}.hpic img{position:absolute;display:block}
@@ -853,7 +856,7 @@ function equipCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','g
 function eqTab(){return tab==='equip'||tab==='items'?tab:LS.get('esub','equip')==='items'?'items':'equip'}
 function esub(t){if(t===tab)return;tab=t;LS.set('tab',t);LS.set('esub',t);fullKey='';poll();last={};render()}
 function esubRow(){return win('<div class="row">'+[['equip','EQUIP'],['items','ITEMS']].map(function(t){return '<span onclick="esub(\''+t[0]+'\')">'+T(tab===t[0]?'['+t[1]+']':' '+t[1]+' ',tab===t[0]?'y':'g')+'</span>'}).join('')+'</div>','esub')}
-/* ITEMS (on the EQUIP tab): the item bag, two columns, tap for a description */
+/* ITEMS (on the EQUIP tab): the item bag, in columns, tap for a description */
 function itemsView(){var q=rd(A.IQTY,150),ids=rd(A.IID,150);if(!q||!ids)return win(T('...','g'),'list');var h='',n=0;
  for(var i=0;i<150;i++){if(!q[i])continue;var nm=TABLES.items[ids[i]];if(!nm)continue;n++;h+='<div class="it" onclick="showDesc(\'items\','+ids[i]+','+q[i]+')">'+T(padr(nm,13))+T(pad(q[i],2),'y')+'</div>'}
  if(!n)h=empty('bag','NO ITEMS','Items you pick up or buy show here, with what each one does.');return win(h,'list')}
