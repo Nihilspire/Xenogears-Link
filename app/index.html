@@ -483,7 +483,6 @@ function linkHelp(title,ms){if(DIRECT)return '<div class="lh"><div class="row">'
  h+='<div class="row">'+T('2 ','y')+T('Network Commands ','g')+T('ON','n')+'</div>';
  h+='<div class="row">'+T('3 ','y')+T('Command Port ','g')+T(String(CFG.port),'n')+'</div>';
  if(HAS_NATIVE&&CFG.host&&CFG.host!=='127.0.0.1'&&CFG.host!=='localhost')h+='<div class="row">'+T('4 ','y')+T('Same Wi-Fi, host ','g')+T(String(CFG.host),'n')+'</div>';
- h+='<div class="row">'+T('PC RECOMP','c')+T('  Link on','g')+'</div>';
  h+='<div class="row lhb">'+chip('SETTINGS',false,'openSet()')+'<span class="sp"></span>'+T('STILL TRYING','g')+'<span class="sp"></span>'+chip('TRY NOW',true,'linkRetry()')+'</div></div>';
  return h}
 function linkRetry(){bootAt=Date.now();lastTry=0;busy=false;poll();render()}
