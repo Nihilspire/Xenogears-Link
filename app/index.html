@@ -1801,13 +1801,14 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
     own letter size (Dec 25 2026; it was half that), or smaller where the name has no room, a whole number of screen pixels to a font pixel.
     That number is ls: it was called sc, which is the map's scale, so after a tap on a door everything drawn after the label (then the way
     in, the guide line, the hint's spots and the party) landed in the wrong place. The label stands above the door or else below it,
-    between the map's buttons, and clear of the party's marker: just past it when the party stands at the door */
+    between the map's buttons, beside a side list that is open if half-size letters or bigger fit there, and clear of the party's marker:
+    just past it when the party stands at the door */
  if(exitTap!=null&&exl[exitTap]&&cv._ex[exitTap][0]>-1e4){var dq=cv._ex[exitTap],lb=exitText(exl[exitTap][2]),cb=cv.getBoundingClientRect(),mk=p&&!(on3&&M3.isFP())?on3?M3.project(p.x,py3,p.z,W,H):PP(p.x,p.z):[0,-1e5],mr=8*dpr,
-    ls=Math.max(1,Math.round((parseFloat(document.documentElement.style.fontSize)||1)*dpr))+1,tw,th,la,any;
-  do{ls--;tw=(lb.t.length*8+4)*ls;th=10*ls;la=any=null;
+    fl=Math.max(1,Math.round((parseFloat(document.documentElement.style.fontSize)||1)*dpr)),ls,tw,th,la,any;
+  ['.mbtn,.hpgr,.mpanel','.mbtn,.hpgr'].forEach(function(o,k){if(any)return;ls=fl+1;do{ls--;tw=(lb.t.length*8+4)*ls;th=10*ls;la=any=null;
    [dq[1]-4.5*dpr-th,dq[1]+5*dpr,mk[1]-mr-th,mk[1]+mr].forEach(function(y,i){if(la||y<0||y+th>H||(i>1&&!any))return;var l0=0,l1=W,x;
-    document.querySelectorAll('.mbtn,.hpgr').forEach(function(e){var b=e.getBoundingClientRect(),bx=(b.left-cb.left)*dpr;if((b.top-cb.top)*dpr<y+th&&(b.bottom-cb.top)*dpr>y){if(bx<W/2)l0=Math.max(l0,bx+b.width*dpr);else l1=Math.min(l1,bx)}});
-    if(tw-4*ls>l1-l0)return;x=tw>l1-l0?(l0+l1-tw)/2:Math.max(l0,Math.min(l1-tw,dq[0]-tw/2));any=any||[x,y];if(mk[0]<=x-mr||mk[0]>=x+tw+mr||mk[1]<=y-mr||mk[1]>=y+th+mr)la=[x,y]})}while(ls>1&&!any);
+    document.querySelectorAll(o).forEach(function(e){var b=e.getBoundingClientRect(),bx=(b.left-cb.left)*dpr;if((b.top-cb.top)*dpr<y+th&&(b.bottom-cb.top)*dpr>y){if(bx<W/2)l0=Math.max(l0,bx+b.width*dpr);else l1=Math.min(l1,bx)}});
+    if(tw-4*ls>l1-l0)return;x=tw>l1-l0?(l0+l1-tw)/2:Math.max(l0,Math.min(l1-tw,dq[0]-tw/2));any=any||[x,y];if(mk[0]<=x-mr||mk[0]>=x+tw+mr||mk[1]<=y-mr||mk[1]>=y+th+mr)la=[x,y]})}while(!any&&ls-1>=(k?1:fl/2))});
   la=la||any||[0,dq[1]+5*dpr];var lx=Math.round(la[0]),ly=Math.round(la[1]);g.fillStyle='rgba(16,8,8,.9)';g.fillRect(lx,ly,tw,th);glText(g,lb.t,lx+2*ls,ly+ls,ls,lb.k?'w':'g')}
  /* the story hint's spot, when this is the room the next step is set in: a green ring */
  if(!on3&&hn&&CFG.hdot)hintSpots(f).forEach(function(r){var qx=SX(r[0],r[1]),qy=SY(r[0],r[1]);g.beginPath();g.arc(qx,qy,5*dpr,0,6.2832);g.strokeStyle='#ffffff';g.lineWidth=3*dpr;g.stroke();g.strokeStyle='#5f5';g.lineWidth=1.5*dpr;g.stroke();g.beginPath();g.arc(qx,qy,1.6*dpr,0,6.2832);g.fillStyle='#5f5';g.fill()});
