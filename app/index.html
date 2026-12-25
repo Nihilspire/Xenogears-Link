@@ -2364,11 +2364,12 @@ function hintAt(i){var k=hintNext.k[i],nt=window.HNOTE&&HNOTE[k]||'',path=window
    scripts point to) are spread over the pages in order, one picture a page, with BACK / NEXT to move between them. The green
    spots can be switched off (SETTINGS > HINTS > SPOTS). */
 var hintPage=0;
-/* the page last read of the hint now showing (v1.99.0.7): {key, pg, rm: the room the party was last seen in, old: 1 in a scene that isn't the page's own}, kept across restarts. The key is the hint's step and split part
-   (hintAt), so a new hint or a finished part starts again at page 1. Tapping the chapter name reopens that page, and the route line
-   follows that page's room. */
-var HPG=null;try{HPG=JSON.parse(LS.get('hintpg','null'))}catch(e){HPG=null}
-function hintSavedPage(hn){return hn&&HPG&&HPG.key===hn.key?HPG.pg:null}
+/* the page last read of the hint now showing (v1.99.0.7), kept across restarts: {key, pg, rm: the room the party was last seen in, old: 1 in
+   a scene that isn't the page's own, t: the play time each page came up at, st: what the party has done for the page, and since when, log:
+   key, pg and t of the five hints before}. The key is the hint's step and split part (hintAt), so a new hint or a finished part starts again
+   at page 1. Tapping the chapter name reopens that page, and the route line follows that page's room. */
+var HPG=null;try{HPG=JSON.parse(LS.get('hintpg','null'));if(HPG){HPG.pg=Math.max(0,HPG.pg|0);if(HPG.st)JSON.parse(HPG.st[1])[6][0];(HPG.log||[]).concat(HPG).forEach(function(o){(o.t||[]).slice(0).map(Number)})}}catch(e){HPG=null}   /* one that can't be used is dropped whole */
+function hintSavedPage(hn){return hn&&HPG&&HPG.key===hn.key?Math.min(HPG.pg,hintPages(hn)-1):null}   /* there may be fewer pages now: two of a hint's parts can be done in either order */
 /* number of pages of a hint, as the pop-up counts them */
 function hintPages(hn){var nt=hn.note||'';if(nt.charAt(0)==='?')nt=nt.slice(1);return Math.max(hintParts(nt).length,hintRooms(hn).length,1)}
 /* FOLLOW THE PATH (v2.0.0.2): the page of the hint, and so the guide line, moves on by itself.
@@ -2385,6 +2386,9 @@ function hintPages(hn){var nt=hn.note||'';if(nt.charAt(0)==='?')nt=nt.slice(1);r
      fight. A fight in the middle of a scene doesn't end the scene, and where a scene takes the party (or only looks: a view of
      somewhere else) counts once it is over.
      The party's place isn't read until it stands in the new room (hintPut): the room's number changes up to 4 s before that.
+     Once the party walks about by itself, or through a door, such a scene is over.
+   - Opening a chest is no talk, although its "Received" box is one (Dec 2026: the chest beside the Sensor Room's panel took the code
+     off the screen), unless it is the chest the page's spot is at.
    - Walking into (not standing in) a room one of the next three pages names jumps to that page (a short cut, or the way already known); only three, as
      14 paths come back to a room they named before. A room the line led to from the last one is no short cut (Dec 2026: walking
      through Citan's yard to see Yui skipped her page). Nor, until the party has been in the room of the page being shown, is a room it
@@ -2396,22 +2400,34 @@ function hintPages(hn){var nt=hn.note||'';if(nt.charAt(0)==='?')nt=nt.slice(1);r
      the forest's first room the line pointed back out to the world map). Not in the room where the page came up, nor on the way out,
      and a way through a door that is shut now doesn't count (the Yggdrasil's hatch to the Thames, when it isn't docked).
    - A page picked by hand (pop-up or the map's < > ) is kept until the party changes room. What it does there for that page counts then.
-   - When another save is loaded (the play time jumps) the page stays, but what the party did for it before doesn't count.
-   It only goes forward, and stops at the last room page. */
-var HF={key:null,pg:-1,near:false,talk:false,been:false,did:false,from:null,d0:null,went:{},nearR:null,manual:null,flash:0,room:null,part:null,at:null,door:null,ev:0,last:0,old:0,gap:0,box:false,pre:[],in:0,put:0,load:false,lp:null,cut:null,off:0,seen:0,pt:null,gone:false,walk:0,lift:false};
+   - When an older save is loaded (now, or while Link was closed) the page is the one that was up at its play time, for this hint and the
+     five before it (Dec 2026: the page of the room the party had died in stayed, or was even done). With a later one the page stays.
+     What the party did for it before doesn't count then. It does when Link is just closed and opened again (HPG.st).
+     A hint that comes up once more, as the game is played again from there, starts at page 1.
+   It only goes forward otherwise, and stops at the last room page. The times are the game's own, so that fast forward changes nothing. */
+var HF={key:null,pg:-1,near:false,talk:false,been:false,did:false,from:null,d0:null,went:{},nearR:null,manual:null,flash:0,room:null,part:null,at:null,door:null,ev:0,last:0,old:0,gap:0,box:false,pre:[],in:0,put:0,load:false,lp:null,cut:null,on:0,off:0,seen:0,pt:null,gone:false,blind:false,walk:0,free:null,lift:false,lost:0,clk:0,ff:0,sg:null,pl:null,got:null,pick:0};
 function hintRoomNow(){var s=u32(A.SIG);return s===4?(lastField>=0?lastField:null):s===5?-1:null}
 /* a page comes up. been: the party has been in its room; from: the room it came there from; d0: how far from the spot it came in; did: it
    did something there (a talk, a scene, a walk up to the spot); door: the one it came in by; at: its place there at the last look;
    went: the rooms it has been in since the page came up.
-   Of the looks themselves: last: the last one; ev: since when a scene, a talk or a door's lock has been on; off: since when there has been no
-   lock and no text box (0: there is one; a scene may let go of both for a moment); box: there was text in it, or a fight (gap: when that was
-   over); pre: what did and talk were before it; old: when the one that brought the hint up, or took the party here, was last seen on (it
-   isn't the page's own); lift: it came in by a slow door, a ladder or a lift; walk: when it was last free to walk; cut: the room a scene
-   took the party from, the part of it, and if it was the page's own; seen, pt: the time and the play time at the last look; gone: there
-   was none for 3 s, so a fight. in, put, load, lp: see hintPut */
+   Of the looks themselves (in ms of the game's own time, clk; ff: see there): last: the last one; ev: since when a scene, a talk or a
+   door's lock has been on; on, off: since when there has been a lock or a text box, or neither (0: it isn't so now; a scene may let go of
+   both for a moment); box: there was text in it, or a fight (gap: when that was over); pre: what did and talk were before it; old: when the
+   one that brought the hint up, or took the party here, was last seen on (it isn't the page's own); lift: it came in by a slow door, a
+   ladder or a lift; walk: when it was last free to walk; free: where it stood when the lock went off (1: it is on); cut: the room a scene
+   took the party from, the part of it, and if it was the page's own; seen, pt: the clock and the play time at the last look; gone: there
+   was none for 3 s, so a fight, or (blind) Link wasn't looking; lost: a save was loaded, and its page is known (2) or not (1); sg, pl: the
+   program, and the poll it was first seen in; got, pick: see hintPick. in, put, load, lp: see hintPut */
 function hintFresh(){HF.near=HF.talk=HF.been=HF.did=false;HF.pre=[false,false];HF.nearR=HF.from=HF.d0=HF.door=HF.at=null;HF.went={}}
-function hintSetPage(hn,pg,auto){pg=Math.max(0,Math.min(hintPages(hn)-1,pg|0));
- if(!HPG||HPG.key!==hn.key||HPG.pg!==pg){HPG={key:hn.key,pg:pg,rm:HF.room};LS.set('hintpg',JSON.stringify(HPG));var mc=document.getElementById('mapcv');if(mc)mc._sig=null;RTM.key='';if(auto)HF.flash=Date.now();else if(HF.key===hn.key)HF.manual=hintRoomNow()}
+/* what is known of the hint hn: the one showing, or one of the five before it; and which of its pages was up at the play time pt (-1: none yet) */
+function hintKept(hn){return !HPG?null:HPG.key===hn.key?HPG:(HPG.log||[]).filter(function(o){return o.key===hn.key})[0]||null}
+function hintPageAt(h,pt){if(h.t&&pt!=null)for(var i=0;i<=h.pg;i++)if(h.t[i]!=null&&pt<h.t[i]-12)return i-1;return h.pg}
+/* seen: the page comes up now, as the party gets to it. Without it, it was up already when Link was started: the play time is kept with a minus
+   (hintPageAt leaves it out), or it was picked by hand: null */
+function hintSetPage(hn,pg,auto,seen){pg=Math.max(0,Math.min(hintPages(hn)-1,pg|0));
+ if(!HPG||HPG.key!==hn.key||HPG.pg!==pg){var now=u32(A.PTIME),h=hintKept(hn),t=h&&h.t?h.t.slice(0,auto?pg+1:99).map(function(v,i){return now!=null&&Math.abs(v)>now+12?null:v==null&&auto&&seen&&i>h.pg?now:v}):[],log=HPG&&HPG.log||[];while(t.length<=pg)t.push(now==null||h&&t.length<=h.pg?null:seen?now:auto||!h?-now:null);
+  if(HPG&&HPG.key!=null&&HPG.key!==hn.key)log=log.concat({key:HPG.key,pg:HPG.pg,t:HPG.t});log=log.filter(function(o){return o.key!==hn.key}).slice(-5);
+  HPG={key:hn.key,pg:pg,rm:auto||HF.room!=null?HF.room:hintRoomNow(),t:t,log:log};LS.set('hintpg',JSON.stringify(HPG));var mc=document.getElementById('mapcv');if(mc)mc._sig=null;RTM.key='';if(auto)HF.flash=Date.now();else if(HF.key===hn.key)HF.manual=hintRoomNow()}
  if(HF.key===hn.key&&HF.pg!==pg){HF.pg=pg;hintFresh()}}
 /* the part of the room the party is in (partHere), so that the next look can tell which door it left by; the last one known, when it can't be told */
 function hintPart(f){var k=partHere(f,playerPos());if(k!=null)HF.part=k}
@@ -2419,40 +2435,60 @@ function hintPart(f){var k=partHere(f,playerPos());if(k!=null)HF.part=k}
    the door; the old room shows on for about 2.8 s while it walks out, then the new one loads (A.ROOMCHG is 1 until it is set up), and till then
    the party's place is the old room's. If the loading was too short to be seen, a jump tells (120 units, and further than it can walk), else
    5 s. From the world map there is no old room to show on. ent: this is the first look in room f; pr: the room before; lost: a save was loaded */
-function hintPut(f,ent,pr,now,lost){var p=playerPos(),q=HF.lp,rc=u32(A.ROOMCHG),a;
+function hintPut(f,ent,pr,now,lost){var p=playerPos(),q=HF.lp,rc=f>=0?u32(A.ROOMCHG):0,a;
  if(HF.gone&&HF.last&&HF.put!=null)HF.put=now;   /* after a fight the room is loaded again */
- if(ent){HF.in=now;HF.load=false;HF.put=lost||pr===-1&&rc===0?now:f<0||!HF.last?0:null;q=null}   /* 0: long ago, or Link was started in this room */
- a=now-HF.in;if(HF.put!==0){if(rc===1&&a<8000){HF.load=true;HF.put=null}else if(HF.load){HF.load=false;HF.put=now}
+ if(ent){HF.in=now;HF.load=false;HF.put=lost||pr===-1&&rc===0?now:f<0||!HF.last&&(pr==null||!HF.on||rc!==1&&rawDialogue())?0:null;q=null}   /* 0: long ago, or Link was started in this room; not when it may still be coming in, as the menu is locked with no text box open */
+ if(!HF.last&&!HF.in)HF.in=now;a=now-HF.in;if(HF.put!==0||rc===1){if(rc===1&&a<8000){HF.load=true;HF.put=null}else if(HF.load){HF.load=false;HF.put=now}
   else if(HF.put==null){if(a>5000)HF.put=now-1500;else if(p&&q&&Math.hypot(p.x-q.x,p.z-q.z)>=Math.max(120,0.7*(now-q.t)))HF.put=now}}
  HF.lp=p&&{x:p.x,z:p.z,t:now};return HF.put==null?null:HF.put?now-HF.put:1e9}
 /* the door from room a to room b nearest to p */
 function doorNear(a,b,p){var o=null,d=1e9;if(p)(EXITS[a]||[]).forEach(function(e){var h=e[2]===b&&e[0]!=null?Math.hypot(e[0]-p.x,e[1]-p.z):1e9;if(h<d){d=h;o=e}});return o}
-function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint)return;var hn=hintNext();if(!hn)return;var f=hintRoomNow();if(f==null)return;
- var now=Date.now(),pt=u32(A.PTIME),gap=now-HF.seen,lost=HF.last&&pt!=null&&HF.pt!=null&&(pt<HF.pt-600||pt-HF.pt>gap*1.2+1200);   /* the play time jumped: another save was loaded */
- if(lost||HF.last&&gap>3000&&HF.key!==hn.key&&!pollLog.some(function(t){return t>HF.seen+1000&&t<now-100})){   /* or the hint came up while Link wasn't looking (hidden, or no link; in a fight it goes on polling). As if Link was started */
-  HF.near=HF.talk=HF.been=HF.did=false;HF.last=HF.ev=HF.old=HF.walk=0;HF.room=HF.from=HF.cut=HF.lp=null}
- HF.seen=now;HF.pt=pt;if(gap>3000)HF.gone=true;
+/* does a scene hold the party? 2: it can't walk; 1: only the menu is locked (some rooms keep it so); 0: no, nor in a door's walk. rawEvent()'s
+   test, written out for Dual's page, which knows the menu's lock only */
+function hintLock(){if(u32(A.SIG)!==4)return 0;var cam=u16(A.CAMMODE),d=cam?playerData():null,w=d!=null?u32(d):null,lk=u16(A.EVT2)===0xFFFF;
+ return w!=null&&!(w&0x4000)||lk&&(cam===1||boxOpen())?2:u8(A.EVT)===1?lk?2:1:0}
+/* has a chest of room f been opened since the last look (no gift, and not one that the spot of the page r is at)? Its box locks the menu for 2 s */
+function hintPick(f,r){var was=HF.got&&HF.got[0]===f?HF.got[1]:null,hit=false;HF.got=[f,(window.TREASURE&&TREASURE[f]||[]).map(function(t,i){var g=t.length>5&&t[6]!==1?treGot(t[0],t[1]):0;g=g==null?null:!!g;
+  if(g&&was&&was[i]===false&&!(r&&r[0]===f&&r[1].some(function(q){return Math.hypot(q[0]-t[4],q[1]-t[5])<30})))hit=true;return g})];return hit}
+function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint){HF.last=HF.ev=HF.old=HF.on=0;HF.key=HF.room=HF.cut=null;return}   /* switched on again: as if Link was started */
+ var sg=u32(A.SIG),pl=pollLog[pollLog.length-1];if(HF.sg!==sg){HF.sg=sg;HF.pl=pl}if(pl!=null&&pl===HF.pl)return;   /* another program: the story flags (hintFlag) are read from its copy from the next poll on */
+ var hn=hintNext();if(!hn)return;var f=hintRoomNow();if(f==null)return;
+ var rt=Date.now(),pt=u32(A.PTIME),gap=Math.max(0,rt-HF.seen),ran=pt==null||HF.pt==null?gap:(pt-HF.pt)/0.06,   /* ran: how far the game has got since the last look, in ms */
+  load=HF.last?ran<-200||ran>gap*20+20000:!!(HPG&&HPG.st)&&pt!=null&&pt<HPG.st[0]-12,older=load&&!(HF.last&&ran>0),   /* the play time jumped (now, or while Link was closed): another save was loaded */
+  blind=HF.last&&gap>3000&&!pollLog.some(function(t){return t>HF.seen+1000&&t<rt-100}),h=hintKept(hn);   /* blind: Link wasn't looking: hidden, or no link. In a fight it goes on polling */
+ if(h&&h!==HPG&&!load){HPG.log=HPG.log.filter(function(o){return o!==h});h=null}   /* it comes up once more, played again from an older save */
+ var at=h?hintPageAt(h,pt):0,back=h&&at<h.pg,lost=back||load;
+ if(lost||blind&&HF.key!==hn.key){hintFresh();HF.last=HF.ev=HF.old=HF.on=HF.off=HF.walk=HF.pick=0;HF.room=HF.cut=HF.lp=HF.free=HF.manual=null}   /* as if Link was started */
+ if(lost){HF.lost=(back||older)&&h&&h.t&&h.t[at]!=null&&pt>=-h.t[at]-12?2:1;if(HPG)HPG.rm=null}
+ if(at<0)HPG={key:null,pg:0,rm:null,log:(HPG.log||[]).filter(function(o){return o.key!==hn.key})};else if(h&&(back||h!==HPG))hintSetPage(hn,at,true);
+ HF.ff=HF.last?Math.max(-1000,HF.ff+ran-gap):0;var now=HF.clk+=gap+Math.max(0,HF.ff),first=!HF.last;HF.ff=Math.min(0,HF.ff);   /* clk: the clock, but in fast forward the play time, which runs ahead of it then. ff: how far that is behind (it isn't read at every look) */
+ HF.seen=rt;HF.pt=pt;if(gap>3000){HF.gone=true;HF.blind=blind}
  var fn=u16(A.FIELD);if(f>=0&&fn!=null&&(fn&0x7FF)!==f)return;   /* the next room is loading: its number and its places are there before lastField knows */
- var rooms=hintRooms(hn),R=rooms.length,pg=hintSavedPage(hn),box=f>=0&&rawDialogue(),dl=box||f>=0&&inEvent(),raw=box||f>=0&&rawEvent();
- HF.off=raw?0:HF.off||now;if(HF.ev&&(raw||now-HF.off<500))dl=true;
- if(HF.room==null&&HPG&&HPG.rm!=null&&(pg!=null||HPG.rm===f)&&!lost){HF.room=HPG.rm;if(HPG.old&&(raw||HPG.rm===f))HF.old=now}   /* Link was started again: the room it finds the party in isn't one it just walked into, and the scene may be the one that brought the hint up */
+ lost=HF.lost;HF.lost=0;var rooms=hintRooms(hn),R=rooms.length,pg=hintSavedPage(hn),lk=f>=0?hintLock():0,kept,box=f>=0&&rawDialogue(),raw=box||lk>0;
+ if(hintPick(f,rooms[pg||0]))HF.pick=now;if(HF.pick&&(!raw||now-HF.pick>6000))HF.pick=0;
+ if(HF.pick){raw=box=false;lk=0;if(HF.ev&&now-HF.ev<1500){HF.ev=0;HF.did=HF.pre[0];HF.talk=HF.pre[1]}}   /* a chest is no scene */
+ HF.on=raw?HF.on||now:0;HF.off=raw?0:HF.off||now;
+ if(HF.room==null&&HPG&&HPG.rm!=null&&(pg!=null||HPG.rm===f)){HF.room=HPG.rm;if(HPG.old&&(raw||HPG.rm===f))HF.old=now;if(pg!=null&&HPG.st)kept=JSON.parse(HPG.st[1])}   /* Link was started again: the room it finds the party in isn't one it just walked into, and the scene may be the one that brought the hint up */
  var up=HF.key!==hn.key&&HF.last;   /* the hint has just come up, and not because Link was started */
- if(HF.key!==hn.key){HF.key=hn.key;HF.pg=pg==null?0:pg;hintFresh();HF.manual=HF.cut=null;if(up||pg==null&&raw)HF.old=now}   /* mostly in the middle of a scene */
- if(pg==null){hintSetPage(hn,0,false);HF.manual=null;pg=0}
+ if(HF.key!==hn.key){HF.key=hn.key;HF.pg=pg==null?0:pg;hintFresh();HF.manual=HF.cut=null;if(up||pg==null&&raw)HF.old=now;   /* mostly in the middle of a scene */
+  if(kept){HF.near=kept[0];HF.talk=kept[1];HF.been=kept[2];HF.did=kept[3];HF.nearR=kept[4];HF.from=kept[5];HF.went=kept[6];if(raw&&HF.talk)HF.on=now-600;if(raw&&kept[7]&&!box)HF.put=null}}   /* its talk goes on; it was still coming in */
+ if(pg==null){hintSetPage(hn,0,false,up);HF.manual=null;pg=0}
  if(HF.pg!==pg){HF.pg=pg;hintFresh();HF.manual=f}   /* changed somewhere else: by hand */
  var man=HF.manual===f;if(!man)HF.manual=null;   /* picked by hand: the page stays as long as the party is in this room */
  var np=pg,was,e,own=!HF.old,ent=f!==HF.room,pr=HF.room,pk=HF.part,lp=HF.lp,done=function(){np++;was=0;hintFresh()};HF.room=f;if(ent)HF.part=null;var here=hintPut(f,ent,pr,now,lost);if(here!=null)hintPart(f);if(HPG.rm!==f){HPG.rm=f;LS.set('hintpg',JSON.stringify(HPG))}   /* short cuts count only on walking into a room, so finishing a page does not jump to a later page in the same room */
- if(HF.gone&&HF.ev){if(HF.box||HF.last-HF.ev>1400){HF.box=true;HF.gap=now}else{HF.ev=0;HF.did=HF.pre[0];HF.talk=HF.pre[1]}}   /* not a look for 3 s: a fight in the scene, or just the lock before a fight (ev is up to 1.2 s late) */
- HF.gone=false;if(HF.ev&&now-HF.gap<2500)dl=true;   /* the scene may take a moment to go on */
+ if(HF.gone&&HF.ev){if(HF.box||(!HF.blind||HF.talk)&&HF.last-HF.ev>1400){HF.box=true;HF.gap=now}else{HF.ev=0;HF.did=HF.pre[0];HF.talk=HF.pre[1]}}   /* not a look for 3 s: a fight in the scene, or just the lock before a fight (ev is up to 1.2 s late) or a door's */
+ if(HF.gone&&HF.old){if(raw||!HF.blind)HF.old=now;else{HF.old=0;if(HF.cut){pr=HF.cut[0];pk=HF.cut[1];ent=f!==pr;HF.cut=null}}}HF.gone=false;var dl=box||raw&&now-HF.on>=600||HF.ev&&(raw||now-HF.off<500||now-HF.gap<2500);   /* a talk or a scene is on. After a fight it may take a moment to go on */
  if(up)HF.walk=0;var by=ent&&pr!=null&&now-HF.walk<(HF.box?1500:6000)&&(e=doorNear(pr,f,lp))&&Math.hypot(e[0]-lp.x,e[1]-lp.z)<250;   /* the party went through a door it stood at, by itself: a scene may start beside one and go on behind it */
- if(ent){HF.walk=0;HF.lift=false}if(here>300&&(!raw||!box&&u16(A.EVT2)!==0xFFFF))HF.walk=now;   /* some rooms lock the menu only */
+ if(ent){HF.walk=0;HF.lift=false}if(here>300&&lk<2)HF.walk=now;   /* somebody's text box may be open: most don't stop the party */
  if(ent&&HF.ev){if(by&&!HF.box&&!HF.cut)HF.lift=HF.last-HF.ev>2500;else if(HF.box||HF.last-HF.ev>2500)HF.old=now;if(!HF.box&&!HF.cut&&(by||HF.last-HF.ev<=2500||f===HF.from)){HF.did=HF.pre[0];HF.talk=HF.pre[1]}}   /* it took the party here; or it was only the door's lock */
- if(dl&&!HF.ev){HF.pre=[HF.did,HF.talk];HF.box=false}if(box)HF.box=true;HF.last=now;HF.ev=dl?HF.ev||now:0;
+ if(dl&&!HF.ev){HF.pre=[HF.did,HF.talk];HF.box=false}if(box&&(here!=null||HF.old))HF.box=true;HF.last=now;HF.ev=dl?HF.ev||now:0;
+ if(up||raw)HF.free=raw?1:null;else if(HF.free===1){if(here>300)HF.free=HF.lp}else if(HF.old&&HF.free&&HF.lp&&Math.hypot(HF.lp.x-HF.free.x,HF.lp.z-HF.free.z)>20){HF.old=HF.ev=0;dl=false}   /* it walks about by itself: the scene is over */
  if(HF.old){if(dl||raw||here==null)HF.old=now;else if(now-HF.old>1000)HF.old=0}if(!HPG.old!==!HF.old){HPG.old=HF.old?1:0;LS.set('hintpg',JSON.stringify(HPG))}
  if(ent&&pr!=null&&HF.old){if(!by)HF.cut=HF.cut||[pr,pk,own];   /* not through a door: by the scene (own: the page's) */
   else if(HF.cut){if(rooms[pg]&&rooms[pg][0]===pr){HF.near=HF.did=true;HF.nearR=pr}HF.cut=null}}   /* it walked on from where the scene had taken it: the lock never goes off there */
+ if(by){HF.old=0;if(HF.ev){HF.ev=now;HF.box=false;HF.pre=[HF.did,HF.talk]}}   /* what was on before it walked through the door is over; this is the door's lock */
  var cut=HF.cut;if(cut){if(HF.old)return;ent=f!==cut[0];pr=cut[0];pk=cut[1];HF.cut=null;if(ent)HF.at=null;if(ent&&!cut[2]){up=1;HF.from=HF.d0=HF.door=null;if(rooms[pg]&&rooms[pg][1].length)HF.near=HF.did=HF.been=false}}   /* a hint may have more pages than rooms */
- if(up)ent=false;   /* where a hint comes up isn't a short cut */
+ if(up||lost===2)ent=false;   /* where a hint comes up isn't a short cut, nor where an older save was made */
  was=HF.went[f];HF.went[f]=1;
  if(HF.old||dl&&!HF.talk&&!HF.box&&here<(HF.lift?5000:2500))dl=false;   /* just after the party came in, a lock without a text box may still be the door's */
  for(var it=0;it<=R&&np<R-1;it++){var r=rooms[np];
@@ -2474,7 +2510,8 @@ function hintFollow(){hwStage('hint follow');if(!CFG.follow||!CFG.hint)return;va
   if(dl&&d<320){HF.talk=true;HF.nearR=f}
   if(HF.talk&&!dl&&!man){done();continue}
   break}
- if(np!==pg){HF.pg=np;hintSetPage(hn,np,true)}}   /* HF is the new page's already */
+ if(np!==pg){HF.pg=np;hintSetPage(hn,np,true,!first)}   /* HF is the new page's already */
+ var q=HF.ev&&!HF.box&&now-HF.ev<1400,st=JSON.stringify([HF.near,q?HF.pre[1]:HF.talk,HF.been,q?HF.pre[0]:HF.did,HF.nearR,HF.from,HF.went,here==null?1:0]);if(!HPG.st||HPG.st[1]!==st){HPG.st=[pt,st];LS.set('hintpg',JSON.stringify(HPG))}}   /* what it has done for the page, in case Link is closed */
 /* the < 3/7 > on the room map: change the page the line follows without opening the hint */
 function hintStep(ev,dd){if(ev)ev.stopPropagation();var hn=hintNext();if(!hn)return;hintSetPage(hn,(hintSavedPage(hn)||0)+dd,false);last={};render();drawMap()}
 function hintPager(){if(!CFG.hint||!CFG.route)return '';var hn=hintNext();if(!hn)return '';var n=hintPages(hn);if(n<2)return '';var cp=hintSavedPage(hn)||0;
@@ -2647,7 +2684,8 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
  var lo=document.getElementById('lost'),lsec=Date.now()-lastOk;if(booted&&!TEST&&lsec>3000&&!setOpen()){lo.style.display='flex';var lh=win(linkHelp('LINK LOST',lsec),'card');if(lo._h!==lh){lo._h=lh;lo.innerHTML=lh}}else if(lo.style.display!=='none'){lo.style.display='none';lo._h=''}
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
- recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
+ recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();else if(bt){HF.sg=null;HF.gone=true;HF.blind=false}   /* a fight; the story flags are read anew after it */
+ var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
  var hfl=linked&&!bt&&CFG.follow&&Date.now()-HF.flash<2500&&hintNext(),loc=!linked?'NO LINK':hfl?'HINT '+((hintSavedPage(hfl)||0)+1)+'/'+hintPages(hfl):ed?'THE END':bt?'BATTLE':inBattling()?'BATTLER':chapter()||(sig===5?'WORLD MAP':ar?ar.s:'');   /* the MAP tab names the place, so the bar names the chapter */
  /* Dec 8: no " GEAR" after the chapter while someone rides a Gear (Jack: "We can remove the GEAR from the title, as it doesn't add
     much and causes clipping issues"). On the Pocket Duo's lower screen (320 Link px) it pushed the settings icon off the bar for 60

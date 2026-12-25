@@ -27,9 +27,9 @@ const ARR=(()=>{const p=path.join(ROOT,'tools','room_viewer','data.js');if(fs.ex
 const MP={};function map(r){if(!MAPS)return null;if(r in MP)return MP[r];let t;try{t=fs.readFileSync(path.join(MAPS,r+'.js'),'utf8')}catch(e){return MP[r]=null}const m=t.match(/="([^"]*)"/),by=m&&m[1]?new Uint8Array(Buffer.from(m[1],'base64')):null,q=by?c.parseMap(by):null;return MP[r]=q&&q.nt?q:null}
 
 /* the page's code, strict as there, on a pretend memory: step, script switches, room, party position and walk layer, talking or not */
-Object.assign(c,{A:{STORY:1,SIG:2,SVAR:1e6,FIELD:3,ROOMCHG:4},CFG:{hint:true,follow:true,exits:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},
- S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,load:0,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,Date:{now:()=>c.S.now=(c.S.now||0)+2000},lastField:-1,pollLog:[],mapLoad:map,playerLayer:()=>c.S.lay});
-vm.runInContext('"use strict";function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u32(a){return a===4?S.load:S.room<0?5:4}function playerPos(){return S.p}function rawDialogue(){return S.talk}function inEvent(){return false}function rawEvent(){return false}'
+Object.assign(c,{A:{STORY:1,SIG:2,SVAR:1e6,FIELD:3,ROOMCHG:4,PTIME:2e6,EVT:2e6+4,EVT2:2e6+6,CAMMODE:2e6+8},CFG:{hint:true,follow:true,exits:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},
+ S:{step:0,vars:{},room:null,p:{x:0,z:0},talk:false,load:0,lay:null,part:null},hwStage(){},want(){},roomExits:()=>[],exitTap:null,exitTapF:-1,Date:{now:()=>c.S.now=(c.S.now||0)+2000},lastField:-1,pollLog:[],mapLoad:map,playerLayer:()=>c.S.lay,playerData:()=>null,treGot:()=>false});
+vm.runInContext('"use strict";function u16(a){return a===1?S.step:a===3?S.room:S.vars[a-(a>=1e6?1e6:1)]||0}function u8(a){return 0}function u32(a){return a===4?S.load:a===2?(S.room<0?5:4):0}function playerPos(){return S.p}function rawDialogue(){return S.talk}function boxOpen(){return S.talk}'
  +html.match(/function parseMap\(by\)\{[\s\S]*?sy:new Float32Array\(nv\)\}\}/)[0]+cut("var R2={key:''",'/* ================= JOURNAL')
  +cut('/* Parts (Dec 2026)',"/* the room's battle line-ups")+cut('function hintNext(','/* Story hint pop-up. lv 0')+cut('var HPG=null','/* the < 3/7 >')
  +cut('/* the rooms of a hint in visiting order','function hintParts(')+html.match(/^function hintParts\(.*$/m)[0],c);
