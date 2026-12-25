@@ -680,3 +680,33 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - Checked headless with real touch input on the ending's RAM: the Surface Duo both ways up, the AYN Thor's and the Pocket Duo's
     lower screens, a PC window, and Dual's panel on 16:9, 4:3 and portrait screens. Dual's page tests pass on it, with its end card
     test changed to sign through the new field. Not yet seen live.
+- **THE END shrinks once it's signed, in Xenogears Dual's slide-in panel only** (the Dual apps' shared standard). SAVE turns the panel into
+  a small box at the right edge with the time, the date and the signature, so the credits stay in view. A tap brings the card back, and
+  shutting the panel closes it. If a card is closed while the ending still plays, opening the panel again brings it back. A second
+  screen and Link's own apps keep the full card.
+- **Story hint review** (Dec 24-25, a cloud session; Jack: "It has the changes Claude code cloud made after reviewing the hint system.
+  Implement"):
+  - 72 of the 148 hints have new wording, and 66 go to different rooms or in a different order, so each page names the place that comes
+    next. A stricter check had found 92 pages with no way to them; none are left.
+  - Doors: 97 ways out added, 24 markers moved, 18 false doors dropped, story tests for 17 more doors. 83 of the new ways out have
+    their floor height from the real Disc 1. 43 have none, and the 3D map uses the floor nearest the party for those.
+  - The guide line keeps to the party's own floor and takes the stairs, lifts and ladders (`mapfix.js`), where it could cut through
+    walls, balconies and cliffs.
+  - Pages turn when their part is done: not from looking into a room, a passing scene, a chest or fast forward. They hold after Link is
+    closed or an older save is loaded.
+  - Known: if Link first sees a hint when the party is already part-way through it, in a room its first four pages don't name, it starts
+    at page 1, so the line can lead back. The arrows on the map turn the page.
+  - Checked: the review's own tools, and the changed hints walked in the real game on the PC from 430 starting points. The old hints
+    led to the right place from 90, the new ones from 196. Most of the rest was the test's walker bumping into people. Not yet seen live.
+- **Layout fixes from the UI audit** (Dec 25, a cloud session, GitHub pull request 2):
+  - **Map:** a tap on a door no longer moves the rest of the map. Its name has full-size letters and keeps clear of an open side list.
+  - **Tabs:** EQUIP, ITEMS and LOG keep their own scroll place, also through a fight. THE END and DISC 1 COMPLETE open at their top.
+  - **SIZE at LARGEST:** the buttons of pop-ups and tour cards no longer cover the text, and every hint page fits the screen.
+  - **ITEMS:** each count stands beside its own name.
+  - **STATUS and WELCOME BACK:** no text over text, and commas in EXP and NEXT.
+  - **Lists:** the "more below" arrow is on every list that scrolls (shops, ITEMS, battle moves, SETTINGS), not only on some.
+  - **Colours:** shop gains are blue, as green means "you have one". In a Gear fight fuel turns red at a quarter. PLACES' key has its colours.
+  - **Start screen:** every line fits a narrow screen. The PC RECOMP help is gone, as that build is benched.
+  - Checked headless by that session, many screens and sizes for each. Not yet seen live.
+- The whole page was compared with the one before it on Link's 228 saved states, with the Android app's bridge: no page errors, and only
+  ITEMS, STATUS, the map and the low fuel red in five Gear fights differ, as meant.
