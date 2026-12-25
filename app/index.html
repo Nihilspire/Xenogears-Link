@@ -832,8 +832,10 @@ function statusCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','
  var l1='<div class="row">'+T(padr(cname(id),10),'y')+'<span class="sp"></span>'+T('LV','c')+T(pad(c.lv,3))+'</div>';
  var l2='<div class="row">'+T('HP','c')+bar('hp',c.hp,c.mhp)+T(pad(c.hp,4),hpCol(c.hp,c.mhp))+T('/','g')+T(pad(c.mhp,4))+'</div>';
  var l3='<div class="row">'+T('EP','c')+bar('ep',c.ep,c.mep)+T(pad(c.ep,4))+T('/','g')+T(pad(c.mep,4))+'</div>';
- var l4='<div class="row">'+T('EXP','c')+T(pad(c.exp,7))+'<span class="sp"></span>'+T('NEXT','c')+T(pad(c.next,6))+'</div>';
- var l5='<div class="row">'+T('AT','o')+T(pad(c.at,3))+T(' DF','o')+T(pad(c.df,3))+T(' AG','o')+T(pad(c.ag,3))+T(' ET','o')+T(pad(c.et,3))+T(' ED','o')+T(pad(c.ed,3))+'</div>';
+ /* Dec 25 2026: a gap after each label, as a full number (EXP 6,284,512, AT 136) touched it, and commas as the gold has. EXP and the five
+    stats stand right behind their labels, so a short number is never nearer to the next label than to its own */
+ var gp='<span style="width:3rem;flex:none"></span>',l4='<div class="row">'+T('EXP','c')+gp+T(cm(c.exp))+'<span class="sp"></span>'+T('NEXT','c')+gp+T(pad(cm(c.next),7))+'</div>';
+ var l5='<div class="row" style="max-width:250rem">'+[['AT',c.at],['DF',c.df],['AG',c.ag],['ET',c.et],['ED',c.ed]].map(function(q){return T(q[0],'o')+gp+T(padr(q[1],3))}).join('<span class="sp"></span>')+'</div>';
  return win(portrait(id,c.hp===0?'ko':'')+'<div class="col">'+l1+l2+l3+l4+l5+'</div>','card','onclick="showDB('+id+')"')}
 /* EQUIP tab: one party member (equipment, then the gear and its parts); every name can be tapped */
 function equipCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','g'),'card');var g=c.gear<20?readGear(A.GEAR+c.gear*REC):null;
@@ -2418,9 +2420,12 @@ function recapShow(away){if(setOpen()||tourAt>=0)return;var hrs=Math.floor(away/
  var h='<div class="row">'+T('WELCOME BACK','y')+'<span class="sp"></span>'+T('AWAY '+(days?days+(days===1?' DAY':' DAYS'):hrs+' HOURS'),'g')+'</div><div class="sep"></div>';
  var ch=chapter();if(ch)h+='<div class="row">'+T('CHAPTER','c')+'<span class="sp"></span>'+T(ch,'w')+'</div>';
  var f=sig===4?u16(A.FIELD):null;f=f==null?null:f&0x7FF;var ar=areaOf(f),rn=f!=null&&window.ROOMS&&ROOMS[f];
- h+='<div class="row">'+T('YOU ARE IN','c')+'<span class="sp"></span>'+T(sig===5?'World map':((ar?ar.n:'')+(rn?(ar?': ':'')+rn:'')).slice(0,30)||'-','w')+'</div>';
+ /* a place or a party too long to stand beside its label goes on the next line, whole (Dec 25 2026: it ran over the label, and a place was
+    cut at 30 letters). n: the letters that fit beside it on the narrowest page, 300rem, and a space */
+ function row(l,v,n){return '<div class="row">'+T(l+' ','c')+'<span class="sp"></span>'+(v.length>n?'</div>'+wrapRow(v,'w'):T(v,'w')+'</div>')}
+ h+=row('YOU ARE IN',sig===5?'World map':(ar?ar.n:'')+(rn?(ar?': ':'')+rn:'')||'-',22);
  var pt=u32(A.PTIME),sec=pt==null?null:Math.floor(pt/60);if(sec!=null)h+='<div class="row">'+T('PLAY TIME','c')+'<span class="sp"></span>'+T(Math.floor(sec/3600)+':'+p2(Math.floor(sec/60)%60),'w')+'</div>';
- var pp=shownParty(rd(A.PARTY,3)||[]);if(pp.length)h+='<div class="row">'+T('PARTY','c')+'<span class="sp"></span>'+T(pp.map(function(id){var c=readChar(A.CHAR+id*REC);return cname(id)+(c?' '+c.lv:'')}).join('  '),'w')+'</div>';
+ var pp=shownParty(rd(A.PARTY,3)||[]);if(pp.length)h+=row('PARTY',pp.map(function(id){var c=readChar(A.CHAR+id*REC);return cname(id)+(c?' '+c.lv:'')}).join('  '),27);
  var hn=hintNext();if(hn&&hn.note){var nt=hn.note.charAt(0)==='?'?hn.note.slice(1):hn.note,pr=hintParts(nt)[0]||'';h+='<div class="row">'+T('NEXT','c')+'</div>'+wrapRow(pr,'g')}
  h+='<div class="row btns"><span class="sp"></span>'+(hn?chip('SHOW THE HINT',false,'event.stopPropagation();showHint()'):'')+chip('OK',true,'closePop()')+'</div>';
  popup(h,240)}
