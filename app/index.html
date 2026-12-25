@@ -127,6 +127,8 @@ input{background:#100808;color:#efefef;border:1rem solid #8c7352;font:8rem monos
 
 .hdot{position:absolute;width:5rem;height:5rem;margin:-2.5rem;border-radius:50%;background:#5f5;border:1rem solid #100808;box-shadow:0 0 0 1rem #fff}
 .lgt{background:#ffd23c;border:1rem solid #100808;height:5rem}.lgf{background:#6cf;border-radius:50%;border:1rem solid #100808}.lgm{border-radius:50%;border:1.5rem solid #ff9a3c;background:transparent}
+/* PLACES' key, as the map draws them: memory cube, item shop, gear shop (Dec 25 2026: these three had no style, so the key was blank) */
+.lgs{background:#ff6ad0;border:1rem solid #fff}.lgi,.lgg{background:#e0a878;border-radius:50%;border:1rem solid #100808}.lgg{border-color:#c8c8d8}
 .shd{grid-column:1/-1;display:flex;margin-top:2rem}
 .shop .in{column-gap:5rem;grid-template-columns:minmax(0,1fr)}
 .shop .it{gap:4rem}
@@ -928,12 +930,12 @@ function shopGain(kind,id){var S=window.STATS;if(!S||!S[kind]||!S[kind][id])retu
    else if(kind==='gear_engines'){var ce=S.gear_engines[g.engine];take((r[2]||0)-(ce&&ce[2]||0),gn)}}});
  return best}
 var GAINLBL={weapons:'ATK',equipment:'DEF',gear_frames:'HP',gear_armor:'ARM',gear_engines:'OUT'};
-/* the shop screen: stock by category with prices (red = cannot pay, green name = already have one), and in green the gain over
-   what the party has on for the member or gear it suits best ("+12 ATK Fei") */
+/* the shop screen: stock by category with prices (red = cannot pay, green name = already have one), and in blue the gain over what the
+   party has on for the member or gear it suits best ("+12 ATK Fei"; green until Dec 25 2026, the colour of what you already have) */
 function shopView(sh){var g=u32(A.GOLD),have=shopHave(),h='';
  SHOPCAT[sh.k].forEach(function(c,ci){var l=sh.st[ci]||[],t=window.STATS&&STATS[c[0]],rows='',bag=have[c[0]]||{},use=have.use[c[0]]||{};
   l.forEach(function(id){var nm=gearName(c[0],id);if(!nm)return;var r=t&&t[id],pr=r?r[SHOPPRICE[c[0]]]:null,o=bag[id]||0,gn=CFG.advise&&GAINLBL[c[0]]?shopGain(c[0],id):null;
-   rows+='<div class="it" onclick="showDesc(\''+c[0]+'\','+id+','+o+')">'+T(nm.trim(),o||use[id]?'n':'w')+'<span class="sp"></span>'+(gn?T('+'+gn.d+' '+(gn.l||GAINLBL[c[0]])+' ','n')+'<span class="sgw">'+T(gn.w.trim().slice(0,8)+'  ','n')+'</span>':'')+T(pad(pr==null?'?':cm(pr),7),pr!=null&&g!=null&&pr>g?'r':'y')+'</div>'});
+   rows+='<div class="it" onclick="showDesc(\''+c[0]+'\','+id+','+o+')">'+T(nm.trim(),o||use[id]?'n':'w')+'<span class="sp"></span>'+(gn?T('+'+gn.d+' '+(gn.l||GAINLBL[c[0]])+' ','c')+'<span class="sgw">'+T(gn.w.trim().slice(0,8)+'  ','c')+'</span>':'')+T(pad(pr==null?'?':cm(pr),7),pr!=null&&g!=null&&pr>g?'r':'y')+'</div>'});
   if(rows)h+='<div class="shd">'+T(c[1],'c')+'</div>'+rows});
  return win(h||empty('shop','NOTHING LISTED','This shop has no list in the app yet. Prices show for shops it knows.'),'list shop')}
 /* v2.0.0.14: empty and waiting screens: a small line icon, a title and one sentence on what fills it */
@@ -1329,7 +1331,7 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[
   var r='<div class="pm'+(ko?' dim':'')+'" onclick="dbSel='+s+';last={};render()">';
   var stg=ko?'':statusTag(s);
   if(ing&&g){r+='<div class="row">'+T(padr(cname(id),6),sel?'w':'y')+'<span class="sp"></span>'+T('HP','c')+T(pad(g.hp,6),hpCol(g.hp,g.mhp))+'</div>';
-   r+='<div class="row">'+bar('hp',g.hp,g.mhp,'f','g'+s)+stg+T('FU','c')+T(pad(g.fuel,6))+'</div>'}
+   r+='<div class="row">'+bar('hp',g.hp,g.mhp,'f','g'+s)+stg+T('FU','c')+T(pad(g.fuel,6),g.mfuel&&g.fuel*4<=g.mfuel?'r':'w')+'</div>'}
   else{r+='<div class="row">'+T(padr(cname(id),6),sel?'w':'y')+'<span class="sp"></span>'+T('HP','c')+T(pad(c.hp,4),hpCol(c.hp,c.mhp))+T('/','g')+T(pad(c.mhp,4))+'</div>';
    r+='<div class="row">'+bar('hp',c.hp,c.mhp,'f','c'+s)+stg+T('EP','c')+T(pad(c.ep,3))+T('/','g')+T(pad(c.mep,3))+'</div>'}
   pr+=r+'</div>'}
@@ -2603,7 +2605,7 @@ function railWrap(s){var o=[],l='';String(s||'').split(/\s+/).forEach(function(w
 function railMember(id,c,g,now){var hp=g?g.hp:c.hp,mh=g?g.mhp:c.mhp,top=g?gname(c.gear):cname(id),h='<div class="row">'+T(top.slice(0,8),g?'n':now?'w':'y')+'</div>';
  h+='<div class="rtop">'+portrait(id,hp===0?'ko':'')+'<div class="col"><div class="row">'+T('LV','c')+'</div><div class="row">'+T(pad(c.lv,3))+'</div></div></div>';
  h+='<div class="row">'+T(g?String(hp):hp+'/'+mh,hpCol(hp,mh))+'</div><div class="row">'+bar('hp',hp,mh,'f')+'</div>';
- if(g)h+='<div class="row">'+T('FU','c')+T(pad(g.fuel,5))+'</div><div class="row">'+bar('ep',g.fuel,g.mfuel,'f')+'</div>';
+ if(g)h+='<div class="row">'+T('FU','c')+T(pad(g.fuel,5),g.mfuel&&g.fuel*4<=g.mfuel?'r':'w')+'</div><div class="row">'+bar('ep',g.fuel,g.mfuel,'f')+'</div>';
  else h+='<div class="row">'+T(c.ep+'/'+c.mep,'w')+'</div><div class="row">'+bar('ep',c.ep,c.mep,'f')+'</div>';
  return '<div class="rw'+(now?' now':'')+'">'+h+'</div>'}
 function railFrame(inner,cls,attr){return '<div class="rw '+(cls||'')+'" '+(attr||'')+'>'+inner+'</div>'}
