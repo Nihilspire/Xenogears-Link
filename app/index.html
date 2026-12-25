@@ -2418,9 +2418,16 @@ var ffOn=false;
 var STG='';function hwStage(s){STG=s;if(HAS_NATIVE&&window.Native.beat)try{window.Native.beat(s+' @'+(u32(A.SIG)||0)+'/'+((u16(A.FIELD)||0)&0x7FF))}catch(e){}}
 var hangShown=false;function hangReport(){if(hangShown||!HAS_NATIVE||!window.Native.lastHang)return;hangShown=true;var h='';try{h=window.Native.lastHang()}catch(e){}if(!h)return;
  var q=h.split('|'),at=+q[1],wh=at?new Date(at):null;setTimeout(function(){popup('<div class="row">'+T('THE APP FROZE LAST TIME','r')+'</div><div class="sep"></div>'+wrap('It stopped while: '+q[0]+(wh?' ('+wh.toLocaleString()+')':'')+'. Send a photo of this to the developer.',40).map(function(l){return '<div class="row">'+T(l,'g')+'</div>'}).join(''),260)},1500)}
+/* EQUIP, LOG, the party pick and the end cards all scroll in #main, ITEMS in its list. mainTop: the place each tab was left at, mainVw:
+   what #main shows now */
+var mainTop={},mainVw='';
 function render(){renderInner();if(RAIL)railDraw();if(STG!=='idle')hwStage('idle')}
 function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(booted)hangReport();transitTick();var bt=inBattle(),sig=u32(A.SIG),linked=TEST||Date.now()-lastOk<2000,bl=linked&&!bt&&inBattling(),ed=endShown(linked&&!bt&&endingOpen()),mv=linked&&!ed&&inMovie(),sh=linked&&!bt&&!bl&&!mv&&!ed?shopOpen():null,pk=linked&&!bt&&!bl&&!mv&&!sh?partyPickOpen():null,de=linked&&!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&discEndOpen(),dl=!bt&&!bl&&!mv&&!ed&&!sh&&!pk&&!de&&inDialogue();
+ var mn=document.getElementById('main'),mt=(mainVw==='items'&&mn.querySelector('.list')||mn).scrollTop;
  document.getElementById('app').className=(mv?'quiet movie':dl?'quiet':'')+(booted&&!linked?' stale':'');var md=ed?'z':mv?'m':bl?'a':sh?'s':pk?'p':de?'e':dl?'d':bt?'b':'f';if(md!==lastMd){if(lastMd)fadeMain();lastMd=md;closePop();hpSeen={};enemyId={};if(md==='b'){slotMem={};bankCache={};blog=[];blast={};bstart=Date.now();startOut={};bossDone=false;bossName=null;bestNow={}}}
+ /* a tab comes back where it was left, anything else opens at its top (Dec 25 2026: RECAP goes to NOW by itself, and EQUIP or THE END then
+    opened that far down, with their first lines out of sight; and after a fight every list was back at its top) */
+ var vw=md==='f'?tab:md,nv=vw!==mainVw;if(nv){mainTop[mainVw]=mt;mainVw=vw}
  var lo=document.getElementById('lost'),lsec=Date.now()-lastOk;if(booted&&!TEST&&lsec>3000&&!setOpen()){lo.style.display='flex';var lh=win(linkHelp('LINK LOST',lsec),'card');if(lo._h!==lh){lo._h=lh;lo.innerHTML=lh}}else if(lo.style.display!=='none'){lo.style.display='none';lo._h=''}
  var dot=document.getElementById('dot');dot.className=linked?'ok':'';dot.style.display=CFG.dot?'':'none';
  recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
@@ -2437,6 +2444,7 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  var shs=sh&&document.querySelector('.shop'),shy=shs?shs.scrollTop:0;   /* the shop list and the deathblow list keep their scroll place across a redraw */
  var dbs=document.querySelector('#dbl>.in'),dby=dbs?dbs.scrollTop:0,dbw=dbSel;
  put('main',ed?endingView():bl?battlerView():sh?shopView(sh):pk?partyPickView(pk):de?discEndView():dl?(rpsView()||speedView()||'<div class="ttlwrap"><img class="ttl" src="img/title.png" onclick="openSet()"></div>'):bt?battleView():(speedView()||fieldView()));
+ if(nv)(vw==='items'&&mn.querySelector('.list')||mn).scrollTop=md==='f'&&mainTop[tab]||0;
  if(ed)sigAttach();
  if(bt&&dby&&dbw===dbSel){dbs=document.querySelector('#dbl>.in');if(dbs)dbs.scrollTop=dby}if(shy){shs=document.querySelector('.shop');if(shs)shs.scrollTop=shy}
  if(!ed&&!dl&&!bt&&!bl&&!sh&&tab==='map')drawMap();encDraw();moreHint();
