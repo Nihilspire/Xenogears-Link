@@ -7,7 +7,7 @@ for(const f of ['zstd.js','chd.js','discbuild.js'])eval(fs.readFileSync(path.joi
 const XN=require(process.env.NPC||path.join(WWW,'npc.js'));
 const isDisc=a=>/\.(bin|cue|iso|img|chd)$/i.test(a);
 function discFile(){
- let p=process.env.XG_DISC||process.argv.slice(2).find(isDisc)||'/home/claude/disc/Xenogears_PW_CD1.bin';
+ let p=process.argv.slice(2).find(isDisc)||process.env.XG_DISC||'/home/claude/disc/Xenogears_PW_CD1.bin';
  if(!fs.existsSync(p))stop(p.startsWith('/home/claude')?'Which disc? Give the file of Disc 1: node '+path.relative(process.cwd(),process.argv[1])+' "path/to/Disc 1.bin"':'There is no file '+p);
  if(/\.cue$/i.test(p)){const m=fs.readFileSync(p,'utf8').match(/^\s*FILE\s+"?(.+?)"?\s+BINARY/im),b=m&&path.join(path.dirname(p),m[1]);if(!b||!fs.existsSync(b))stop('The .cue names a file that is not beside it: '+(m&&m[1]));p=b}
  return p}
