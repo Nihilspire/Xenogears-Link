@@ -688,8 +688,9 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   Implement"):
   - 72 of the 148 hints have new wording, and 66 go to different rooms or in a different order, so each page names the place that comes
     next. A stricter check had found 92 pages with no way to them; none are left.
-  - Doors: 97 ways out added, 24 markers moved, 18 false doors dropped, story tests for 17 more doors. 83 of the new ways out have
-    their floor height from the real Disc 1. 43 have none, and the 3D map uses the floor nearest the party for those.
+  - Doors: 97 ways out added, 24 markers moved, 18 false doors dropped, story tests for 17 more doors. 83 ways out, nearly all
+    of them new, got their floor height from the real Disc 1. 43 have none (4 of them new), and the 3D map uses the floor nearest the
+    party for those.
   - The guide line keeps to the party's own floor and takes the stairs, lifts and ladders (`mapfix.js`), where it could cut through
     walls, balconies and cliffs.
   - Pages turn when their part is done: not from looking into a room, a passing scene, a chest or fast forward. They hold after Link is
