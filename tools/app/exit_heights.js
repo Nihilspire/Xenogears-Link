@@ -5,7 +5,7 @@
 // when only another layer has floor there, more than 100 units off (a roof over the doorstep). Exits with no way back known use the floor
 // under them when every level there agrees within 40 units; otherwise they are left for the app's fallback (the floor nearest
 // the party). Exits already holding a y (placed in the room viewer) are kept.
-// node tools/app/exit_heights.js [--dry]
+// node tools/app/exit_heights.js "path/to/Disc 1.bin" [--dry]      (.bin, .cue, .iso, .img or .chd; or its path in XG_DISC)
 const H=require('./harness.js'),fs=require('fs');const W=__dirname+'/../../app/www/';global.window=global;
 eval(fs.readFileSync(W+'exits.js','utf8'));
 const LEN=JSON.parse(fs.readFileSync(W+'npc.js','utf8').match(/var LEN=(\{[^}]*\})/)[1]);
