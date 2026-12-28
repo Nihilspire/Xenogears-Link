@@ -709,5 +709,14 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - **Colours:** shop gains are blue, as green means "you have one". In a Gear fight fuel turns red at a quarter. PLACES' key has its colours.
   - **Start screen:** every line fits a narrow screen. The PC RECOMP help is gone, as that build is benched.
   - Checked headless by that session, many screens and sizes for each. Not yet seen live.
+- **Gear deathblows say how they unlock** (27 Dec). A tap on one in the Gear battle list shows the rule for every move. Third moves and
+  infinity moves said "Not known" before.
+  - First and second move of each attack level: the deathblow on foot that opens it, as before. Maria has hers from the start.
+  - Third move: the part DeathBlower1, 2 or 3 fitted on that Gear, with the level's other two moves open. Each has its own DONE or
+    NOT YET, and the part FITTED or NOT FITTED.
+  - Infinity moves: character level 50, 60 and 70, with the level now. If the level is reached but the move is still shut, it says that
+    it opens after the character's next win.
+  - The third infinity move of each Gear (level 70: Weltall's Kishin, Vierge's Dark Diva...) was missing from the list.
+  - The rules are read from the game's code and agree with 232 saved states, every pilot and move. Not yet seen live.
 - The whole page was compared with the one before it on Link's 228 saved states, with the Android app's bridge: no page errors, and only
   ITEMS, STATUS, the map and the low fuel red in five Gear fights differ, as meant.

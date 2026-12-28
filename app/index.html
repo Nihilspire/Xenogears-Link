@@ -1461,7 +1461,7 @@ function actingSlot(){var v=u8(A.BTURN);return v!=null&&v<=2?v:-1}
    buttons: first the attack level to spend (triangle level 1, square level 2, cross level 3), then which of that level's three
    moves (triangle, square, cross). Not read off the disc; the order was the other way round until v1.53, when Jack's game showed
    Reppu (level 1, second move) as triangle, square.
-   Unlocked moves: u16 at the pilot's skill record +0x08, top bit first, entry = name-table index (3-11 the nine moves, 12-13 infinity);
+   Unlocked moves: u16 at the pilot's skill record +0x08, top bit first, entry = name-table index (3-11 the nine moves, 12-14 infinity);
    the battle program tests 0x1C00 / 0x0380 / 0x0070 for "has a level 1 / 2 / 3 move" (0x800983D8). */
 function gdbGot(id,i){var mk=u16(A.SKILL+id*0x20+8);return mk!=null&&((mk>>(12-i))&1)===1}
 function gdbKeys(i){var B='TSX';return '<span class="cb">'+BTN[B.charAt((i/3)|0)]+BTN[B.charAt(i%3)]+'</span>'}
@@ -1469,18 +1469,26 @@ function gdbList(gi,id){var t=window.GDBLOW&&GDBLOW[gi],h='<div class="row">'+T(
  for(var i=0;t&&i<t.length;i++){var g=gdbGot(id,i);if((!g&&!CFG.dball)||!t[i])continue;n++;   /* the moves this pilot has unlocked; with SHOW ALL the locked ones too, dimmed */
   h+='<div class="row'+(g?'':' dim')+'" onclick="showGMove('+gi+','+id+','+i+')">'+T(t[i],g?'w':'g')+'<span class="sp"></span>'+(i<9?(CFG.seq?gdbKeys(i):'')+T(pad(((i/3)|0)+1,3),'c'):T('INF','y'))+'</div>'}
  return n?h:h+'<div class="row">'+T('No gear deathblows.','g')+'</div>'}
-/* Pop-up for one gear deathblow. How they unlock, worked out from two save files (every pilot in both agrees): the first and second
-   move of attack level L open when the pilot learns on-foot deathblow number 2L-1 and 2L (so Fei's Raijin opens Raigeki, Senretsu
-   opens Reppu, Hagan opens Hazan...). The third move of each level and the two infinity moves follow some other rule that is not
-   known; nor is the rule for pilots with no deathblows on foot (Maria, Chu-Chu). */
+/* Pop-up for one gear deathblow, with what opens it. The game's rules:
+   - first and second move of attack level L: on-foot deathblow number 2L-1 and 2L (battle results 0x801E3E14; the table, the same for
+     every pilot, is growth block +0xD0 in disc file 2594 part 43). Maria has her six from the start of the game;
+   - third move: the part DeathBlower L (gear parts 96-98) fitted on the gear in use, once the level's other two are open. The menu
+     and the gear shop work it out from the parts (0x801E433C, 0x801D6334), so taking the part off shuts the move again;
+   - infinity moves: character level 50, 60 and 70 (0x801E41B4). Set after a won fight, for the three in the party only. */
 function showGMove(gi,id,i){var t=window.GDBLOW&&GDBLOW[gi];if(!t||!t[i])return;var g=gdbGot(id,i),lv=((i/3)|0)+1,sl=i%3,db=window.DBLOW&&DBLOW[id];
+ function need(s,ok,yes,no){return '<div class="row">'+T(s)+'<span class="sp"></span>'+T(ok?yes||'DONE':no||'NOT YET',ok?'n':'y')+'</div>'}
  var h='<div class="row">'+T(t[i],'y')+'<span class="sp"></span>'+(i<9?gdbKeys(i)+T(' LV '+lv,'c'):T('INFINITY','y'))+'</div>';
  h+='<div class="row">'+T(gname(gi),'w')+'<span class="sp"></span>'+(g?T('UNLOCKED','n'):T('LOCKED','r'))+'</div><div class="sep"></div>';
  if(i<9)h+='<div class="row">'+T('Needs attack level '+lv+' in the fight.')+'</div>';
  var src=i<9&&sl<2&&db?db.n[(lv-1)*2+sl]:null,rows=src?dbRows(id):null,dr=null;(rows||[]).forEach(function(r){if(r.n===src)dr=r});
  h+='<div class="row">'+T('TO UNLOCK','c')+'</div>';
- if(dr)h+='<div class="row">'+T(cname(id)+' learns '+src)+'<span class="sp"></span>'+T(dr.got?'DONE':dr.lock?'L'+dr.lv:Math.min(99,Math.floor(dr.have*100/dr.need))+'%',dr.got?'n':'y')+'</div>';
- else h+='<div class="row">'+T(i<9?'Not known for this move.':'Not known for infinity moves.','g')+'</div>';
+ if(i>8){var nl=50+(i-9)*10,cl=u8(A.CHAR+id*REC+0x62)||0;h+=need('LEVEL '+nl,cl>=nl,'NOW '+cl,'NOW '+cl);
+  if(!g&&cl>=nl)h+='<div class="row">'+T('Opens after '+cname(id)+"'s next win.",'g')+'</div>'}
+ else if(sl===2){var pt=95+lv,gr=readGear(A.GEAR+gi*REC);h+=need(t[i-2]+' open',gdbGot(id,i-2))+need(t[i-1]+' open',gdbGot(id,i-1));
+  h+=need(gearName('gear_parts',pt),!!gr&&gr.acc.indexOf(pt)>=0,'FITTED','NOT FITTED')}
+ else if(dr)h+='<div class="row">'+T(cname(id)+' learns '+src)+'<span class="sp"></span>'+T(dr.got?'DONE':dr.lock?'L'+dr.lv:Math.min(99,Math.floor(dr.have*100/dr.need))+'%',dr.got?'n':'y')+'</div>';
+ else if(id===8)h+='<div class="row">'+T(cname(id)+' has it from the start.')+'</div>';
+ else h+='<div class="row">'+T('Not known for this move.','g')+'</div>';
  popup(h,200)}
 /* one entry per deathblow the character can ever have: i = position in the stored order, got = learned, lock = the character's
    level is still below the level it needs (lv), need / have = attack points needed and earned so far (earned is capped per

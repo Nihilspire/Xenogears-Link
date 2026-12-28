@@ -506,7 +506,8 @@ Each character's 0x110-byte block, after the 13 deathblow requirement rows (0xB6
 | `0xB8` | u16 | 950 for Fei, 750 Elly, 880 Citan, 820 Bart, 666 Emeralda — looks like an HP ceiling or growth target | C |
 | `0xBA` | u16 | 999 for everyone | C |
 | `0xBC` | 7 × (u8, u8) | Seven low/high pairs (Fei: 90-200, 80-175, 42-80, 40-75, 52-75, 55-100, 100-130) — stat growth ranges, order not worked out | C |
-| `0xCC` | bytes | `5 10 22`, then `1 2 15`, `3 4 15`, `5 6 15`, `255` — same for every character; probably gear attack-level thresholds | C |
+| `0xCC` | 3 × u8 | `5 10 22`: the levels at which the character's tier goes from 3 to 4, 5 and 6 (`0x801E403C`; tier 7 at level 50 with progress flag `0x4000`) | B |
+| `0xD0` | 10 × u8 | `1 2 15`, `3 4 15`, `5 6 15`, `255`: which on-foot deathblow opens each of the nine gear deathblows (see "Gear deathblow unlocks"). Chu-Chu's and Maria's differ; Maria's holds levels: `5 10 254`, `16 22 254`, `30 38 254` | B |
 | `0xE0` | 16 × u8 | Ether numbers this character can learn (Fei: 1, 2, 5, 6, 7, 8) | B |
 | `0xF0` | 16 × u8 | Level at which each ether is learned (Elly: 1, 1, 1, 1, 20, 20, 20, 20, 55, 55, 55, 55 — four at level 1 matches her four starting ethers) | B |
 | `0x100` | 13 × u8 | **Level each deathblow needs** (Fei: 5, 10, 16, 22, 30, 38, 46, 50, 50, 50, 50, 70, 80; 255 = slot unused) | A |
@@ -869,7 +870,7 @@ The app's picture is this grid drawn top-down with its own tiles at 4 pixels a t
 |---|---|---|
 | `+0x04` | u16 | On-foot deathblows learned (top bit first) |
 | `+0x06` | u16 | Ethers learned |
-| `+0x08` | u16 | **Gear deathblows unlocked**, top bit first, bit = entry in the gear's name table: `0x1000` `0x0800` `0x0400` level 1, `0x0200` `0x0100` `0x0080` level 2, `0x0040` `0x0020` `0x0010` level 3, `0x0008` `0x0004` infinity mode. Tested as `& 0x1C00`, `& 0x0380`, `& 0x0070` at `0x800983D8`. |
+| `+0x08` | u16 | **Gear deathblows unlocked**, top bit first, bit = entry in the gear's name table: `0x1000` `0x0800` `0x0400` level 1, `0x0200` `0x0100` `0x0080` level 2, `0x0040` `0x0020` `0x0010` level 3, `0x0008` `0x0004` `0x0002` infinity mode. How each opens: "Gear deathblow unlocks". Tested as `& 0x1C00`, `& 0x0380`, `& 0x0070` at `0x800983D8`. |
 | `+0x0A` | u16 | Probably gear ethers / options unlocked (read next to `+0x06`) |
 | `+0x1B` | u8 | AP |
 | `+0x1E` | u16 | Unknown, read and written by the battle program |
@@ -1028,7 +1029,7 @@ Memory-card short gear record (0x3C bytes), complete: `+0x00`-`+0x27` = memory `
 | `0x8006F364` | `0x1D30` | u16 | Characters who have joined (already listed). Values: new game `0x0005`; Babel Tower `0x083F` (Fei, Elly, Citan, Bart, Billy, Rico + bit 11); final save `0x0BF9` (Elly and the first Citan gone; Emeralda, Chu-Chu, Maria and sword Citan in). Bit 11 is set in both saves and is not a character | saves; script commands B9/BA/BB, FE18, FE1A, FEC6 write it |
 | `0x8006F366` | `0x1D32` | u16 | `FrMask`: one bit per character, set by script command FE3A and cleared by FE3B (`0x8008CED0` / `0x8008CE64`). `0xFFFF` at new game, `0xF7FF` in both saves | code |
 | | | | What it is for (10 Oct): the party screen offers only characters whose bit is set in both this word and the joined mask (`joined & FrMask & 0x7FF`, `0x801C5600`). So it is **who is available right now** | code |
-| `0x8006F8EA` | `0x22B6` | u16 | Progress flags: `0x8000` from the start; `0x4000` set by script command FED1; `0x2000` / `0x1000` set by FED0 when it hands over gear 9 / gear 10 (`0x80087798`, `0x800877C0`). Final save `0xE000` | code |
+| `0x8006F8EA` | `0x22B6` | u16 | Progress flags: `0x8000` from the start; `0x4000` set by script command FED1 (room 454 only, before story step 187; infinity mode and tier 7 need it); `0x2000` / `0x1000` set by FED0 when it hands over gear 9 / gear 10 (`0x80087798`, `0x800877C0`). Final save `0xE000` | code |
 | `0x8006F94C` | `0x2318` | u16 | One bit per character, set or cleared by script command FE9F (`0x800883D4`). Babel Tower `0x0001` (Fei), final save `0x0081` (Fei, Chu-Chu). **Locked party members**: the party screen refuses to swap a character whose bit is set, in or out (`0x801CABC0`, `0x801CAC00` in the party screen program) | code |
 | `0x8006F8E5` | `0x22B1` | 3 x u8 | Gear ride flags, one per party slot: 0/0/0 aboard the Yggdrasil, 1/1/1 in Merkava | saves |
 
@@ -1232,8 +1233,14 @@ The enemy removal loop at `0x80072610` also reads a per-slot table of 0x1C-byte 
 Skill record `+0x08` (u16, top bit first): bits 3-11 are the nine gear moves (three per attack level), bits 12-14 infinity moves. Compared with the learned on-foot deathblows (`+0x04`, top bit first) for every pilot in the two save files:
 
 - on-foot deathblow 1 and 2 learned -> gear bits 3 and 4 (level 1, first and second move); 3 and 4 -> bits 6 and 7 (level 2); 5 and 6 -> bits 9 and 10 (level 3). Examples: Fei with 3 learned has bits 3, 4, 6; Billy with 4 has 3, 4, 6, 7 and with 5 adds 9; Emeralda with 7 has 3, 4, 6, 7, 9, 10.
-- The third move of each level (bits 5, 8, 11) is set only for adult Emeralda in these saves; rule unknown. Citan with sword also has bits 0 and 1.
-- Maria has bits 3, 4, 6, 7, 9, 10 with no on-foot deathblows; Chu-Chu none early, 12-13 later. Infinity bits appear only in the later save (Fei 12-14, others 12 or 12-13).
+
+The whole rule, read from the game's code (27 Dec 2026). The battle results program (disc file 2596) sets the bits after a won fight:
+
+- **First and second move of level L** (`0x801E3E14`): on-foot deathblow 2L-1 and 2L, from the table at growth block `+0xD0` (disc file 2594, part 43). Deathblows 7 and up open nothing. Not for characters 7 (Chu-Chu), 8 (Maria) and 10 (adult Emeralda).
+- **Maria:** by level (5, 10, 16, 22, 30, 38), but a new game starts her with all six (`0x1B60`). Other starting values: Bart `0x1000`, Billy `0x1B00`, Rico `0x1800`, Emeralda `0x1B60`, Citan with sword and adult Emeralda `0xFFF0` (their third moves shut again the first time their gear's parts are added up, next line).
+- **Third move of level L:** the gear part DeathBlower1, 2 or 3 (gear parts 96, 97, 98) fitted on the pilot's gear, with the level's other two moves open. Cleared and worked out again each time a gear's parts are added up, in the menu (`0x801E433C`) and the gear shop (`0x801D6334`), so taking the part off shuts the move. DeathBlower3 seen working in a save; 1 and 2 from the code only.
+- **Infinity moves** (`0x801E41B4`): character level 50, 60 and 70 -> `0x0008`, `0x0004`, `0x0002`, for the three in the party only. A character who levels up outside the party gets them after the next won fight in it. Chu-Chu gets the bits too, but her gear has no moves.
+- Checked against 232 saved states: every gear move of every pilot with a gear is open or shut as these rules say. The only gaps are infinity moves that wait for the pilot's next fight.
 
 Button pairs in the game's list: attack level button first (triangle 1, square 2, cross 3), then the move (triangle, square, cross); Reppu = triangle, square confirmed on Jack's game.
 
