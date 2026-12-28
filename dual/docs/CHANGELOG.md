@@ -53,7 +53,7 @@ Early entries are reconstructed from the conversation, so their version boundari
 - **0.9 – 0.10** — Memory card validation (bad files kept as `.bad-<time>`, fresh formatted card), card tools
   (format/import). Save-state buttons in Link's SETTINGS (stateInfo/stateSave/stateLoad).
 - **0.5 – 0.8** — Bezels. Bottom screen locked to Link (Presentation non-cancelable; B no longer closes it).
-  Analog mod removed after it froze on Jack's device. 3D minimap polling raised.
+  Analog mod removed after it froze on a device. 3D minimap polling raised.
 - **0.4** — Named "Xenogears Dual"; launcher themed like the game's menus (Link's frame, font, title art).
 - **0.3** — Xenogears-only launcher: disc pick (Disc 1/2), mods, settings, START, skip-launcher option;
   first analog mod test.

@@ -363,7 +363,7 @@ JNIEXPORT void JNICALL J(setPadType)(JNIEnv *e, jclass c, jint padType)
    g_xga_pad = 0;                         /* a new pad starts digital: the analog installer switches it again */
 }
 
-/* ---- Analog controls (Jack's xg_analog program), installed by the frontend ----
+/* ---- Analog controls (the xg_analog program), installed by the frontend ----
  * The program and hook are the same as in "Xenogears (USA) - Analog Controls.cht", but instead of the cheat
  * engine rewriting 2.3 KB of RAM every frame from power-on, this writes them only once the Xenogears
  * executable is in RAM, only into a block that is still empty (or already holds the program), tells the

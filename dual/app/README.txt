@@ -10,7 +10,7 @@ LAUNCHER
   place turns it off. With SHOW AT START off, the app continues straight away.
   Disc 1 / Disc 2: choose the .cue, .chd or .pbp for each; with both chosen, "Boot" picks which one START boots.
   The other disc is queued so you can swap from the pause menu when the game asks.
-  Mods (their own screen from 0.18, from the launcher or the pause menu): Analog controls (Jack's xg_analog
+  Mods (their own screen from 0.18, from the launcher or the pause menu): Analog controls (the xg_analog
   program from assets/analog.cht, on by default, with its five option switches) plus GameShark codes you add.
   Since 0.14 the analog program isn't sent through the cheat engine. jni/psxlink.c installs it after each
   frame, and only when: the Xenogears executable is in RAM (VSync hook at 0x80036388 matches), and the

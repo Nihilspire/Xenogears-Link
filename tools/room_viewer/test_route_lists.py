@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.wait_for_function(Q + ".disc", timeout=180000); pg.wait_for_timeout(1500)
     # world-map list: first entry
     w0 = pg.evaluate(Q + ".RQ.wmx[1][0]")
-    # the Check list section starts folded: open it by its heading, as Jack would
+    # the Check list section starts folded: open it by its heading, as a person would
     pg.click('#rvSec > .lab'); pg.select_option('#rqSel', 'wmx'); pg.click('#rqNext')
     pg.wait_for_function(Q + ".f===%d" % w0[0], timeout=60000); pg.wait_for_timeout(2500)
     sel = pg.evaluate("(function(){var r=%s;return r.exSel>=0?r.exitsOf(r.f)[r.exSel]:null})()" % Q)

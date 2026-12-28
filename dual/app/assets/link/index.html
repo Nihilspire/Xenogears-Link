@@ -857,7 +857,7 @@ function immuneList(s){var b=A.BSLOT+s*BREC,fl=u8(b+0x15A);if(fl==null)return []
 function statusTag(s){var l=statusList(s);if(!l.length)return '';return '<span style="width:2rem;flex:none"></span>'+T(l[0].t+(l.length>1?'+':''),l[0].bad?'r':'n')+'<span style="width:2rem;flex:none"></span>'}
 /* pop-up for an enemy: rewards, drops, the status effects on it, what it is immune to, then how each element fares against it */
 /* BOSS CARDS (v1.99.0.16; tips v1.99.0.17): one short tip per boss, by the enemy's exact name (any case), boiled down from
-   LightRanma's Xenogears Boss Strategy FAQ (v1.8, 1999, sent by Jack 18 Oct) and Jack's own hint text. Where one name is fought
+   LightRanma's Xenogears Boss Strategy FAQ (v1.8, 1999) and Link's own hint text. Where one name is fought
    more than once with different advice, [name, tip, from step, to step] picks by the story step. */
 var BOSSTIP=[
  ['Rankar Dragon','Fei barely scratches it alone. Heal and hold on until Citan brings Weltall, then use 30-fuel attacks.'],
@@ -948,7 +948,7 @@ function bossTip(name){var n=String(name||'').toLowerCase(),st=u16(A.STORY)|0;fo
 var bossDone=false,bossName=null;
 function bossCheck(list){if(!CFG.boss||bossDone||Date.now()-bstart<1500||!list.length)return;bossDone=true;var re=roomEnemies(),rn={};(re||[]).forEach(function(r){rn[r.n]=1});
  var b=null;list.forEach(function(e){if(e.ko)return;var sc=bossTip(e.name)||(re!=null&&!rn[e.name]&&e.mhp>=400);if(sc&&(!b||e.mhp>b.mhp))b=e});
- bossName=b?b.name:null}   /* v2.0.0.11: the card no longer opens by itself (Jack, 19 Oct): the boss's row says TIP, tap it */
+ bossName=b?b.name:null}   /* v2.0.0.11: the card no longer opens by itself: the boss's row says TIP, tap it */
 function showEnemy(s,name,mhp,boss){var q=reward(s);if(!q)return;var tip=bossTip(name),h='<div class="row">'+(boss?T('BOSS  ','y'):'')+T(name||'Enemy','r')+'</div>';
  if(mhp){var ch2=u16(A.BSLOT+s*BREC+0x4C),cg=u32(A.BSLOT+s*BREC+REC+0x64)>0?u32(A.BSLOT+s*BREC+REC+0x60):ch2;h+='<div class="row">'+T('HP','c')+T(pad(cg==null?'-':cg,7))+T(' / ','g')+T(String(mhp))+'</div>'}
  if(tip)wrap(tip,30).forEach(function(l){h+='<div class="row">'+T(l,'n')+'</div>'});
@@ -991,16 +991,16 @@ function idTag(r,s){return r&&enemyId[s]?T(String(enemyId[s]),'c')+'<span style=
 /* Guests who stand in an enemy slot but fight on the party's side (Margie in the castle fights): left off the enemy list. */
 var ALLY={Margie:1};
 /* Enemies not out yet (v1.98): a boss's helpers are in the fight's slots from the start (with turn timers) but are not drawn until
-   the boss calls them in (Jack, 15 Oct: the Super Aerod comes in after one of Hecht's moves; Fis-6's Mechanics come in later too).
+   the boss calls them in (the Super Aerod comes in after one of Hecht's moves; Fis-6's Mechanics come in later too).
    The battle actor of slot s (pointer at 0x800CCB3C + 4s) has a flags word at +0xAC whose bit 0 is set while the actor is not
-   drawn: set on all five waiting enemies and clear on every fighter on the field in both of Jack's save states. While it is set the
+   drawn: set on all five waiting enemies and clear on every fighter on the field in both save states looked at. While it is set the
    enemy is left off the cards, the timeline and the rewards. An enemy seen on the field in the last second keeps its card, so a
    moment out of sight (an attack, a flash) does not make it flicker. */
 /* v1.99.0.9: the other way round, an enemy that is on the field in the battle's first 3 s stays on the list while it has HP, flag
    or not. In the generator defence after Maria joins (Billy alone, three White Knights, a timer and a total-damage count) all three
-   are drawn at the start and then flagged by the event (Jack, 16 Oct), so the flag alone emptied the list. */
+   are drawn at the start and then flagged by the event, so the flag alone emptied the list. */
 var seenOut={},startOut={};
-/* v1.99.0.11: bit 0 of +0xAC is not a "not drawn" flag after all. Jack's save state of the Shevat fight (17 Oct: Fei, Bart and Elly,
+/* v1.99.0.11: bit 0 of +0xAC is not a "not drawn" flag after all. A save state of the Shevat fight (Fei, Bart and Elly,
    Margie as the guest in slot 3, four Shakhan Guards and two Shakhan Monks, all on the field) has it set on the four guards
    (+0xAC = 0x8005; monks 0x8006, Margie and the party 0x8000), the same value as the waiting Super Aerod (0x8005, Hecht 0x8004)
    and two of the waiting Mechanics (0x8005, 0x8001; Fis-6 0x8000). The low bits look like a number (a group or row), not flags,
@@ -1040,9 +1040,9 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],live=
   /* full HP = the enemy's starting HP: from its bank record when known, and never less than the most HP seen on it this fight */
   var fk=e.s+'/'+e.mhp+'/'+fp[e.s-3].x;hpSeen[fk]=Math.max(hpSeen[fk]||0,e.hp);blogNote(e.s,e.name,e.hp,e.mhp,e.st,e.rm);e.ko=e.st==null?e.hp===0:(e.st&0x8000)!==0;e.mhp=Math.min(e.mhp,Math.max(hpSeen[fk],nm.st||0))||e.mhp;ens.push(e)});
  /* a flagged enemy waits only if nothing of the same name is on the field: in a group of the same gear (three Rapid Fires, the
-    Breakers) the game flags the copies too (Jack, 15 Oct), and those are all in the fight */
+    Breakers) the game flags the copies too, and those are all in the fight */
  var outN={};ens.forEach(function(e){e.off=offField(e.s,e.hp,e.name);if(!e.off)outN[e.name]=1});ens.forEach(function(e){e.wait=e.off&&!outN[e.name]});
- /* v1.99.0.10: a fight always has someone out, so when the flag would leave nobody (Jack, 17 Oct, PC recomp: five Shakhan Guards in
+ /* v1.99.0.10: a fight always has someone out, so when the flag would leave nobody (on the PC recomp: five Shakhan Guards in
     Fei, Bart and Elly's fight all flagged from the start, the list empty until they died) the flag is ignored for this fight */
  if(ens.length&&ens.every(function(e){return e.wait||e.hp===0})&&ens.some(function(e){return e.hp>0}))ens.forEach(function(e){if(e.hp>0)e.wait=false});
  var tx=0,tg=0;ens.forEach(function(e){var q=e.wait?null:reward(e.s);if(q){tx+=q.exp;tg+=q.gold}});
@@ -1095,7 +1095,7 @@ function combo(i){var c=COMBO[i]||'',o='',ap=0;for(var k=0;k<c.length;k++){o+=BT
 function actingSlot(){var v=u8(A.BTURN);return v!=null&&v<=2?v:-1}
 /* in a gear the on-foot deathblows cannot be used; the list shows the gear's own instead. A gear deathblow is two
    buttons: first the attack level to spend (triangle level 1, square level 2, cross level 3), then which of that level's three
-   moves (triangle, square, cross). Not read off the disc; the order was the other way round until v1.53, when Jack's game showed
+   moves (triangle, square, cross). Not read off the disc; the order was the other way round until v1.53, when a running game showed
    Reppu (level 1, second move) as triangle, square.
    Unlocked moves: u16 at the pilot's skill record +0x08, top bit first, entry = name-table index (3-11 the nine moves, 12-13 infinity);
    the battle program tests 0x1C00 / 0x0380 / 0x0070 for "has a level 1 / 2 / 3 move" (0x800983D8). */
@@ -1465,7 +1465,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  var lvis=1|(layerSeen[f]|0);if(m.lv!==lvis){m.lv=lvis;m.wk=null}
  function shown(i){return lvis>>((m.fl[i]>>5)&3)&1}
  if(!m.wk){m.wk=new Uint8Array(m.nv);var any=0;for(i=0;i<m.nt;i++)if((m.fl[i]&3)!==2&&shown(i)){m.wk[m.tr[i*3]]=m.wk[m.tr[i*3+1]]=m.wk[m.tr[i*3+2]]=1;any=1}if(!any)m.wk.fill(1)}
- /* a room made of separate parts (Jack, 21 Oct: 340, the refugee rooms, one part per way in): the view fits the part the party is in,
+ /* a room made of separate parts (340, the refugee rooms, one part per way in): the view fits the part the party is in,
     when that part stands clear of the others (bounding boxes 100 units apart) and is not a small ledge (under 300 across) */
  if(m.cvL!==lvis){m.cvL=lvis;m.cv=new Int32Array(m.nv).fill(-1);var PU=new Int32Array(m.nv);for(i=0;i<m.nv;i++)PU[i]=i;
   var FD=function(x){while(PU[x]!==x)x=PU[x]=PU[PU[x]];return x},UN=function(a,b){a=FD(a);b=FD(b);if(a!==b)PU[a]=b},KY={};
@@ -1733,7 +1733,7 @@ function routeVia(m,f,lvis,shown,p,chain){var out=[[p.x,p.z]],at=p;
 /* the waypoint chain for the line in room f, or null: none set, or a door tapped by hand */
 function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hintNext(),W=hn&&window.HWAY&&HWAY[hn.step]&&HWAY[hn.step][f];if(!W||!W.length){if(WAYST.key.split('/')[1]!==String(f))WAYST.key='';return null}
  var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
-/* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
+/* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
    chapter began, logged by the app as it sees them) and BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops). The log and the bestiary are kept
    in this device's storage, not in the game's save, so loading an older save does not remove anything. */
@@ -1816,7 +1816,7 @@ var RTM={key:'',v:null};
 function pageStep(f,hr,k){var to=hr[0],S=hr[1],h=to<0?null:routeBest(f,function(r,j){return r===to&&(!S.length||S.some(function(q){return spotIn(r,q,j)}))},k);return h!=null?h:routeOut(f,[to],k)}
 function routeTo(f,p){hwStage('route');var E=waysOf(f);
  /* v2.0.0.15: a tapped door belongs to the room it was tapped in. It was kept by its place in the list, so after a room change the
-    line went to whatever door had that place in the new room (Jack, 20 Oct: Lahan pointed at the RPS Maniac's house, not the Mountain Path) */
+    line went to whatever door had that place in the new room (Lahan pointed at the RPS Maniac's house, not the Mountain Path) */
  if(exitTap!=null&&exitTapF!==f)exitTap=null;
  if(exitTap!=null){var ex=roomExits(f)[exitTap],xo=ex&&partOf(f,ex[0],ex[1],ex[2][0]);if(ex)return{x:ex[0],z:ex[1],y:ex[3]==null?null:ex[3],lay:xo&&xo[5]}}
  var hn=hintNext();if(!hn)return null;var k=partHere(f,p);
@@ -1889,7 +1889,7 @@ var TKIND=['items','weapons','equipment','gear_weapons','gear_parts'];
 /* missables (v2.0.0.3, missables.js): treasure entries tagged with when they are lost, plus pickups the treasure scan misses (Midori's
    Ring, the Spider, the Shevat secret room). A missable not yet taken has an orange ring on the map and its loss point under its name. */
 /* a pickup's flag: [variable, bit]; a "bit" of 100 or more means the variable is a counter that has reached bit-100 (v2.0.0.19: the
-   H&S Badge, given when the hide-and-seek kid's counter 0xBE reaches 5 in Bledavik; flag 130 bit 4 was the well key talk, Jack) */
+   H&S Badge, given when the hide-and-seek kid's counter 0xBE reaches 5 in Bledavik; flag 130 bit 4 was the well key talk) */
 function treGot(v,b){var x=u16(A.SVAR+v);return x==null?null:b>=100?x>=b-100:(x>>b&1)===1}
 function treRaw(f){var l=window.TREASURE&&TREASURE[f]||[],x=window.MISS&&MISS.extra[f]||[];return x.length?l.concat(x.map(function(e){return [e[0],e[1],[],0,e[3],e[4],e[6],null,e[2],e[5]]})):l}
 function haveItem(c){var q=rd(A.IQTY,150),ids=rd(A.IID,150);if(!q||!ids)return null;for(var i=0;i<150;i++)if(ids[i]===c&&q[i]>0)return true;return false}
@@ -2121,7 +2121,7 @@ function hintPager(){if(!CFG.hint||!CFG.route)return '';var hn=hintNext();if(!hn
 /* the rooms of a hint in visiting order, as the pop-up pages them: [room, [[x, z]...], 2 talk / 3 go / else scene] */
 function hintRooms(hn){var path=hn.path,pre=window.HPRE&&HPRE[hn.step]||[];
  return path?path.map(function(q){return [q[0],q[1],3]}):pre.map(function(q){return [q[0],q[1],3]}).concat(hn.rows.slice(0,Math.max(1,3-pre.length)).map(function(r){return [r[0],r.length>3?[[r[2],r[3]]]:[],r[1]]}))}
-/* the green spots of the current hint in one room (-1 = the world map): the rooms Jack listed (HPATH), else the script's own place.
+/* the green spots of the current hint in one room (-1 = the world map): the rooms listed by hand (HPATH), else the script's own place.
    With FOLLOW PATH on, only those of the page being shown (Dec 2026), so the map's spot is the one the text and the line mean; on the
    world map a page about a room shows the last world-map page before it, else the next one after it */
 function hintSpots(room){var hn=hintNext();if(!hn)return [];var path=hn.path,o=[],pg=hintSavedPage(hn);

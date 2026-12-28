@@ -72,7 +72,7 @@ for f,s in sorted(RAW.items()):
     if got: out[f]=got
 # Room 238 ("Debug Map") is a Nortune dispatcher, not a place: its actor 2 routine 1 reads the entrance number and story flags and sends
 # the party on (entrance 0 + var 0x246 bit 11, set by the A Block Wildcat door: Wildcat Bar 205; entrance 3: A Block 195; entrance 1 or 2:
-# Babel rooms 412 / 411). Exits into it are shown with the real destination (v1.92, Jack saw "Debug Map" on the Wildcat door).
+# Babel rooms 412 / 411). Exits into it are shown with the real destination (v1.92; the Wildcat door said "Debug Map").
 VIA238={(195,864,-29):205,(205,-264,84):195,(411,124,-255):412}
 def resolve238(out):
     for f in list(out):

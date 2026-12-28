@@ -724,7 +724,7 @@ public class MainActivity extends Activity implements TouchPad.Listener, Emu.Lis
     }
 
     // ---------------------------------------------------------------- analog controls + mods
-    // The analog controls are Jack's program in assets/analog.cht: its "code" entries are the program's bytes, its
+    // The analog controls are the xg_analog program in assets/analog.cht: its "code" entries are the program's bytes, its
     // "Analog:" entries the five option switches. psxlink.c installs it (not the cheat engine). Mods are GameShark
     // codes from mods.txt or added in the Mods screen; they go to the core's cheat list.
     /** Reads assets/analog.cht (RetroArch format): the analog controls program, its hook and its option switches. */

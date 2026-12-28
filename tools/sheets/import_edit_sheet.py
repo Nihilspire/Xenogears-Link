@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loads Jack's "story hints edit sheet" (.xlsx, made by tools/sheets/mk_edit_sheet.py) back into app/www/hints.js and hsplit.js.
+"""Loads the "story hints edit sheet" (.xlsx, made by tools/sheets/mk_edit_sheet.py) back into app/www/hints.js and hsplit.js.
 Rows with the same Step (and Part) are one hint's pages in order; each row is one page: X, Z is its green spot and More spots holds any others (x, z; x, z).
 Part 1 (or blank) is the step's own note and path; Part 2+ are the later parts in HSPLIT (only their text and path change; the switches
 that start them stay). "In game" Yes = checked (no "?" in front).   usage: import_edit_sheet.py sheet.xlsx [--dry]"""

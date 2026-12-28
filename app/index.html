@@ -349,7 +349,7 @@ genLoad();
 var PANEL=location.hash==='#panel'||!!(window.Native&&Native.panelOn&&Native.panelOn());   /* Xenogears Dual, panel only: the game fills the screen, an arrow slides Link in */
 var RAIL=PANEL||location.hash==='#rail'||!!(window.Native&&Native.railOn&&Native.railOn());   /* Xenogears Dual: the single-screen layouts (see railDraw) */
 if(RAIL)document.documentElement.classList.add('rail');if(PANEL)document.documentElement.classList.add('panelonly');
-/* SETTINGS > SIZE (4 Dec, Jack: "change scaling to be like Shante and the others: Normal, Larger, Largest"; it was 70-120%). The page
+/* SETTINGS > SIZE: NORMAL, LARGER or LARGEST, as in the other Dual and Link apps (until Dec 4 2026 it was 70-120%). The page
    draws in whole screen pixels per Link pixel, so a percentage often changed nothing (the Pocket Duo's Link screen is exactly 4 per
    Link pixel already). NORMAL is the page as before. Each step up draws the page one screen pixel bigger per Link pixel while it still
    has at least SIZEW x SIZEH Link pixels (the Thor's Link screen: 3 to 4, everything a third bigger, 310 x 270); a step that can't
@@ -719,7 +719,7 @@ function endData(d1){var pt=u32(A.PTIME),g=u32(A.GOLD),av=u16(A.PARTY-4)||0,sec=
  var ids=[],seenN={};for(var id=10;id>=0;id--){if(!((av>>id)&1)||seenN[cname(id)])continue;var c=readChar(A.CHAR+id*REC);if(!c)continue;seenN[cname(id)]=1;ids.unshift([id,c])}   /* the game keeps two Citan records: the later one is listed */
  /* deathblows as the battle list and STATUS count them (dbRows): the name tables have unused entries (Elly's last three "null",
     Maria's one empty name, Chu-Chu's three control-code strings), which counted toward the total until Dec 14 2026, so a finished
-    game read 76/83 (Jack's Pocket Duo slot 4). */
+    game read 76/83. */
  ids.forEach(function(q){(dbRows(q[0])||[]).forEach(function(r){dbt++;if(r.got)db++})});
  return {sec:sec,d1t:+LS.get('d1time','0')||0,g:g,tre:[tg,tt],miss:[mg,mt],best:[bm,all.length],db:[db,dbt],party:ids.map(function(q){return [q[0],q[1].lv]})}}
 function endTime(x){return Math.floor(x/3600)+':'+p2(Math.floor(x/60)%60)+':'+p2(x%60)}
@@ -736,7 +736,7 @@ function endHtml(D,d1){var sec=D.sec,d1t=D.d1t;
  D.party.forEach(function(q){h+=win(portrait(q[0],'sm')+'<div class="col"><div class="row">'+T(cname(q[0]),'y')+'</div><div class="row">'+T('LV ','c')+T(String(q[1]),'w')+'</div></div>','card endc')});
  h+='</div>'+(d1?'':'<div id="sigslot"></div>')+'<div class="row">'+T(d1?'Change to disc 2 when the game asks.':'Thank you for playing.','g')+'</div>';
  return '<div class="endw">'+h+'</div>'}
-/* ---- tap to sign (Dec 19, the Dual Playbook's standard: "have the tap to sign field expandable") ----
+/* ---- tap to sign (Dec 19, the Dual Playbook's standard): a small field on the card that opens up large ----
    The field on THE END's card is a button, and nothing is drawn on it by hand. A tap on it, a stroke begun on it, or SIGN opens the big
    field (#pad) as the finger lifts: the whole screen the page is on, over the game too in Dual's slide-in panel, as the page covers the
    screen there. CLEAR, BACK (the ink stays, unsaved) and SAVE are under it; SAVE and BACK bring the card back with the signature fitted in.
@@ -832,8 +832,8 @@ function sigSave(){if(!END||END.saved)return;if(!END.ink){END.msg='Sign first.';
  var txt=JSON.stringify(h);LS.set('hall',txt);if(LS.get('hall','')!==txt)END.msg='Could not save.';
  else{END.id=id;END.saved=true;END.ts=ts;END.msg='Saved: SETTINGS, SIGNED RUNS.';if(PANEL&&railIsOpen)boxSet(true)}   /* before the field goes: straight to the box */
  padClose();sigState()}
-/* ---- the small box (Dec 25; the Dual Playbook's standard, Jack: "In single screen mode, the ending report card takes up too much space, you
-   can't see the game window to verify its actually the credits") ----
+/* ---- the small box (Dec 25; the Dual Playbook's standard): with one screen the whole card covers the game, and there's no telling
+   that the credits are playing behind it ----
    Dual's slide-in panel only. Once the card is saved the panel shrinks to a box at the right edge with just the time, the date and the
    signature, so the credits stay in view. The whole box is one button that brings the card back; shutting the panel closes the card
    (railOpen), and opened again while that ending still plays, a closed card is back. Dual is told the box's size (fit: railGeom's
@@ -956,7 +956,7 @@ function equipCard(id){var c=readChar(A.CHAR+id*REC);if(!c)return win(T('...','g
   h+='<div class="row tr">'+gt('gear_parts',g.acc[1])+gt('gear_parts',g.acc[2])+'</div>'}
  else h+='<div class="row">'+T('NO GEAR','g')+'</div>';
  return win(portrait(id)+'<div class="col">'+h+'</div>','card')}
-/* EQUIP and ITEMS share the EQUIP tab (Nov 2026, Jack: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did): two
+/* EQUIP and ITEMS share the EQUIP tab (Nov 2026, as in the 3DS build from 0.4.4): two
    buttons at its top switch between them, as LOG's do, and the tab opens on the one last shown (LS 'esub'). tab is still 'equip' or
    'items', so a saved 'items' opens EQUIP on ITEMS and everything that reads the item bag only while it shows is unchanged. */
 function eqTab(){return tab==='equip'||tab==='items'?tab:LS.get('esub','equip')==='items'?'items':'equip'}
@@ -984,12 +984,12 @@ function partyPickOpen(){if(u32(A.SIG)!==4||u32(A.MENU)!==1)return null;var av=u
  var m=av&fm&0x7FF,o=[];for(var i=0;i<=10;i++)if((m>>i)&1)o.push(i);return o.length?o:null}
 /* PARTY PICK: every member on offer side by side, so the choice can be made without the game's own status pages. The three
    slots (0x8006F368) change as members are picked, so the ones in the party are lit.
-   Dec 8 (Jack: "on party selection screen when swapping, its all jumbled together, especially when gears are listed there"): under
+   Dec 8: on a narrow screen the cards ran into each other, the most with a Gear listed. Under
    400 Link px wide (the Pocket Duo's lower screen is 320, an upright phone about 360) a card's text column is 88 to 108 px, 11 to
    13 letters, and the rows need up to 17, so every row ran into the next card. There the cards are narrow (nar): a 30 px portrait
    and five rows of at most 13 letters (name and LV, HP, AT DF, the Gear's name, its HP now / max), with no DB count (tapping the
-   card still lists the deathblows). The Thor's lower screen (413) keeps the wide cards. Measured and tried by the Xenogears Dual
-   session on Jack's R703 state (all eleven on offer) at 320, 360, 413 and 480 wide. */
+   card still lists the deathblows). The Thor's lower screen (413) keeps the wide cards. Measured and tried on a save state
+   in room 703 (all eleven on offer) at 320, 360, 413 and 480 wide. */
 function partyPickView(ids){var p=rd(A.PARTY,3)||[],h='',nar=remSize()[0]<400;
  ids.forEach(function(id){var c=readChar(A.CHAR+id*REC);if(!c)return;var inP=p.indexOf(id)>=0,g=c.gear<20?readGear(A.GEAR+c.gear*REC):null,db=dbRows(id),dn=0;
   if(db)db.forEach(function(d){if(d.got)dn++});
@@ -1015,10 +1015,10 @@ function shopHave(){var o={},k,i;for(k in BAGS){var b=BAGS[k],q=rd(b[0],b[2]),id
    it suits best: weapons ATK (who can hold it from the weapon's mask), body and head armour DEF (against the piece in that slot),
    gear frames HP (same gear only: a frame's name starts with its gear's code), gear armour ARMOR and engines output. Accessories,
    gear weapons and parts do different things and are not compared. Returns {d: gain, w: who} or null.
-   Dec 16 2026 (Jack: "Chu-Chu appears on the GEAR shop recommendations even though she can't equip gear"; found by Xenogears Dual's
-   audit): a Gear with no engine is left out, as Chu-Chu's (gear 7: engine 0, fuel 0/0, MS 1 armour) took every engine and nearly
+   Dec 16 2026, after every gear shop was checked against the disc's own numbers: no advice for a Gear that can't be fitted with
+   parts. A Gear with no engine is left out, as Chu-Chu's (gear 7: engine 0, fuel 0/0, MS 1 armour) took every engine and nearly
    every armour as a gain; and engines go by output (STATS.gear_engines[2], from the disc), not fuel, which the OUT label never was.
-   Later on Dec 16 (Jack: "Yes, add it", to adding ether armour to the gear armour advice and pop-up): gear armour still goes by
+   Ether armour counts in the gear armour advice and the pop-up too (from Dec 16): gear armour still goes by
    armour, and where the armour ties, by ether armour (STATS.gear_armor[3], from the disc: only the Z Alloy pieces have it), shown as
    "+100 ETH" (l: the label in place of GAINLBL's). An armour gain wins over an ether-only one (t: its rank); a piece with more armour
    but less ether armour still shows its armour gain, and one with less armour shows nothing. */
@@ -1051,7 +1051,7 @@ var EMPTY_ICON={
  fist:'<path d="M7 11V8a1.5 1.5 0 0 1 3 0v2M10 10V7a1.5 1.5 0 0 1 3 0v3M13 10V8a1.5 1.5 0 0 1 3 0v3M16 11v-1a1.5 1.5 0 0 1 3 0v3c0 4-3 7-6.5 7S7 17 7 14v-3"/>'};
 /* 2.0.0.23: the text wraps at its spaces to the box it is in, at most 36 letters a line as before (it was cut into 36-letter lines).
    The battle screen's left box holds 17 letters and the single-screen panel's right box about 19, so "Enemies show here in a moment"
-   and the NO DEATHBLOWS YET advice ran past both edges of their boxes (Jack's screenshot of Lahan's Gear fight in Dual's 4:3 panel). */
+   and the NO DEATHBLOWS YET advice ran past both edges of their boxes (seen in Lahan's Gear fight in Dual's 4:3 panel). */
 function empty(ic,title,line){return '<div class="emp"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+EMPTY_ICON[ic]+'</svg>'
  +wrapRow(title,'c')+wrapRow(line,'g')+'</div>'}
 /* a row of words that wraps at its spaces to fit its box (.row.wr: one letter between words; in .emp at most 36 letters a line).
@@ -1089,7 +1089,7 @@ function bestRec(e,i,s,named){var bv=0,bk=-1;for(var k=0;k<8;k++){if(named&&!okN
    a real enemy: the Aveh soldier fights (rooms 57, 58) carry one such unnamed record, which sits in the slot list with full HP for
    the whole fight and is still there when the fight is won; it is marked hide. The copy is only trusted when every enemy it lists
    has the max HP its record says, and no other slot is marked as in the fight. Returns the eight names or null.
-   Nov 2026 (Jack's Retroid, the Gigafoot in the desert): a flagged slot whose record is a different record of the same name as another
+   Nov 2026 (the Gigafoot in the desert showed twice): a flagged slot whose record is a different record of the same name as another
    enemy of the line-up is that enemy's other form, also marked hide. The Gigafoot's line-up is record 0 (500 HP) in slot 3 and record 1
    (440 HP, flagged) in slot 4; the game fights in slot 3 alone, copying each form's numbers into it as the Gigafoot changes, and slot 4
    stays a full-HP copy of record 1 for the whole fight (it has a turn timer, but is never drawn). In every room line-up on the disc that
@@ -1175,7 +1175,7 @@ function immuneList(s){var b=A.BSLOT+s*BREC,fl=u8(b+0x15A);if(fl==null)return []
 function statusTag(s){var l=statusList(s);if(!l.length)return '';return '<span style="width:2rem;flex:none"></span>'+T(l[0].t+(l.length>1?'+':''),l[0].bad?'r':'n')+'<span style="width:2rem;flex:none"></span>'}
 /* pop-up for an enemy: rewards, drops, the status effects on it, what it is immune to, then how each element fares against it */
 /* BOSS CARDS (v1.99.0.16; tips v1.99.0.17): one short tip per boss, by the enemy's exact name (any case), boiled down from
-   LightRanma's Xenogears Boss Strategy FAQ (v1.8, 1999, sent by Jack 18 Oct) and Jack's own hint text. Where one name is fought
+   LightRanma's Xenogears Boss Strategy FAQ (v1.8, 1999) and Link's own hint text. Where one name is fought
    more than once with different advice, [name, tip, from step, to step] picks by the story step. */
 var BOSSTIP=[
  ['Rankar Dragon','Fei barely scratches it alone. Heal and hold on until Citan brings Weltall, then use 30-fuel attacks.'],
@@ -1202,7 +1202,7 @@ var BOSSTIP=[
  ['Ramsus','Miang heals him, so beat him fast: three Level 2 or 3 combos in a row. Wyvern hits one gear for about 1500.',171,999],
  ['Hecht','When it mounts the big cannon in front of Dominia, beat it fast: Super Aerod hits both gears for 1000-1500.'],
  ['Dominia','When the Hecht mounts its big cannon, beat her fast: Super Aerod hits both gears for 1000-1500.',0,140],
- /* Dec 13 (Jack's Pocket Duo slot 1, the four Elements on foot at step 280): the gear tip showed on Dominia. "Dominia" is a name
+ /* Dec 13 (the four Elements on foot at step 280): the gear tip showed on Dominia. "Dominia" is a name
     only in the on-foot Elements bank (her gears are Hecht and Bladegash), and that fight is at step 280, so the on-foot tip now
     starts there. */
  ['Dominia','Kill her quickly. Use Booster, she is very agile. 10-fuel attacks land better.',141,279],
@@ -1229,12 +1229,12 @@ var BOSSTIP=[
  ['Seraphita','Steals EP. Water deathblows (Suikei, Crystal Water, Aqua Frost, Tornado), beat her second, after Kelvina.',201,999],
  /* Dec 13: the game spells her Kelvina (the FAQ's Kelvena never matched, so the fourth Element had no tip) */
  ['Kelvina','The healer: beat her first. Fire deathblows (Kakei, Haze of Fire, Thermo Thump, Prominence).'],
- /* Dec 13 (Jack's slot 2, step 280: "no tip for the boss at all"), from the FAQ's Boss Fight #63 */
+ /* Dec 13: this fight (step 280) had no tip; from the FAQ's Boss Fight #63 */
  ['G Elements','Booster. 30-fuel attacks and Level 1 combos, System Id and Infinity combos for Weltall-2. Kishin Sword near the end hits all gears for about 6500: keep HP above 7000.'],
  ['Alkanshel','Invincible until Jessie breaks the barrier, so charge until then. Mass Limit halves HP. Fuel runs tight.'],
  ['Seibzehn','Easy. Finish it with Level 1 combos once it starts healing.'],
  /* Dec 12: the generator battles in Shevat only (room 423's script fights them at step 182, battle #10 being 2 Littlefoots and 6
-    Guards; Achtzehn follows at 183, then 186). Jack's slot 1, Fei, Citan and Elly on foot against 4 Guards in Solaris at step 222,
+    Guards; Achtzehn follows at 183, then 186). Until then Fei, Citan and Elly on foot against 4 Guards in Solaris, at step 222,
     showed this tip on every Guard. */
  ['Solaris Guard','Use Vierge: Aerods clear the Guards, then fuel attacks on the Littlefoots.',182,186],
  ['Littlefoot','Clear the Solaris Guards with Vierge\'s Aerods first.',182,186],
@@ -1275,7 +1275,7 @@ function bossTip(name,at){var n=String(name||'').toLowerCase(),st=at!=null?at:u1
 var bossDone=false,bossName=null;
 function bossCheck(list){if(!CFG.boss||bossDone||Date.now()-bstart<1500||!list.length)return;bossDone=true;var re=roomEnemies(),rn={};(re||[]).forEach(function(r){rn[r.n]=1});
  var b=null;list.forEach(function(e){if(e.ko)return;var sc=bossTip(e.name)||(re!=null&&!rn[e.name]&&e.mhp>=400);if(sc&&(!b||e.mhp>b.mhp))b=e});
- bossName=b?b.name:null}   /* v2.0.0.11: the card no longer opens by itself (Jack, 19 Oct): the boss's row says TIP, tap it */
+ bossName=b?b.name:null}   /* v2.0.0.11: the card no longer opens by itself: the boss's row says TIP, tap it */
 /* Dec 6: the card's HP follows the fight while it is open (it kept the HP of the moment it was tapped: 443 / 480 while the list
    showed 320, the every-feature clip 21). popEn = the slot whose card is open; battleView puts the new number in #pehp. */
 var popEn=null;
@@ -1332,16 +1332,16 @@ function idTag(r,s){return r&&enemyId[s]?T(String(enemyId[s]),'c')+'<span style=
 var ALLY={Margie:1};
 /* From 2.0.0.28 the game's own hidden byte decides who is waiting (see battleView); the actor flags below are only its fallback.
    Enemies not out yet (v1.98): a boss's helpers are in the fight's slots from the start (with turn timers) but are not drawn until
-   the boss calls them in (Jack, 15 Oct: the Super Aerod comes in after one of Hecht's moves; Fis-6's Mechanics come in later too).
+   the boss calls them in (the Super Aerod comes in after one of Hecht's moves; Fis-6's Mechanics come in later too).
    The battle actor of slot s (pointer at 0x800CCB3C + 4s) has a flags word at +0xAC whose bit 0 is set while the actor is not
-   drawn: set on all five waiting enemies and clear on every fighter on the field in both of Jack's save states. While it is set the
+   drawn: set on all five waiting enemies and clear on every fighter on the field in both save states looked at. While it is set the
    enemy is left off the cards, the timeline and the rewards. An enemy seen on the field in the last second keeps its card, so a
    moment out of sight (an attack, a flash) does not make it flicker. */
 /* v1.99.0.9: the other way round, an enemy that is on the field in the battle's first 3 s stays on the list while it has HP, flag
    or not. In the generator defence after Maria joins (Billy alone, three White Knights, a timer and a total-damage count) all three
-   are drawn at the start and then flagged by the event (Jack, 16 Oct), so the flag alone emptied the list. */
+   are drawn at the start and then flagged by the event, so the flag alone emptied the list. */
 var seenOut={},startOut={};
-/* v1.99.0.11: bit 0 of +0xAC is not a "not drawn" flag after all. Jack's save state of the Shevat fight (17 Oct: Fei, Bart and Elly,
+/* v1.99.0.11: bit 0 of +0xAC is not a "not drawn" flag after all. A save state of the Shevat fight (Fei, Bart and Elly,
    Margie as the guest in slot 3, four Shakhan Guards and two Shakhan Monks, all on the field) has it set on the four guards
    (+0xAC = 0x8005; monks 0x8006, Margie and the party 0x8000), the same value as the waiting Super Aerod (0x8005, Hecht 0x8004)
    and two of the waiting Mechanics (0x8005, 0x8001; Fis-6 0x8000). The low bits look like a number (a group or row), not flags,
@@ -1367,15 +1367,15 @@ function offField(s,hp,name){if(!actorHidden(s,name)){seenOut[s]=Date.now();if(D
  if(startOut[s]&&hp>0)return false;return !(seenOut[s]&&Date.now()-seenOut[s]<1000)}
 /* Names the bank tables get wrong. The fight in the desert at story step 96 with Bart in the party and Fei not (room 192's battle,
    BattleThenMap #12 on to room 287) uses the 99999-HP record of the Rankar bank (bank 11 record 0, the same unwinnable record as
-   Fei's Rankar fight): its enemy is the red Gear, Id. Up to 2.0.0.26 this named it Grahf (Jack, 29 Nov, from his Pocket Duo's slots 2
-   and 3: "Save state 2 shows a fight with Id and Ramsus, but its lists as Grahf"; in battle the field word reads 192, then 287). The
+   Fei's Rankar fight): its enemy is the red Gear, Id. Up to 2.0.0.26 this named it Grahf (looked at in two save states of the
+   fight: in battle the field word reads 192, then 287). The
    rooms around it (187, 190, 192) have no Grahf: Ramsus asks Bart about Fei, someone asks "You strong?", and after the battle come
    Ramsus' "I still have one arm!!" and Miang's "That mad dog seems to have a new toy". Grahf's own records have 6,666 HP. The game
    says Id's name at step 145, so here it shows as Enemy N (SPOIL). */
 function fixFoe(nm,e,pty){if(nm.n==='Rankar Dragon'&&e.mhp>=99000&&pty.indexOf(3)>=0&&pty.indexOf(0)<0){nm.n='Id';nm.p=['51_0',35,58]}}
 /* Names the game hasn't said yet at this point in the story (name: the first story step it is said). Until then the battle screen shows
    the enemy as Enemy N, so no name, tip, bestiary card or stats line gives it away. Id: the red Gear in Fei's flashback in Fatima Castle
-   (story step 73, room 161's scene battle; Jack, 28 Nov: "in the flash back it shows Id, which would be a spoiler"). The game first says
+   (story step 73, room 161's scene battle), where the name would give away what the story keeps back. The game first says
    the name at step 145, Citan's "He is... Id." in room 290, the same scene that sets step 145. */
 var SPOIL={'Id':145};
 function spoilAt(n,st){var at=n&&SPOIL.hasOwnProperty(n)?SPOIL[n]:0;return at&&(st==null?u16(A.STORY)|0:st)<at}
@@ -1394,14 +1394,14 @@ function battleView(){hwStage('battle');var h='',en='',ens=[],fp=[],all=[],stp=[
  /* 2.0.0.28 (Dec 6): waiting is the game's own byte. battle_area_slots (0x800C3EB4, 11 records of 0x1C) +3 is "hidden" in the
     exmachina decomp: battle setup copies it from the line-up's 0x80 flag (ovl2615 battle_setup_phases.c), AI action 0x63 sets or
     clears it when an enemy calls for help or changes form, and the game animates, targets and gives turns only to slots where it is
-    0. Jack's Pocket Duo states (Kislev sewers): of six Acid Frogs, two were called in and two still waited (0x80), but the same-name
+    0. In save states from the Kislev sewers: of six Acid Frogs, two were called in and two still waited (0x80), but the same-name
     rule below listed every frog; the Lucre Bug's other form, the Nolucre Bug (0x80), stayed listed whenever its sprite flag read
     clear in the first seconds. The Super Aerod waits with 1, the Fis-6 Mechanics with 0x80 and 0 once called in.
     The rules below are only the fallback for a poll where that range hasn't been read yet.
     A flagged enemy waits only if nothing of the same name is on the field: in a group of the same gear (three Rapid Fires, the
-    Breakers) the game flags the copies too (Jack, 15 Oct), and those are all in the fight */
+    Breakers) the game flags the copies too, and those are all in the fight */
  var outN={},hid=rd(A.BHID,11*0x1C);ens.forEach(function(e){if(hid){e.wait=hid[e.s*0x1C+3]!==0;return}e.off=offField(e.s,e.hp,e.name);if(!e.off)outN[e.name]=1});if(!hid)ens.forEach(function(e){e.wait=e.off&&!outN[e.name]});
- /* v1.99.0.10: a fight always has someone out, so when the flag would leave nobody (Jack, 17 Oct, PC recomp: five Shakhan Guards in
+ /* v1.99.0.10: a fight always has someone out, so when the flag would leave nobody (on the PC recomp: five Shakhan Guards in
     Fei, Bart and Elly's fight all flagged from the start, the list empty until they died) the flag is ignored for this fight */
  if(ens.length&&ens.every(function(e){return e.wait||e.hp===0})&&ens.some(function(e){return e.hp>0}))ens.forEach(function(e){if(e.hp>0)e.wait=false});
  var tx=0,tg=0;ens.forEach(function(e){var q=e.wait?null:reward(e.s);if(q){tx+=q.exp;tg+=q.gold}});
@@ -1459,7 +1459,7 @@ function combo(i){var c=COMBO[i]||'',o='',ap=0;for(var k=0;k<c.length;k++){o+=BT
 function actingSlot(){var v=u8(A.BTURN);return v!=null&&v<=2?v:-1}
 /* in a gear the on-foot deathblows cannot be used; the list shows the gear's own instead. A gear deathblow is two
    buttons: first the attack level to spend (triangle level 1, square level 2, cross level 3), then which of that level's three
-   moves (triangle, square, cross). Not read off the disc; the order was the other way round until v1.53, when Jack's game showed
+   moves (triangle, square, cross). Not read off the disc; the order was the other way round until v1.53, when a running game showed
    Reppu (level 1, second move) as triangle, square.
    Unlocked moves: u16 at the pilot's skill record +0x08, top bit first, entry = name-table index (3-11 the nine moves, 12-14 infinity);
    the battle program tests 0x1C00 / 0x0380 / 0x0070 for "has a level 1 / 2 / 3 move" (0x800983D8). */
@@ -1837,7 +1837,7 @@ function drawMap(){hwStage('map');var cv=document.getElementById('mapcv');if(!cv
  var lvis=1|(layerSeen[f]|0);if(m.lv!==lvis){m.lv=lvis;m.wk=null}
  function shown(i){return lvis>>((m.fl[i]>>5)&3)&1}
  if(!m.wk){m.wk=new Uint8Array(m.nv);var any=0;for(i=0;i<m.nt;i++)if((m.fl[i]&3)!==2&&shown(i)){m.wk[m.tr[i*3]]=m.wk[m.tr[i*3+1]]=m.wk[m.tr[i*3+2]]=1;any=1}if(!any)m.wk.fill(1)}
- /* a room made of separate parts (Jack, 21 Oct: 340, the refugee rooms, one part per way in): the view fits the part the party is in,
+ /* a room made of separate parts (340, the refugee rooms, one part per way in): the view fits the part the party is in,
     when that part stands clear of the others (bounding boxes 100 units apart) and is not a small ledge (under 300 across) */
  if(m.cvL!==lvis){m.cvL=lvis;m.cv=new Int32Array(m.nv).fill(-1);var PU=new Int32Array(m.nv);for(i=0;i<m.nv;i++)PU[i]=i;
   var FD=function(x){while(PU[x]!==x)x=PU[x]=PU[PU[x]];return x},UN=function(a,b){a=FD(a);b=FD(b);if(a!==b)PU[a]=b},KY={};
@@ -2116,7 +2116,7 @@ function routeVia(m,f,lvis,shown,p,chain){var out=[[p.x,p.z]],at=p;
 /* the waypoint chain for the line in room f, or null: none set, or a door tapped by hand */
 function routeWay(f,p,to){if(exitTap!=null&&exitTapF===f)return null;var hn=hintNext(),W=hn&&window.HWAY&&HWAY[hn.step]&&HWAY[hn.step][f];if(!W||!W.length){if(WAYST.key.split('/')[1]!==String(f))WAYST.key='';return null}
  var key=hn.step+'/'+f;if(WAYST.key!==key){WAYST.key=key;WAYST.i=0}var c=wayChain(W,p,to,WAYST);return c.length?c:null}
-/* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20, Jack 18 Oct: too much play-testing to get right) =================
+/* ================= JOURNAL (v1.99.0.16; MISSABLES page removed in v1.99.0.20: too much play-testing to get right) =================
    A page beside the map: PROGRESS (how far into the story, chapter by chapter, with the play time and party level when each
    chapter began, logged by the app as it sees them), RECAP (Nov 2026: every chapter, with a recap of those played), BESTIARY (every enemy met in a fight while the app was linked, with its HP, rewards and drops)
    and STATS (Nov 2026: fights, kills, damage, gold, rooms, counted by the app while linked). The log, the bestiary and the stats are kept
@@ -2170,10 +2170,10 @@ function journalView(){hwStage('journal');jload();var h='<div class="row jtab">'
   var L=bestAll(),met=0;L.forEach(function(e){if(BEST[e.n])met++});h+='<div class="row">'+T('MET','c')+T(' '+met+' / '+L.length)+'<span class="sp"></span>'+T('TAP FOR DETAILS','g')+'</div>';
   h+='<div class="bgrid">'+L.map(function(e){var o=BEST[e.n];return '<div class="bcell'+(o?'':' unk')+'"'+(o?' onclick="bestPop(\''+e.n.replace(/'/g,"\\'")+'\')"':'')+'><div class="bpic">'+sprImg(e.p,56,40)+'</div>'+T(o?e.n.slice(0,15):'???',o?'w':'g')+'</div>'}).join('')+'</div>'}
  return win('<div class="col" style="gap:0;padding:0 2rem">'+h+'</div>','card jr')}
-/* ================= RECAP (Nov 2026; Jack: "a story recap tab in LOG. It can be called Story. It lists the chapters, with indication of
-   current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet appear as ?????
-   and cannot be tapped. tapping the name in the list will pop up a short summary of the chapter"; built as STORY, renamed the same
-   day: "Rename STORY to RECAP". Inside it is still 'story': JSUB, the saved jsub, storyRows, story.js) =================
+/* ================= RECAP (Nov 2026): LOG's page of the story so far. It lists the chapters and marks the one the story is in, and a
+   tap on a chapter's name opens a short summary of it. It gives nothing away: a chapter is told once it is over, or as far as the
+   story's own steps have come, and one not played yet can't be opened. The page was made as STORY, and inside it is still
+   'story': JSUB, the saved jsub, storyRows, story.js =================
    Every chapter of CHAPTERS in order, by the game's story step now (so an older save hides the later ones again): the chapters
    reached are named and can be tapped, the one the story is in is yellow with NOW, the rest are ????? and can't be tapped.
    STORY (story.js): chapter's first step -> its recap as sentences, each with the first story step at which what it says has
@@ -2197,7 +2197,7 @@ function storyPop(k){var c=window.CHAPTERS||[],v=u16(A.STORY),ci=storyAt(v,c);if
  var h='<div class="row">'+T(pad(k+1,2)+' ','g')+T(c[k][1],'y')+'<span class="sp"></span>'+(done?'':T('SO FAR','g'))+'</div><div class="sep"></div>';
  if(txt)wrap(txt,30).forEach(function(l){h+='<div class="row">'+T(l)+'</div>'});else h+='<div class="row">'+T(done?'No recap for this one.':'This chapter has just begun.','g')+'</div>';
  popup(h,250)}
-/* ================= STATS (Nov 2026; Jack: "a STATS page to LOG counting fights and kills, and some other fun stats") =================
+/* ================= STATS (Nov 2026): LOG's page of fights, kills and other counts =================
    The game keeps no tally of fights, kills or rooms (only play time, gold, levels and attack points), so the app counts them itself
    while it is linked, and keeps them in this device's storage like the log and the bestiary.
    - A fight is the battle program starting (0x8006FAF0 = 6). Its first 1.5 s are not counted (slots left over from the last fight
@@ -2210,7 +2210,7 @@ function storyPop(k){var c=window.CHAPTERS||[],v=u16(A.STORY),ci=storyAt(v,c);if
      for a boss fight (bossCheck: an enemy with a boss tip, or a scripted fight with 400 HP or more), or with an enemy that has a tip.
    - Quickest win and longest fight: game time, the play time's frames (0x80059488, 60 a second; it counts in battle too) from the
      start of the fight to the last enemy (or the party) down, or to its end, only for fights seen from their start with no load
-     in them. Until 28 Nov they were real time (qw, lf), so a fight left asleep on a handheld counted the hours it slept (Jack's
+     in them. Until 28 Nov they were real time (qw, lf), so a fight left asleep on a handheld counted the hours it slept (one read
      LONGEST FIGHT 377:44) and fast-forward made fights look short; those two old numbers are dropped when the stats load.
    - Gold found and spent and level ups are the changes from one read to the next. A save or state loaded, or a new game, shows as
      the play time going back, or on by more than the real time that passed (5 s to spare): counting starts again from there and the
@@ -2306,7 +2306,7 @@ function bestPop(k){jload();var o=BEST[k];if(!o)return;var h='<div class="row">'
    Room: counter 0x800B2294, W 0x800B2298 (0 = no random battles here), N 0x800B229C, timers u16 x 32 at 0x800B22A0 (0xFFFF = spent).
    World: W 0x8009BE40, N 0x8009BCC4, counter 0x8009D64C, timers u16 x 16 at 0x8009C854, allowed flag 0x8009D554.
    Not yet checked on the handheld.
-   Dec 13 (Jack's Pocket Duo slot 4, room 644, Relic 2's Waterway Corridor: "the encounter bar rapidly pulsates"): some rooms set the
+   Dec 13 (room 644, Relic 2's Waterway Corridor, where the encounter bar flickered): some rooms set the
    rate from a script that runs every frame (room 644: a hidden actor's SetEncounterRate #240 #1 while the player is on floor type 8,
    #360 #0 off it). Each call draws the timers afresh and sets the counter back to W (8008E85C / 8008E718), so the counter never moves
    and the timer is a new random number every frame: a battle comes about once in W+1 frames of walking, but there is no countdown.
@@ -2353,7 +2353,7 @@ var RTM={key:'',v:null};
 function pageStep(f,hr,k){var to=hr[0],S=hr[1],h=to<0?null:routeBest(f,function(r,j){return r===to&&(!S.length||S.some(function(q){return spotIn(r,q,j)}))},k);return h!=null?h:routeOut(f,[to],k)}
 function routeTo(f,p){hwStage('route');var E=waysOf(f);
  /* v2.0.0.15: a tapped door belongs to the room it was tapped in. It was kept by its place in the list, so after a room change the
-    line went to whatever door had that place in the new room (Jack, 20 Oct: Lahan pointed at the RPS Maniac's house, not the Mountain Path) */
+    line went to whatever door had that place in the new room (Lahan pointed at the RPS Maniac's house, not the Mountain Path) */
  if(exitTap!=null&&exitTapF!==f)exitTap=null;
  if(exitTap!=null){var ex=roomExits(f)[exitTap],xo=ex&&partOf(f,ex[0],ex[1],ex[2][0]);if(ex)return{x:ex[0],z:ex[1],y:ex[3]==null?null:ex[3],lay:xo&&xo[5]}}
  var hn=hintNext();if(!hn)return null;var k=partHere(f,p);
@@ -2426,7 +2426,7 @@ var TKIND=['items','weapons','equipment','gear_weapons','gear_parts'];
 /* missables (v2.0.0.3, missables.js): treasure entries tagged with when they are lost, plus pickups the treasure scan misses (Midori's
    Ring, the Spider, the Shevat secret room). A missable not yet taken has an orange ring on the map and its loss point under its name. */
 /* a pickup's flag: [variable, bit]; a "bit" of 100 or more means the variable is a counter that has reached bit-100 (v2.0.0.19: the
-   H&S Badge, given when the hide-and-seek kid's counter 0xBE reaches 5 in Bledavik; flag 130 bit 4 was the well key talk, Jack) */
+   H&S Badge, given when the hide-and-seek kid's counter 0xBE reaches 5 in Bledavik; flag 130 bit 4 was the well key talk) */
 function treGot(v,b){var x=u16(A.SVAR+v);return x==null?null:b>=100?x>=b-100:(x>>b&1)===1}
 function treRaw(f){var l=window.TREASURE&&TREASURE[f]||[],x=window.MISS&&MISS.extra[f]||[];return x.length?l.concat(x.map(function(e){return [e[0],e[1],[],0,e[3],e[4],e[6],null,e[2],e[5]]})):l}
 function haveItem(c){var q=rd(A.IQTY,150),ids=rd(A.IID,150);if(!q||!ids)return null;for(var i=0;i<150;i++)if(ids[i]===c&&q[i]>0)return true;return false}
@@ -2659,7 +2659,7 @@ function hintPager(){if(!CFG.hint||!CFG.route)return '';var hn=hintNext();if(!hn
 /* the rooms of a hint in visiting order, as the pop-up pages them: [room, [[x, z]...], 2 talk / 3 go / else scene] */
 function hintRooms(hn){var path=hn.path,pre=window.HPRE&&HPRE[hn.step]||[];
  return path?path.map(function(q){return [q[0],q[1],3]}):pre.map(function(q){return [q[0],q[1],3]}).concat(hn.rows.slice(0,Math.max(1,3-pre.length)).map(function(r){return [r[0],r.length>3?[[r[2],r[3]]]:[],r[1]]}))}
-/* the green spots of the current hint in one room (-1 = the world map): the rooms Jack listed (HPATH), else the script's own place.
+/* the green spots of the current hint in one room (-1 = the world map): the rooms listed by hand (HPATH), else the script's own place.
    With FOLLOW PATH on, only those of the page being shown (Dec 2026), so the map's spot is the one the text and the line mean; on the
    world map a page about a room shows the last world-map page before it, else the next one after it */
 function hintSpots(room){var hn=hintNext();if(!hn)return [];var path=hn.path,o=[],pg=hintSavedPage(hn);
@@ -2753,7 +2753,7 @@ function speedView(){if(!CFG.speed||u32(A.SIG)!==4||(u16(A.FIELD)&0x7FF)!==321)r
    the part it talks about (the rest dimmed). The frame follows the part's place every quarter second, as the page redraws often.
    WELCOME BACK: when the game is linked after 8 hours or more away, one card with the chapter, where you are, the play time, the
    party and the next hint. LS 'seen' is the last time the game was linked, written every half minute. */
-/* 4 Dec (Jack: "Let's go over the app tour again, making sure it covers all features and where to tap"): 13 cards, each saying what
+/* The app tour as of 4 Dec 2026: 13 cards, one for each part of the page, each saying what
    to tap. Added: the battle countdown bar, SIZE and save states, tapping the map and doors, the map's side buttons, the hint's pages,
    LOG's four pages, the battle screen's taps, the welcome-back card and (Dual) the panel's arrow and the minigame helpers. A card
    whose part isn't on screen (no side buttons, a hint with one page) shows without a frame, so each text reads on its own. */
@@ -2837,8 +2837,8 @@ function renderInner(){if(!fontReady)return;hwStage('render');bootStep();if(boot
  recapTick(linked,sig,md);statTick(linked,bt,sig);if(linked)track();if(linked&&!bt)hintFollow();else if(bt){HF.sg=null;HF.gone=true;HF.blind=false}   /* a fight; the story flags are read anew after it */
  var ar=linked&&!bt&&sig===4?areaOf(u16(A.FIELD)==null?null:u16(A.FIELD)&0x7FF):null;
  var hfl=linked&&!bt&&CFG.follow&&Date.now()-HF.flash<2500&&hintNext(),loc=!linked?'NO LINK':hfl?'HINT '+((hintSavedPage(hfl)||0)+1)+'/'+hintPages(hfl):ed?'THE END':bt?'BATTLE':inBattling()?'BATTLER':chapter()||(sig===5?'WORLD MAP':ar?ar.s:'');   /* the MAP tab names the place, so the bar names the chapter */
- /* Dec 8: no " GEAR" after the chapter while someone rides a Gear (Jack: "We can remove the GEAR from the title, as it doesn't add
-    much and causes clipping issues"). On the Pocket Duo's lower screen (320 Link px) it pushed the settings icon off the bar for 60
+ /* Dec 8: no " GEAR" after the chapter while someone rides a Gear: the page shows riding elsewhere, and there isn't always the
+    room for it. On the Pocket Duo's lower screen (320 Link px) it pushed the settings icon off the bar for 60
     of the 119 chapter names at 6-digit gold. MAP's ENEMIES list ("IN GEARS") and the striped encounter bar still show riding. */
  put('loc',hfl?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'n')+'</span>':(linked&&!bt&&CFG.hint&&chapter()?'<span class="tb" onclick="showHint()" style="padding:4rem 6rem 4rem 0">'+T(loc,'y')+'</span>':T(loc,bt||!linked?'r':'y')));   /* tap the chapter name for a story hint */
  var pt=u32(A.PTIME),pts=pt==null?null:Math.floor(pt/60),hh=pts==null?null:Math.floor(pts/3600),mm=pts==null?null:Math.floor(pts/60)%60,ss=pts==null?null:pts%60;   /* the play time itself (vertical blanks); the clock bytes can be stale after a load */put('clock',hh==null?'':T(p2(hh)+':'+p2(mm)+(loc.length>8?'':':'+p2(ss))));
@@ -2917,8 +2917,8 @@ var SETC=(function(){try{return JSON.parse(LS.get('setc','{}'))||{}}catch(e){ret
 function setHd(t){var sh=!!SETC[t];return '</div><div class="sgrp'+(sh?' shut':'')+'"><div class="opt sethd" onclick="setTog(\''+t+'\')">'+T((sh?'+ ':'- ')+t,'y')+'</div>'}
 function setTog(t){if(SETC[t])delete SETC[t];else SETC[t]=1;LS.set('setc',JSON.stringify(SETC));lastSet='';drawSet()}
 function devTap(){if(CFG.dev||DIRECT)return;   /* Xenogears Dual: the Konami code on the controller (with Dual's menu open) unlocks DEV instead */if(++devTaps>=5){devTaps=0;sv('dev','1')}else{lastSet='';drawSet()}}
-/* RESET ALL: every switch back to how the app ships, and everything the app has recorded cleared (Jack, 26 Nov: it kept the journal,
-   the bestiary, LOG > STATS and the rooms seen, which he expected it to clear). Kept: the link (host, port), THE END's signed runs, and the
+/* RESET ALL: every switch back to how the app ships, and everything the app has recorded cleared (until 26 Nov 2026 the journal,
+   the bestiary, LOG > STATS and the rooms seen were left as they were). Kept: the link (host, port), THE END's signed runs, and the
    tour as done. TRACK_KEYS: the journal, the bestiary, the stats, rooms and floors seen, the disc 1 time, the welcome-back time, the hint
    page, the story snapshot's last one, and the tab, sub-tab and zoom each page was left on. */
 var SET_KEYS=['mode','poll','fast','dot','intro','dev','scale','size','maprot','plan','hdot','tre','gift','enl','hint','exits','places','x3d','xeye','route','follow','advise','boss','smooth','sky','enc','turns','seq','dball','xlog','rps','speed','quiet','map3d','map3eye','setc'];
@@ -3050,8 +3050,8 @@ function devJumpRows(){if(!DIRECT||!window.Native||!Native.devWarp)return '';var
  wrap((devIsJumped()?'CONTINUE is not being updated (load a state to go back to real play). ':'')+'A room\'s own scene can move the step on, or never hand back control: keep a save state.',34).forEach(function(l){h+='<div class="opt">'+T(l,'g')+'</div>'});
  return h}
 /* ---- Xenogears Dual save states: SETTINGS > SAVE STATES ----
-   The page every Dual shares (Dual Playbook 12-save-states.md, agreed with Jack 30 Nov: "Have it cap at 4, with tap to confirm or
-   overwrite. Each save state should have a picture with it."). Four cards, 2x2: the picture (or a dim EMPTY frame; the logo, dimmed,
+   The page every Dual shares (Dual Playbook 12-save-states.md): four at the most, a second tap before one is written over or
+   loaded, a picture on each. Four cards, 2x2: the picture (or a dim EMPTY frame; the logo, dimmed,
    if a used slot has no picture), SLOT n, the local time, and SAVE and LOAD.
    - SAVE on an empty slot saves at once. SAVE on a used slot, and LOAD, arm first: the button turns red and reads SURE?, the line under
      the cards says what a second tap does, and a second tap acts. LOAD on an empty slot is dim and does nothing.
@@ -3109,7 +3109,7 @@ function stKey(k){if(!stPage||!setOpen())return false;
  var r=stFoc===8?2:stFoc>>2,c=stFoc===8?stCol:stFoc&3;
  if(k==='left'&&r<2)c=Math.max(0,c-1);else if(k==='right'&&r<2)c=Math.min(3,c+1);else if(k==='up')r=Math.max(0,r-1);else if(k==='down')r=Math.min(2,r+1);else if(k!=='left'&&k!=='right')return false;
  stCol=c;stFoc=r===2?8:r*4+c;stRedraw();return true}
-/* Tap bands (4 Dec, Jack picked item 3 of the touch report, `Touch point evaluation 2026-12-04`): the small targets marked tb (the
+/* Tap bands (4 Dec, item 3 of the touch report, `Touch point evaluation 2026-12-04`): the small targets marked tb (the
    settings gear, the chapter name that opens the hint, MAP's hint arrows, LOG's page row) take a tap that lands just beside them on
    nothing. A tap on anything with an onclick is never moved. Otherwise the nearest target of any kind is found; if it is a tb, the tap
    is within its reach (a 48 CSS px area round it, or its own size if bigger) and nothing covers it, it is clicked. No layout changes.

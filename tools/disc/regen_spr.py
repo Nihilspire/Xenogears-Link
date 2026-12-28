@@ -1,7 +1,7 @@
 # Regenerate enemy pictures for table entries from the right monster bank (table index i -> bank i, i+1 from 52, i+2 from 67;
 # banks 52 and 68 are not in the table). 2D sprites: idle frame, one pixel per game pixel. Gear-sized: three-quarter render of
 # the 3D model (gear.py), stored at two image pixels per unit. Usage: regen_spr.py OUTDIR first last  -> prints JSON {i: [p0..p7]}
-# Dec 9 2026 (the Xenogears Dual session's enemy sprite audit; Jack: "Fix on PC now"), three rules so these records get a picture:
+# Dec 9 2026 (the enemy sprite audit made with Xenogears Dual), three rules so these records get a picture:
 #   - a pack entry whose whole entry or texture points at another entry is followed there, keeping its own palette variant
 #     (Grahf 55.1, the Elements' Tolone 56.4 and Seraphita 56.5, Bloody 66.1 and Bloody Bros 66.2 = Redrum in other colours);
 #     before, such entries were skipped;

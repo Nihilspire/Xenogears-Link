@@ -6,7 +6,7 @@
 - The block 0x80017400-0x80017C84 is zero in SLUS_006.64 and SLUS_006.69 on disc (it sits after the disc
   file table at 0x80010000-0x80017188), no game code references it, and it stayed zero in RAM across 10
   ePSXe cutscene states spanning Disc 1.
-- On Jack's device 0.14 reported STOOD DOWN (block not empty, not our program); 0.15 added replace-if-same-
+- On a device 0.14 reported STOOD DOWN (block not empty, not our program); 0.15 added replace-if-same-
   program and skipping user mods that write there, after which analog movement + tilt-to-run worked.
   The exact source of the foreign bytes was never captured.
 

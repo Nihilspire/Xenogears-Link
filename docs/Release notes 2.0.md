@@ -10,7 +10,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - **Guide line**: a green line to the next hint spot or the door that leads there, on the 2D map as well as the 3D map; ends on the floor.
 - **THE END** summary screen at the credits; movie mode.
 - **Enemy list**: the real "not drawn yet" rule (helpers called in mid-fight wait until they appear), enemies keep their names when they change mid-fight (Rankar Dragon).
-- **Story hints**: Jack's edited hint sheet (62 steps), the hint pop-up keeps the last page read, step 38/39 workshop page, step 219 room.
+- **Story hints**: the hint sheet, gone over by hand (62 steps), the hint pop-up keeps the last page read, step 38/39 workshop page, step 219 room.
 - **Maps**: doors, chests, gifts, saves and shops at their floor height in 3D; six more entrances; 73 room names added or corrected.
 - **3D map and EYE (experimental)**: smooth camera, sky and backdrops, lighter route line on the handheld.
 
@@ -84,13 +84,13 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 
 ## 2.0.0.15
 
-- **Guide line fix: a tapped door no longer follows you into the next room.** The app remembered a tapped door by its place in the room's list, so in the next room the line went to whichever door had that place (Jack: in Lahan it pointed at the RPS Maniac's house instead of the Mountain Path). A tapped door now only counts in the room it was tapped in.
+- **Guide line fix: a tapped door no longer follows you into the next room.** The app remembered a tapped door by its place in the room's list, so in the next room the line went to whichever door had that place (in Lahan it pointed at the RPS Maniac's house instead of the Mountain Path). A tapped door now only counts in the room it was tapped in.
 - **Lahan to the Mountain Path:** Lahan (rooms 1 and 2) had no door to the Mountain Path in the data, so the line had nowhere to go for "Climb the Mountain Path" and "Head back down". Added at the spot where you arrive from the path.
 
 ## 2.0.0.16
 
-- **Jack's room viewer edits imported (21 Oct).** 19 hint steps: new or moved spots (Mountain Path page for Citan's yard, the forest, the Dazil workshop/bar/rental shop, the sinking ship and crane, the cave sensors and Bal, the excavation exit, the docks, the mechanic, the tournament, the mountain top, Goliath Factory pages), a world-map spot for step 27, and text for steps 56 and 84. Doors in 21 rooms: the Aveh transport, the Stalactite Cave, Bart's hideout, Nisan, Bledavik streets, outskirts and the rooms off them, Fatima Castle and the bottom of the mountain. Two chest spots (rooms 58 and 65).
-- Step 58 (mechanic) uses Jack's spot.
+- **Edits made in the room viewer imported (21 Oct).** 19 hint steps: new or moved spots (Mountain Path page for Citan's yard, the forest, the Dazil workshop/bar/rental shop, the sinking ship and crane, the cave sensors and Bal, the excavation exit, the docks, the mechanic, the tournament, the mountain top, Goliath Factory pages), a world-map spot for step 27, and text for steps 56 and 84. Doors in 21 rooms: the Aveh transport, the Stalactite Cave, Bart's hideout, Nisan, Bledavik streets, outskirts and the rooms off them, Fatima Castle and the bottom of the mountain. Two chest spots (rooms 58 and 65).
+- Step 58 (mechanic) uses the spot set in the room viewer.
 
 ## 2.0.0.17
 
@@ -98,12 +98,12 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 
 ## 2.0.0.18
 
-- **Freeze report (Android).** The page tells the app which part it is working on as it draws (battle, enemy names, map, 3D map, route, hint follow...). If the page stops for 4 seconds, the app keeps that part; on the next start a card says "THE APP FROZE LAST TIME" and where. For tracking the "isn't responding" Jack saw in the first Lahan fight with the recomp (2.0.0.17).
+- **Freeze report (Android).** The page tells the app which part it is working on as it draws (battle, enemy names, map, 3D map, route, hint follow...). If the page stops for 4 seconds, the app keeps that part; on the next start a card says "THE APP FROZE LAST TIME" and where. For tracking the "isn't responding" seen in the first Lahan fight with the recomp (2.0.0.17).
 - Guards: the guide line's path search (2D and 3D) gives up instead of looping when its chain is broken, and the link stops draining old replies after 500 (in case something keeps sending).
 
 ## 2.0.0.19
 
-- **H&S Badge (Bledavik) fixed (Jack).** It was tied to flag 130 bit 4, which the well key talk sets, and its spot was where the hide-and-seek kid stands after he has quit. It now counts as taken when the kid's counter (script variable 0xBE) reaches 5, the moment he hands it over, and the spot is where you find him the fifth time, (1040, -1430). Pickups can now use a counter as well as a single bit.
+- **H&S Badge (Bledavik) fixed.** It was tied to flag 130 bit 4, which the well key talk sets, and its spot was where the hide-and-seek kid stands after he has quit. It now counts as taken when the kid's counter (script variable 0xBE) reaches 5, the moment he hands it over, and the spot is where you find him the fifth time, (1040, -1430). Pickups can now use a counter as well as a single bit.
 
 ## 2.0.0.20 (cleanup and streamlining)
 - **Start screen**: the long switch list is gone; a short line points to SETTINGS instead.
@@ -117,7 +117,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 
 ## 2.0.0.22
 - **Rooms in separate parts**: in a room made of parts that do not join (340 Refugee Rooms, 341 Clergy Rooms, the Ethos stairwells, Latina's Bar, the Battle Arena reception and about 20 more), the map fits the part the party is in instead of the whole room. A part only counts when it stands clear of the others and is more than a small ledge, so ordinary rooms with a roof or ledge piece are unchanged. The 3D map fits the same way.
-- **Doors**: Jack's edits for the Goliath Factory (260, 261, 264, 268), the Yggdrasil Gun Hall (282) and Samson's Pod (522).
+- **Doors**: edits for the Goliath Factory (260, 261, 264, 268), the Yggdrasil Gun Hall (282) and Samson's Pod (522).
 
 ## 2.0.0.23 (9 Nov 2026)
 - **3D map: a disc it can't read no longer freezes the app.** With 3D on, a Disc 1 image the 3D map can't read (a .cue or .m3u
@@ -142,7 +142,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 - **Battle screen text that ran out of its box.** "Enemies show here in a moment" and the NO DEATHBLOWS YET advice were cut into
   36-letter lines, wider than the battle screen's boxes, so they ran past both edges: the enemies box in every layout, the
   deathblows box in Xenogears Dual's single-screen panel. The text now wraps to its box, and where a box is short its icon gets
-  smaller. The other "nothing here yet" cards look as before. Found by Jack in Xenogears Dual's 4:3 panel.
+  smaller. The other "nothing here yet" cards look as before. Found in Xenogears Dual's 4:3 panel.
 - **THE END: SIGN YOUR NAME**, as on the other Dual apps' end reports. Under the party, a box to sign in with a finger, with CLEAR, CLOSE and
   SAVE. The card's numbers are taken as the ending begins, so they stay put through the credits, and the signature survives the
   card being redrawn and the screen turning. Once you start signing, the card stays after the ending too, until CLOSE. SAVE needs a
@@ -190,7 +190,7 @@ A second screen for Xenogears (PS1): it reads the game from RetroArch (Android, 
 ## 2.0.0.25 (17 Nov 2026)
 
 - **A boss that changes form shows once.** In the desert Gear fight the Gigafoot showed twice on the battle screen, in the timeline and in
-  the rewards (Jack's Retroid, 15 Nov). The fight's line-up puts the Gigafoot's second record in a slot flagged "not on the field at the
+  the rewards (seen on a Retroid, 15 Nov). The fight's line-up puts the Gigafoot's second record in a slot flagged "not on the field at the
   start"; the game fights in the first slot alone and copies each form's numbers into it, and the other slot stays a full-HP copy all
   fight. A flagged slot that holds a different record of the same name as another enemy in the line-up is now left off. Across every
   room line-up on the disc that is only the Gigafoot (both of its line-ups); flagged copies of the same record (the Lahan Mushas, which
@@ -226,7 +226,7 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
 - Checked before the build: Xenogears Dual's `link_compare.py`, 3f899ef (Dual 0.43's page) against 9253e67, run in six batches of 38: all
   228 saved states the same in the four hosts, with no page errors. Each step since 2.0.0.25 was compared when it was made (see each
   entry above).
-- **LOG > STATS** (Jack, 18 Nov: "a STATS page to LOG counting fights and kills, and some other fun stats"). The game itself keeps no
+- **LOG > STATS** (18 Nov): fights, kills and other counts. The game itself keeps no
   count of fights, kills or rooms (only play time, gold, levels and attack points), so Link counts them while it's linked and keeps
   them on the device, like the log and the bestiary. A third tab beside PROGRESS and BESTIARY:
   - fights, and of those: won, bosses beaten, in gears, party down;
@@ -252,7 +252,7 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     before the fix every shop page and the 600 cards that have numbers differed; a shop of each kind opened through RAM; none of the 36
     tables the data files make is replaced; Dual's `link_stats_test.py` passes; `link_compare.py`'s check against f9759a9 draws the 228
     saved states the same in the four hosts, with no page errors (none of them shows a shop or a card). Not yet seen live.
-- **ITEMS is inside EQUIP now** (Jack, 19 Nov: "Move Items into EQUIP like how the 3ds tabs are", as 3DS 0.4.4 did). The bar is
+- **ITEMS is inside EQUIP now** (19 Nov), as in the 3DS build from 0.4.4. The bar is
   STATUS, EQUIP, MAP, LOG (JOURNAL on wider screens) and FF. EQUIP has two buttons at its top, EQUIP and ITEMS, like LOG's, and opens
   on the one last shown; a saved ITEMS tab opens EQUIP on ITEMS. The item bag is still read only while ITEMS shows. The tour's
   EQUIP AND ITEMS card mentions the two buttons, and its LOG step points at the fourth button.
@@ -262,8 +262,8 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     every tab, and the EQUIP and ITEMS pages with their button row, on 216 states; the other 12 are fights and scenes, where the
     bar isn't shown), with no page errors.
   - Not yet seen live.
-- **Disc 2 hints and doors** (Jack, 23 Nov: "Make fixes 1 to 5, 8", from the overnight Disc 2 story test,
-  `Disc 2 story test 2026-11-22\Findings.md` in Jack's Xenogears folder). In that test, with control, Link had a line or "you're
+- **Disc 2 hints and doors** (23 Nov: fixes 1 to 5 and 8 of the overnight Disc 2 story test,
+  `Disc 2 story test 2026-11-22\Findings.md` in the Xenogears folder). In that test, with control, Link had a line or "you're
   here" 74% of the time on Disc 2; these bring it to 97%.
   - Hint 252's rooms are the Living Room (615), then the Gear Hangar (612). The talk in the Living Room after Taura calls is what
     moves the party into the hangar, which the hangar alone couldn't route to, so the Nanoreactor Room had no line.
@@ -287,8 +287,8 @@ prices and card numbers back, and RESET ALL clearing what the app has recorded.
     124; the new "no line" legs are the story's scene moves (Living Room to Gear Hangar, the suite to 672).
   - Still open: Anima Relic 2's entrance (642) has a target but no floor line (Link's floor map has the arrival area as its own
     piece). Not yet seen live.
-- **RESET ALL clears what the app has recorded too** (Jack, 26 Nov: resetting "doesn't seem to actually reset everything"; the journal,
-  the bestiary, LOG > STATS and the rooms seen were still there). It put the switches back only. Now it also clears the journal, the
+- **RESET ALL clears what the app has recorded too** (26 Nov; until then the journal,
+  the bestiary, LOG > STATS and the rooms seen were still there after it). It put the switches back only. Now it also clears the journal, the
   bestiary, the stats, the rooms and floors seen on the map, the disc 1 time, the welcome-back time, the hint page and the tab each page was
   left on. Kept: the link (host and port), THE END's signed runs, and the tour as done. Its card is called RESET ALL (it said RESET
   SETTINGS) and says what goes and what stays. Nothing is written once RESET is tapped, until the page has reloaded: the stats are saved
@@ -320,8 +320,8 @@ The save-state page (the first entry) is Xenogears Dual's only.
   in all four hosts when it was made (see each entry below). Dual's page tests pass on b1f6e47 (Dual ffa4851).
 
 - **Xenogears Dual only: SETTINGS > SAVE STATES is its own page of four cards** (30 Nov, the save-state guide every Dual now
-  follows, `Dual Playbook\12-save-states.md`; Jack's rules: "Have it cap at 4, with tap to confirm or overwrite. Each save state
-  should have a picture with it."). SETTINGS keeps a SAVE STATES row, a SAVE / LOAD button and the newest save, and the page has
+  follows, `Dual Playbook\12-save-states.md`: four slots at the most, a second tap before one is written over or loaded, and a
+  picture on each). SETTINGS keeps a SAVE STATES row, a SAVE / LOAD button and the newest save, and the page has
   SLOT 1 to 4 in a 2x2 grid, each with:
   - the picture, whole, in its own shape (4:3, or 16:9 when it was saved with Widescreen on), or a dim EMPTY frame, or the
     logo, dimmed, when a used slot has no picture;
@@ -340,20 +340,18 @@ The save-state page (the first entry) is Xenogears Dual's only.
   hidden. The row now stays at the top while a page scrolls (with its line under it), and a page opens at its top (STORY still goes to
   NOW). Unscrolled, LOG's four pages are pixel for pixel as before (6 states, 24 screens); STORY's checks, 93 now, pass. Not yet seen live.
 
-- **The step-96 desert fight isn't called Grahf** (Jack, 29 Nov, from his Pocket Duo's slots 2 and 3 on Dual 0.46: "Save state 2 shows
-  a fight with Id and Ramsus, but its lists as Grahf. Save state 3 is later in the fight with same issue"). The fight after Fei's
+- **The step-96 desert fight isn't called Grahf** (29 Nov; seen in two save states of it from a Pocket Duo with Dual 0.46: Ramsus
+  against the red Gear, listed as Grahf). The fight after Fei's
   rampage in the Aveh desert (room 192's battle, on to room 287; Bart in the party, Fei not) uses the Rankar bank's 99999-HP record,
   and a rule from the first version renamed that to Grahf, with Grahf's tip, picture and a bestiary card. The red Gear is Id, and the
   rooms around the fight (187, 190, 192) have no Grahf in them. It is now named Id, so before story step 145 it shows as Enemy 1 with
   no tip or card, as in the Fatima Castle flashback. A Grahf card with 99999 HP (from this fight) is dropped when the bestiary loads;
   a real Grahf card (6,666 HP) is kept. The party panel still shows Bart and the Brigandier, which is what the game's battle RAM holds
-  there. Checked headless on Jack's two states (11 checks; the old page fails 7 of them), and `link_compare.py` 90cd536 against
+  there. Checked headless on those two states (11 checks; the old page fails 7 of them), and `link_compare.py` 90cd536 against
   7d3ffeb: all 228 saved states the same in the four hosts, no page errors. Not yet seen live.
 
-- **LOG > RECAP, a recap of each chapter** (built as STORY; renamed the same day, Jack: "Rename STORY to RECAP". The notes below
-  say STORY where they were written before that. Jack, 29 Nov: "a story recap tab in LOG. It can be called Story. It lists the chapters,
-  with indication of current chapter. It only reveals things when chapter is over or if story flag is set ... Chapters not played yet
-  appear as ????? and cannot be tapped. tapping the name in the lsit will pop up a short summary of the chapter"). Not yet seen live.
+- **LOG > RECAP, a recap of each chapter** (built as STORY and renamed the same day; the notes below say STORY where they were written
+  before that). The story so far, a page that gives nothing away that is still to come. Not yet seen live.
   - A fourth LOG page between PROGRESS and BESTIARY: all 68 chapters (the save titles in `chapters.js`) under DISC 1 and DISC 2. The
     chapters reached are named, the one the story is in is yellow with NOW, and the list scrolls to it; the rest are ????? and can't be
     tapped. It goes by the game's story step now, so loading an older save hides the later chapters again.
@@ -362,8 +360,8 @@ The save-state page (the first entry) is Xenogears Dual's only.
     chapter has just begun."
   - The recaps were written from the game's own lines: the room scripts' dialogue around each story step (Weltall's dumps), with the
     hints' notes, chapter by chapter, using only what the player has seen by then and names only once the game has shown them.
-  - Jack edited the recaps the same day (53 chapters changed: shorter, clearer, some names and events added); LINK fixed spelling and
-    punctuation only (22 spots) and imported them.
+  - The recaps were gone over by hand the same day (53 chapters changed: shorter, clearer, some names and events added). After that only
+    spelling and punctuation were fixed (22 spots), and they were imported.
   - To edit the recaps as text: `tools/story/story_text.py export <file>` and `import <file>` (it checks the steps, the order and the
     letters, and `--dry` shows the changes first).
   - Checked headless (88 checks): the tab at story steps 0 to 353 and 400 (counts of ?????, no later chapter named, NOW, the scroll,
@@ -371,11 +369,11 @@ The save-state page (the first entry) is Xenogears Dual's only.
     1280x720. `link_compare.py` style, 1097f69 against this, all 228 saved states in the four hosts: LOG's new STORY label is the only
     difference (864 state/host pairs; the other 48 are fights and cutscenes, where LOG isn't drawn), no page errors.
 
-- **LOG > STATS: QUICKEST WIN and LONGEST FIGHT in game time** (Jack, 28 Nov, a photo from the Pocket Duo: LONGEST FIGHT 377:44, read as
+- **LOG > STATS: QUICKEST WIN and LONGEST FIGHT in game time** (28 Nov; a Pocket Duo showed LONGEST FIGHT 377:44, read as
   377 hours; it was minutes and seconds, about 6 h 18 m, still impossible). The times were real time from a fight's start to its end, so a
   handheld put to sleep in the middle of a fight counted the hours it slept, and fast-forward made fights look shorter than they were.
   - They are now the game's own play time (0x80059488, 60 a second), which counts in battle as in rooms (checked on Xenogears Dual's
-    headless core: +600 for 600 frames in Jack's Weltall fight state, idle and with buttons) and stops whenever the emulator stops.
+    headless core: +600 for 600 frames in a state of a Weltall fight, idle and with buttons) and stops whenever the emulator stops.
   - A fight with a save or state loaded in it, or one loaded straight into, is counted but not timed.
   - The old two numbers (real time) are dropped when the stats load: the rows show "-" until the next fight Link sees from its start.
     The other counts are kept. An hour or more shows as hours (1:02:03).
@@ -384,7 +382,7 @@ The save-state page (the first entry) is Xenogears Dual's only.
     win, the page). `link_compare.py`, 2508404 against this: all 228 saved states the same in the four hosts, no page errors. Dual's
     `link_stats_test.py` passes but for two checks that go into and out of its fight by loading another save's RAM, a play time jump,
     which no longer counts as a fight seen from its start. Not yet seen live.
-- **Id isn't named before the game names him** (Jack, 28 Nov: "in the flash back it shows Id, which would be a spoiler"). After the
+- **Id isn't named before the game names him** (28 Nov). After the
   Ramsus fight in Fatima Castle (story step 73), Fei's flashback plays as two scene battles (rooms 161 and 160). In the first, the
   battle screen listed the red Gear as "Id", with the tip for the later Id boss fight (whose story range began at 0) and its rewards,
   and the bestiary kept an Id card. The game first says the name at step 145 (Citan, "He is... Id.", in room 290's scene that sets
@@ -399,7 +397,7 @@ The save-state page (the first entry) is Xenogears Dual's only.
 
 ## 2.0.0.28 (9 Dec 2026)
 
-Brings Link's own apps up to Xenogears Dual 0.53's page (Link 4b1eb14; Jack: "Update LINK as well"). New in Link's own apps:
+Brings Link's own apps up to Xenogears Dual 0.53's page (Link 4b1eb14). New in Link's own apps:
 - every enemy that is fought has a battle picture, and the Gear pictures have their whole textures;
 - SETTINGS > SIZE as NORMAL / LARGER / LARGEST, and small targets that take a tap just beside them;
 - the app tour's 13 cards, and the wording passes on the app's text, the story hints and the recaps;
@@ -410,8 +408,7 @@ Brings Link's own apps up to Xenogears Dual 0.53's page (Link 4b1eb14; Jack: "Up
 
 The slide-out arrow's tap area (below) is Xenogears Dual's only.
 
-**A new signing key** (Jack, 9 Dec: "Make a new signing key and store it like DUAL's so i don't ahve to enter it in the terminal
-every time"). 2.0.0.28 is signed with Link's second key, whose password the build reads from a file, so a build no longer waits for
+**A new signing key** (9 Dec). 2.0.0.28 is signed with Link's second key, whose password the build reads from a file, so a build no longer waits for
 it to be typed. Android won't install 2.0.0.28 over 2.0.0.27 or older (those have the first key): uninstall the old Link first, which
 clears what Link saved on that phone (bestiary, journal, stats, signed runs, settings).
 
@@ -426,9 +423,8 @@ clears what Link saved on that phone (bestiary, journal, stats, signed runs, set
   last being `link_compare.py` a583cd6 against 4b1eb14: all 228 saved states the same, no page errors. Dual's page tests pass on
   4b1eb14 (Xenogears Dual 0.53).
 
-From Xenogears Dual's touch report (`Touch point evaluation 2026-12-04\README.md`, 4 Dec), Jack picked items "1, 3,7, 6. Also change
-scaling to be like Shante and the others: Normal, Larger, Largest etc". Items 3 and 7 and the scaling are on this page; 1 and 6 are
-Dual's own.
+From Xenogears Dual's touch report (`Touch point evaluation 2026-12-04\README.md`, 4 Dec): its items 3 and 7, and the page's size as
+three named steps, as the other Dual and Link apps have it. Items 1 and 6 are Dual's own.
 
 - **SETTINGS > SIZE is NORMAL, LARGER, LARGEST** (it was 70 to 120%).
   - Why it changed: the page draws in whole screen pixels per Link pixel, so a percentage often did nothing. On the Pocket Duo's Link
@@ -476,8 +472,7 @@ Dual's own.
     names (tb, tr) taken out of the new side and the SIZE row out of both, nothing differs, and there are no page errors. One map
     picture (R536 in Dual's host) differed once and not in three runs on its own.
   - Not yet seen on a device.
-- **The app tour covers every part, and where to tap** (Jack, 4 Dec: "Let's go over the app tour again, making sure it covers all
-  features and where to tap, etc. Then do a pass on the generated text looking for awkward english or confusing statments").
+- **The app tour covers every part, and where to tap** (4 Dec). Its texts were gone over too, for awkward or unclear wording.
   - 13 cards, up from 10.
   - New cards: MAP BUTTONS (treasure, missables, enemies, shops and Memory Cubes, LV for floors), HINT PAGES (the arrows on the map)
     and IN BATTLE (tap an enemy for its card, a fighter for their deathblows).
@@ -495,7 +490,7 @@ Dual's own.
   - A card sits clear of what it frames where the screen allows. On the Pocket Duo the map's side buttons ran under the card.
   - Checked headless on the Thor's and Pocket Duo's Link screens, Dual's panel and Link's Android app, every card: inside the screen,
     framed when its part shows, not over the framed part, every letter in the game's font, DONE ends it.
-- **Wording** (the same request): the app's own text, not the story hints or RECAP's recaps (Jack's edits), read for awkward English
+- **Wording** (the same day): the app's own text, not the story hints or RECAP's recaps (edited by hand), read for awkward English
   and confusing statements.
   - The start screen (Link's own apps):
     - "A utility that hooks with the emulator to display useful information." is now "It reads the game from the emulator and shows
@@ -521,8 +516,8 @@ Dual's own.
     - and three more like these.
   - `link_compare.py`, e972b17 against this, all 228 states in the four hosts: one state differs (ram_gd, a fight where a character has
     no deathblows yet: the empty list's new text), no page errors. The tour, SIZE and save-state tests and STORY's 93 checks pass.
-- **Story hints and recaps, wording** (Jack, 4 Dec, asked whether to check them too: "Yes, check them"). There are 46 hint pages in 29
-  hints and 26 recap sentences, each listed before and after in `Hint and recap wording 2026-12-04.md` in Jack's Xenogears folder. Only
+- **Story hints and recaps, wording** (4 Dec). There are 46 hint pages in 29
+  hints and 26 recap sentences, each listed before and after in `Hint and recap wording 2026-12-04.md` in the Xenogears folder. Only
   the wording changed: no story facts, steps, rooms, green spots or the order of a hint's pages.
   - **Seven hints showed a gap where they had a semicolon:** the game font has no ";", so "in the desert; head northwest" read "in the
     desert  head northwest". They now use ":" or ", and". `glyph_scan`: every letter of the hints, recaps, chapter names and the
@@ -533,9 +528,8 @@ Dual's own.
     dangling phrase is fixed ("On his way down the Mountain Path, a Gear battle..."), and capitals made consistent (Gear, red Gear,
     gate generators). They went in through `tools/story/story_text.py import`, which checks steps, order, letters and length.
   - The Story Hint Editor is rebuilt; only its hint text line changed. STORY's 93 checks pass.
-- **A fight lists only the enemies that are in it** (Jack, 6 Dec, in the Xenogears Dual chat: "Acid frogs show way too many since they
-  can call for help, and Lucre bug shows its alt form even if it's not active yet"). Found by the Xenogears Dual session on his Pocket
-  Duo save states from the Kislev sewers.
+- **A fight lists only the enemies that are in it** (6 Dec). It listed Acid Frogs still waiting to be called in, and the Lucre Bug's
+  other form. Found in save states from the Kislev sewers.
   - The page now reads the game's own "waiting" byte for each enemy slot (`0x800C3EB4 + slot x 0x1C + 3`, from the exmachina decomp).
     The game sets it from the fight's line-up and clears it when an enemy is called in or changes form, and only enemies with it clear
     are drawn, targeted or given turns.
@@ -548,8 +542,8 @@ Dual's own.
     Aerod waiting, Fis-6 with the four Mechanics waiting and after they come in, the Gigafoot, the Shakhan Guards at Shevat (Margie
     in an enemy slot) and Weltall against the Avalanche and two White Knights.
   - Not yet seen live.
-- **Nine small fixes found by the every-feature clips** (Jack, 6 Dec: "Fix them all", the page issues the Xenogears sizzle session
-  found while filming each feature on Dual's emulator).
+- **Nine small fixes found by the every-feature clips** (6 Dec): faults of the page that showed while each feature was filmed on Dual's
+  emulator.
   - **Welcome-back card:** the NEXT line was cut at 44 letters in a card about 34 wide, so "repair Gears." fell off. It wraps onto
     as many lines as it needs now.
   - **STORY HINT card:** the side column lost words the same way ("Go to the green" without "spot."). Its lines wrap now, and the room
@@ -571,24 +565,21 @@ Dual's own.
     cutscene. When a pickup in the room has just been counted as taken, that lock is ignored.
   - Checked on Dual's emulator by filming the same clips again with the new page, and headless over the 228 test states.
   - Not yet seen live.
-- **The Pocket Duo's lower screen: no GEAR on the top bar, and party pick cards that fit** (Jack, 8 Dec, in the Xenogears Dual
-  chat: "We can remove the GEAR from the title, as it doesn't add much and causes clipping issues. Also on party selection screen
-  when swapping, its all jumbled together, especially when gears are listed there"). Measured by the Xenogears Dual session.
+- **The Pocket Duo's lower screen: no GEAR on the top bar, and party pick cards that fit** (8 Dec). Measured with Xenogears Dual.
   - **The top bar no longer says GEAR** after the chapter while someone rides a Gear. On the Duo's lower screen (320 Link px wide)
     it pushed the settings icon off the bar for about half the chapter names once gold had 6 digits. MAP's ENEMIES list still says
     IN GEARS, and the encounter bar is still striped.
     - Still over at 1,000,000 G or more: 31 of the 68 chapter names push the icon 1 to 9 px. Dropping the " G" from 7-digit gold
-      would have fixed it; Jack: "Leave the G".
+      would have fixed it, but the G stays.
   - **Party pick cards under 400 Link px wide** (the Duo's lower screen; a phone held upright) have a smaller portrait and five
     short rows: name and level, HP, AT and DF, the Gear's name, the Gear's HP now and max. Before, each row needed up to 17
     letters in a column with room for 11, so every row ran into the next. There is no deathblow count on these cards; tapping one
     still lists the deathblows. The Thor's lower screen (413) keeps the wide cards.
-  - Checked headless on Jack's Merkava state (all eleven on offer) at 320, 360, 413 and 480 wide: no card has text cut, with or
+  - Checked headless on a save state from the Merkava (all eleven on offer) at 320, 360, 413 and 480 wide: no card has text cut, with or
     without a Gear, and there are no page errors.
   - Not yet seen live.
-- **Every enemy that is fought has a picture, and Gear pictures are whole** (Jack, 9 Dec, in the Xenogears Dual chat: "A lot of
-  later game enemies are missing their battle sprite in the link screen. Like the elementals"; he picked "Fix on PC now", then
-  for the last five "Work on that"). Found by the Xenogears Dual session, which read every room's line-ups on Disc 1: 12
+- **Every enemy that is fought has a picture, and Gear pictures are whole** (9 Dec). Many enemies late in the game had none on the
+  battle screen, the Elements among them. Every room's line-ups on Disc 1 were read for it: 12
   records that are fought had no picture or a broken one.
   - First seven, in `enemies.js` (the pictures are in the built `spr/`):
     - the Elements' Tolone and Seraphita, and Grahf's second record: their picture is another record's, which the picture
@@ -630,12 +621,11 @@ Dual's own.
 
 ## 2.0.0.29 (17 Dec 2026)
 
-Jack, 17 Dec: "Build the newest DUAL, LINK, and 3DS and then push a release with all". Link's page as of 390fde0, the same page as
+In one release with Xenogears Dual 0.59 and the 3DS build. Link's page as of 390fde0, the same page as
 Xenogears Dual 0.59's. Signed with the second key, as 2.0.0.28 was: it installs over 2.0.0.28, but 2.0.0.27 or older must be
 uninstalled first (see 2.0.0.28). Each change below was checked headless when it was made; none has been seen live yet.
 
-- **SHOP ADVISOR** (Jack, 16 Dec, in Xenogears Dual's chat: "Chu-Chu appears on the GEAR shop recommendations even though she can't
-  equip gear. Audit the system and check for other bugs there as well"; then "Yes, add it" to ether armour):
+- **SHOP ADVISOR** (16 Dec), after an audit of everything it advises:
   - Chu-Chu's Gear has no engine, so nearly every engine and armour counted as a gain for her (80 of the 198 Gear shop rows with
     her in the party). A Gear with no engine is now left out, and those gains go to the party's other Gears.
   - Engines were compared by fuel under the label OUT, so V80-2000, Z90-1500 and OMEGA100 got no tip. They're compared by output
@@ -644,18 +634,17 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
     pop-up shows ETH ARMOR.
   - On a 4:3 screen (the Pocket Duo's) 28 rows in Gear shops 12-19 ran the price off the right edge. The Gear's name in the gain now
     drops letters instead ("Weltal").
-- **THE END's DEATHBLOW tile** counts only real deathblows: a finished game reads 76/76, not 76/83 (Jack, 14 Dec: "Says I didn't get
-  all the deathblows but im pretty sure I did").
+- **THE END's DEATHBLOW tile** counts only real deathblows: a finished game reads 76/76, not 76/83.
 - **Story hints after the last step:** three new hints for the Deus lift room (706): the switch and the east light, the north light,
   then the way down to the gate. They're written from the room scripts and marked "?" (not yet checked in the game).
-- **Boss tips** (from Jack's Pocket Duo save states of 12 and 13 Dec):
+- **Boss tips** (found in save states from a Pocket Duo, 12 and 13 Dec):
   - the fourth of the Elements on foot had no tip (the game spells her Kelvina), Dominia on foot showed her Gear tip, and the G
     Elements had none;
   - the Solaris Guard and Littlefoot tips show only in the Shevat generator battles (steps 182-186), not against the four Solaris
     Guards in Solaris.
 - **The encounter bar stays still** in the 24 rooms whose script re-rolls the battle timer every frame (Relic 2's Waterway Corridor
   among them). It pulsed there; it now shows the steady full grey bar.
-- Build only: Jack's clean-up of `android/build.sh`, `windows/build.sh` and `docs/SETUP.md` (15 Dec). Claude's notes are kept out of
+- Build only: a clean-up of `android/build.sh`, `windows/build.sh` and `docs/SETUP.md` (15 Dec). Claude's notes are kept out of
   git from 16 Dec.
 - Built from a clean copy of 39286e0 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
   Dual, the same as 2.0.0.28's: 1756 page files. Changed since 2.0.0.28: `index.html`, `hints.js`, `hsplit.js` and `stats.js`.
@@ -666,7 +655,7 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
 
 ## After 2.0.0.29 (not built yet)
 
-- **THE END: tap to sign** (Jack, 19 Dec: "Add the new END CARD signing standard", the Dual apps' shared one).
+- **THE END: tap to sign** (19 Dec), the standard all the Dual apps share.
   - The card's signature box is a button now: TAP TO SIGN. A tap on it, a stroke begun on it, or SIGN opens a signing field over the
     whole screen, with CLEAR, BACK and SAVE under it. In Xenogears Dual's slide-in panel it covers the game too.
   - SAVE keeps the run and brings the card back with the signature fitted into the box. SIGN AGAIN replaces that run instead of adding
@@ -684,8 +673,8 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   a small box at the right edge with the time, the date and the signature, so the credits stay in view. A tap brings the card back, and
   shutting the panel closes it. If a card is closed while the ending still plays, opening the panel again brings it back. A second
   screen and Link's own apps keep the full card.
-- **Story hint review** (Dec 24-25, a cloud session; Jack: "It has the changes Claude code cloud made after reviewing the hint system.
-  Implement"):
+- **Story hint review** (Dec 24-25):
+
   - 72 of the 148 hints have new wording, and 66 go to different rooms or in a different order, so each page names the place that comes
     next. A stricter check had found 92 pages with no way to them; none are left.
   - Doors: 97 ways out added, 24 markers moved, 18 false doors dropped, story tests for 17 more doors. 83 ways out, nearly all

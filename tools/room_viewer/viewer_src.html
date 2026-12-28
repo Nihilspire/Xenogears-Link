@@ -672,7 +672,7 @@ function readHash(){var m=/room(\d+)/.exec(location.hash),n=/step(\d+)/.exec(loc
 $('stepRange').oninput=function(){setStep(+this.value)};$('stepIn').onchange=function(){setStep(+this.value)};
 $('stepChips').onclick=function(e){var s=e.target.getAttribute('data-s');if(s!=null)setStep(+s)};
 $('nextBox').onclick=function(e){var t=e.target.closest('[data-r]');if(t)hintRoom(+t.dataset.r)};
-/* hint navigator (Jack, 21 Oct): step from hint to hint; each jump sets the story step just before it and opens the hint's room,
+/* hint navigator (21 Oct): step from hint to hint; each jump sets the story step just before it and opens the hint's room,
    with the camera on its green spot. The room chips under it open that room (or the world map). */
 function hintRoomPick(P){if(cur.f!=null&&P.some(function(q){return q[0]===cur.f}))return cur.f;
  for(var i=0;i<P.length;i++)if(P[i][0]>=0&&P[i][1].length)return P[i][0];for(var j=0;j<P.length;j++)if(P[j][0]>=0)return P[j][0];return P.length?-1:null}
@@ -972,7 +972,7 @@ $('cmpList').onclick=function(e){var t=e.target.closest('[data-r],[data-c]');if(
 var HED={},HORIG={};try{HED=JSON.parse(store('xgv.hintEdits')||'{}')||{}}catch(e){HED={}}
 function hOrig(k){if(!HORIG[k])HORIG[k]={note:XD.HNOTE[k],rooms:XD.HROOMS[k],hints:XD.HINTS[k]};return HORIG[k]}
 function hApply(k){hOrig(k);var e=HED[k];if(e){XD.HNOTE[k]=e.note;XD.HROOMS[k]=e.path;XD.HINTS[k]=e.path.map(function(q){return q[0]})}else{var o=HORIG[k];if(o.note===undefined)delete XD.HNOTE[k];else XD.HNOTE[k]=o.note;if(o.rooms===undefined){delete XD.HROOMS[k];delete XD.HINTS[k]}else{XD.HROOMS[k]=o.rooms;XD.HINTS[k]=o.hints}}hKeys()}
-/* edits already in the shipped data (after Jack's files are imported) are dropped here, so only real differences stay as edits */
+/* edits already in the shipped data (after files of edits are imported) are dropped here, so only real differences stay as edits */
 (function(){var J=JSON.stringify,n=0;
  Object.keys(HED).forEach(function(k){var e=HED[k];if(e&&J(e.note||'')===J(XD.HNOTE[k]||'?')&&J(e.path)===J(XD.HROOMS[k]||[])){delete HED[k];n++}});
  Object.keys(EXED).forEach(function(f){if(J(EXED[f])===J(XD.EXITS[f]||[])){delete EXED[f];n++}});
@@ -1080,7 +1080,7 @@ document.addEventListener('keydown',function(e){if(!HC.on)return;var t=e.target&
 var RQ={spots:['Hint spots the spot check flagged',(XD.SPOTCHK||[]).map(function(r,i){return [r[2],'spot',r[0],r[3],r[4],i,r[5]]}).filter(function(q){return q[0]>=0&&(q[6]==='FAR'||q[6]==='CHECK')}).sort(function(a,b){return (a[6]==='FAR'?0:1)-(b[6]==='FAR'?0:1)||a[2]-b[2]})],
  doors:['Doors on one side only (suggested)',(XD.MISSDOOR||[]).map(function(q){return [q[0],'door',q[1],q[2],q[3]]})],
  look:['Worth a look (1.99.0.3 review)',XD.REVIEW.look],far:['Several levels, far from the arrival spot',XD.REVIEW.far],noY:['Ways out with no height',XD.REVIEW.noY],noYm:['Treasure, saves, shops with no height',XD.REVIEW.noYm]},rqK='spots',rqI=-1,RQOK={};
-/* route gaps (Jack, 25 Oct): where the app's green guide line stops. The app finds the next room's door with routeHop (fewest doors,
+/* route gaps (25 Oct): where the app's green guide line stops. The app finds the next room's door with routeHop (fewest doors,
    over exits.js) and ends the line on a door's place, so a way out with no place, or two hint rooms no door joins, leaves no line.
    The lists come from the shipped exits (so an entry stays put once fixed); whether it's fixed is worked out from the doors as
    edited here. Same rules as Xenogears Dual's tests/scripts/route_audit.py. */
@@ -1155,7 +1155,7 @@ $('rqGapAdd').onclick=function(){var q=RQ[rqK][1][rqI];if(!q||q[1]!=='gap'||cur.
 rqFill();
 window.__RVQ=function(){return {RQ:RQ,rqGo:rqGo,rqShow:rqShow,exSet:exSet,exitsOf:exitsOf,EXED:EXED,ARR:XD.ARR,state:state,f:cur&&cur.f,exSel:exSel,disc:!!D}};   /* for test_route_lists.py */
 $('dropSave').onclick=function(){state.saveVars=null;state.vars={};state.party=[0];$('saveNote').textContent='Without a save, every flag starts off and only the story step changes who is here.';rerun();buildMarks()};
-/* ---------- undo / redo (Jack, 21 Oct) ----------
+/* ---------- undo / redo (21 Oct) ----------
    Every edit (ways out, treasure, saves and shops, hint notes, rooms and spots) is saved in this browser as it is made; each save
    also keeps the state before it, so Ctrl+Z steps back and Ctrl+Shift+Z (or Ctrl+Y) forward again, up to 200 changes. Typing in a
    hint note counts as one change until you stop for a moment. */
@@ -1177,7 +1177,7 @@ $('bUndo').onclick=uUndo;$('bRedo').onclick=uRedo;
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey)return;var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
  var k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){uUndo();e.preventDefault()}else if((k==='z'&&e.shiftKey)||k==='y'){uRedo();e.preventDefault()}});
 
-/* ---------- door pairs (Jack, 21 Oct) ----------
+/* ---------- door pairs (21 Oct) ----------
    A way out from room f to room d should have a way back from d to f, standing near where the game puts you when you come into d
    from f (the arrival spots), and this door should stand near where you land in f coming back. Half of all doors are within 66 units of
    their arrival spot and 95% within about 360, so more than 400 is called far. */
@@ -1202,7 +1202,7 @@ function pairBox(){var box=$('exPair');if(!state.edit||exSel<0||cur.f==null){box
  $('pairGo').onclick=function(){if(p.bi>=0){var b=exitsOf(p.d)[p.bi];rqWant=[p.d,p.bi,cur.f,b[0]==null?0:b[0],b[1]==null?0:b[1]]}goTo(p.d)};
  if($('pairAdd'))$('pairAdd').onclick=function(){var f=cur.f,A=exEditable(p.d);A.push([p.arrThere[0],p.arrThere[1],f]);exSave();rqWant=[p.d,A.length-1,f,p.arrThere[0],p.arrThere[1]];goTo(p.d)}}
 
-/* ---------- hint route (Jack, 21 Oct) ----------
+/* ---------- hint route (21 Oct) ----------
    The way through doors between one page of the hint and the next, and from where the hint before it ended. The world map counts as a
    room: a way out marked -1 leads onto it, and its places lead into their rooms. A leg with no way through doors is shown in orange. */
 var WROOMS=null;function worldRooms(){if(!WROOMS){var s={};['a','b'].forEach(function(k){(XD.WPLACES[k]||[]).forEach(function(p){if(p[2]>0)s[p[2]]=1})});WROOMS=Object.keys(s).map(Number)}return WROOMS}
@@ -1220,7 +1220,7 @@ function routeHtml(k,rooms){var L=hintLegs(k,rooms);if(!L.length)return '';var h
   else h+=l.w.map(function(f,i){return '<span class="chip'+(i&&i<l.w.length-1?' via':'')+(f===cur.f?' cur':'')+'" data-r="'+f+'">'+esc(rName(f))+'</span>'}).join('<span class="arr">›</span>');
   h+='</div>'});return h+'</div>'}
 
-/* ---------- area map (Jack, 21 Oct) ----------
+/* ---------- area map (21 Oct) ----------
    Every room of an area as a box, laid out by where its doors stand (a door on a room's north side puts the next room to the north),
    joined by its ways out. Rooms of other areas it leads to are small grey boxes. A door with no way back is a dashed orange arrow;
    a room with no way in or out has a red edge; the hint's way through doors is drawn in green. Click a box to open that room. */
@@ -1270,7 +1270,7 @@ function amDraw(){var G=amBuild(AM.area),S=190,W=160,H=54,minx=1e9,miny=1e9,maxx
  $('amNote').innerHTML=[one?'<span class="warn">'+one+' door'+(one===1?'':'s')+' with no way back</span>':'',lone?'<span class="bad">'+lone+' room'+(lone===1?'':'s')+' with no way in or out</span>':'',nx&&Object.keys(route).length?'<span class="hintc">hint '+nx.k+' way</span>':''].filter(Boolean).join(' · ')}
 function amOpen(on){AM.on=on;$('amap').hidden=!on;$('bArea').classList.toggle('on',on);if(on){AM.area=areaOf(cur.f)||AM.area;amDraw()}}
 $('bArea').onclick=function(){amOpen(!AM.on)};$('amClose').onclick=function(){amOpen(false)};
-/* zoom and pan (Jack, 21 Oct): scroll wheel or pinch to zoom at the pointer, drag to move, + / - / 0 keys and the buttons */
+/* zoom and pan (21 Oct): scroll wheel or pinch to zoom at the pointer, drag to move, + / - / 0 keys and the buttons */
 function amVB(){var v=AM.vb;$('amSvg').setAttribute('viewBox',v.map(function(x){return x.toFixed(1)}).join(' '))}
 function amPt(cx,cy){var r=$('amSvg').getBoundingClientRect(),v=AM.vb,k=Math.max(v[2]/r.width,v[3]/r.height),ox=v[0]+(v[2]-r.width*k)/2,oy=v[1]+(v[3]-r.height*k)/2;return {x:ox+(cx-r.left)*k,y:oy+(cy-r.top)*k,k:k}}
 function amZoom(f,cx,cy){var r=$('amSvg').getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}var p=amPt(cx,cy),v=AM.vb,b=AM.base,w=v[2]*f,h=v[3]*f;

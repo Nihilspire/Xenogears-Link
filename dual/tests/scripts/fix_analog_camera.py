@@ -1,4 +1,4 @@
-"""Fixes the right-stick camera bug (lw -> lhu on the 16-bit camera mode at 0x800AF934) in Jack's analog controls
+"""Fixes the right-stick camera bug (lw -> lhu on the 16-bit camera mode at 0x800AF934) in the analog controls
 outside the app: the RetroArch .cht and the two Disc 1 xdelta patches (see docs/NOTES-analog-and-memcard.md).
 
   python3 fix_analog_camera.py DISC1.chd RETROARCH_DIR OUT_DIR

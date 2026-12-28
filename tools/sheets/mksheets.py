@@ -1,5 +1,5 @@
 """Hint sheet and room list for playtesting (20 Oct 2026). Data: /tmp/claude-0/appdata.json (the app's own tables, exported by node).
-Hint sheet: Jack's last sheet (1.99.0.22) rewritten from hints.js, keeping his Checked and notes columns. Room list: one row per room."""
+Hint sheet: the last one gone over by hand (1.99.0.22) rewritten from hints.js, with its Checked and notes columns kept. Room list: one row per room."""
 import json,sys,copy
 from openpyxl import load_workbook,Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side

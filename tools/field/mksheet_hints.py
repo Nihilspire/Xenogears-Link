@@ -20,7 +20,7 @@ def rooms_for(k):   # same list the app's hint pop-up uses (showHint)
         if out and out[-1][0]==f: out[-1]=(f,out[-1][1]+[q for q in sp if q not in out[-1][1]])
         else: out.append((f,list(sp)))
     return out
-old=load_workbook('/root/.claude/uploads/8e6fc456-c737-554d-97c2-7a103c217ffc/93cea726-Xenogears_story_hints_1.74.xlsx').active   # Jack's edited copy
+old=load_workbook('/root/.claude/uploads/8e6fc456-c737-554d-97c2-7a103c217ffc/93cea726-Xenogears_story_hints_1.74.xlsx').active   # the copy edited by hand
 OLD={r[0]:r for r in old.iter_rows(min_row=4,values_only=True) if r[0] is not None}
 PROP={p['step']:p for g in 'ABCD' for p in json.load(open('/tmp/claude-0/sp/prop_%s.json'%g))}
 steps=sorted(set(map(int,HI))|set(map(int,N)))

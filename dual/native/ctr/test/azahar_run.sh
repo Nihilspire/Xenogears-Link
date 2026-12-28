@@ -2,7 +2,7 @@
 # azahar_run.sh APP.3dsx OUTDIR "STEPS": boots the build in Azahar (AppImage unpacked in /home/claude/work/azahar) headless under
 # Xvfb with Mesa's software OpenGL, as a New 3DS, with its own config and SD card in $AZHOME so other projects' settings stay as they
 # are. STEPS: "w:SECONDS" wait, "s:NAME" save OUTDIR/NAME.png of the window. Input can't be driven headless: see build_test.sh.
-# The discs: work/host/xg/disc1.chd and disc2.chd (links to Jack's CHDs), linked onto the SD card. Screens show the game: keep OUTDIR
+# The discs: work/host/xg/disc1.chd and disc2.chd (links to your own CHDs), linked onto the SD card. Screens show the game: keep OUTDIR
 # outside the repo.
 R=$(cd "$(dirname "$0")/../../.." && pwd)
 APP=$(readlink -f "$1"); OUT=$2; STEPS=$3

@@ -72,7 +72,7 @@ for v in sorted(sets):
             if pos and [int(pos[0]),int(pos[1])] not in L: L.append([int(pos[0]),int(pos[1])])
     spots={g:L for g,L in spots.items() if g!=base or L}
     if spots: PRE[v]=[[g,L] for g,L in list(spots.items())[:2]]; rooms.update(spots)
-# HPATH = step -> [[room, [[x, z]...]], ...]: the rooms Jack listed for a step in the hints sheet (fld/hint_rooms.json), in the order
+# HPATH = step -> [[room, [[x, z]...]], ...]: the rooms listed by hand for a step in the hints sheet (fld/hint_rooms.json), in the order
 # to visit them; spots where the script gives one (the step's own set, or a place from HPRE). It replaces HPRE for that step.
 HR=json.load(open('/home/claude/xg/fld/hint_rooms.json'))
 PATH={}
