@@ -35,11 +35,12 @@ var S={k:null,pg:0,view:null,from:null,party:{},tool:'spot',step:0,sw:{},rot:{},
    passes (the app counts a test it can't read as open) */
 function testOk(t){var x=t[0]==='s'?S.step:(S.sw[t[0]]!=null?S.sw[t[0]]:null),n=t[2];if(x==null)return null;
  switch(t[1]){case'>':return x>n;case'<':return x<n;case'>=':return x>=n;case'<=':return x<=n;case'==':return x===n;case'!=':return x!==n;case'&':return(x&n)!==0;case'!&':return(x&n)===0}return null}
-function doorOpen(a,b){var c=DOORIF[a+'>'+b];if(!c)return true;return c.some(function(al){return al.every(function(t){return testOk(t)!==false})})}
-function doorState(a,b){var c=DOORIF[a+'>'+b];if(!c)return 'open';var any=false,unk=false;c.forEach(function(al){var r=al.map(testOk);if(r.every(function(v){return v===true}))any=true;else if(r.every(function(v){return v!==false}))unk=true});return any?'open':unk?'depends':'shut'}
+function doorRule(a,b,e){return e&&DOORIF[a+'>'+b+'@'+e[0]+','+e[1]]||DOORIF[a+'>'+b]}   /* e: the door [x, z], as some rules are for one of two doors */
+function doorOpen(a,b,e){var c=doorRule(a,b,e);if(!c)return true;return c.some(function(al){return al.every(function(t){return testOk(t)!==false})})}
+function doorState(a,b,e){var c=doorRule(a,b,e);if(!c)return 'open';var any=false,unk=false;c.forEach(function(al){var r=al.map(testOk);if(r.every(function(v){return v===true}))any=true;else if(r.every(function(v){return v!==false}))unk=true});return any?'open':unk?'depends':'shut'}
 function testText(t){var n=t[2];if(t[0]==='s')return 'story step '+t[1]+' '+n;var v='switch '+hx(t[0]);
  if(t[1]==='&')return v+' bit '+bits(n).join('+')+' on';if(t[1]==='!&')return v+' bit '+bits(n).join('+')+' off';return v+' '+t[1]+' '+n}
-function condText(a,b){var c=DOORIF[a+'>'+b];if(!c)return '';return c.map(function(al){return al.map(testText).join(' and ')}).join(', or ')}
+function condText(a,b,e){var c=doorRule(a,b,e);if(!c)return '';return c.map(function(al){return al.map(testText).join(' and ')}).join(', or ')}
 
 /* ---------- edits ---------- */
 var LSK='xghe.edits.v1',ED={steps:{}};try{ED=JSON.parse(store(LSK)||'null')||{steps:{}}}catch(e){ED={steps:{}}}if(!ED.steps)ED.steps={};
@@ -230,7 +231,7 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CW,CH);DOORS=[];PTS=
     In 3D a door stands on its walk layer when mapfix.js has it, else at its own height when exits.js has one (as in the app) */
  var ds=7*DPR,seen=[];(EXITS[f]||[]).forEach(function(e){if(e[0]==null)return;var sp=null;for(var j=0;j<seen.length;j++)if(Math.abs(seen[j].x-e[0])<40&&Math.abs(seen[j].z-e[1])<40){sp=seen[j];break}if(!sp){sp={x:e[0],z:e[1],y:null,to:[]};seen.push(sp)}if(sp.y==null){var yd=d3?layAt(f,e,e[2]):null;if(yd!=null)yd=M3.yLay(yd,e[0],e[1]);sp.y=yd!=null?yd:e[3]!=null?e[3]:null}if(sp.to.indexOf(e[2])<0)sp.to.push(e[2])});
  g.font=(11*DPR)+'px "IBM Plex Sans",sans-serif';g.textAlign='center';
- seen.forEach(function(d){var q=PJ(d.x,d.z,d.y);if(!q)return;var hot=tgD&&Math.abs(tgD.x-d.x)<40&&Math.abs(tgD.z-d.z)<40,shut=d.to.every(function(t2){return doorState(f,t2)==='shut'});
+ seen.forEach(function(d){var q=PJ(d.x,d.z,d.y);if(!q)return;var hot=tgD&&Math.abs(tgD.x-d.x)<40&&Math.abs(tgD.z-d.z)<40,shut=d.to.every(function(t2){return doorState(f,t2,[d.x,d.z])==='shut'});
   g.globalAlpha=q.up?0.5:1;g.fillStyle='#100808';g.fillRect(q[0]-ds-DPR,q[1]-ds*1.3-DPR,2*ds+2*DPR,2.6*ds+2*DPR);g.fillStyle=hot?'#ffd23c':'#e8d8a8';g.fillRect(q[0]-ds,q[1]-ds*1.3,2*ds,2.6*ds);
   g.fillStyle=shut?'#c8674f':'#8c7352';g.fillRect(q[0]-ds+2*DPR,q[1]-ds*1.3+2*DPR,2*ds-4*DPR,2.6*ds-4*DPR);
   if(S.labels){var lb=d.to.map(function(t2){return t2<0?'World map':roomName(t2)}).join(' / '),tw=g.measureText(lb).width+8*DPR;g.fillStyle='rgba(14,17,22,.85)';g.fillRect(q[0]-tw/2,q[1]-ds*1.3-17*DPR,tw,14*DPR);g.fillStyle=hot?'#ffd23c':'#d9dee6';g.fillText(lb,q[0],q[1]-ds*1.3-6*DPR)}
@@ -310,7 +311,7 @@ function delPicked(){var s=S.sel,k=S.k,f=S.view;if(!s||k==null)return;S.sel=null
  else if(s.t==='way')edit(k,function(c){var W=(c.way[f]||[]).slice();W.splice(s.i,1);if(W.length)c.way[f]=W;else delete c.way[f]})}
 function goThrough(to){if(to==null)return;if(to<0){toast('That way leads out to the world map.');return}var fr=S.view;S.party[to]=arrival(to,fr);enterView(to,true);S.from=fr;S.part=null}
 function closePop(){$('pop').hidden=true}
-function doorPop(d,xy){var el=$('pop'),f=S.view,h='';d.to.forEach(function(t2){var st=doorState(f,t2),cond=condText(f,t2);
+function doorPop(d,xy){var el=$('pop'),f=S.view,h='';d.to.forEach(function(t2){var st=doorState(f,t2,[d.x,d.z]),cond=condText(f,t2,[d.x,d.z]);
   h+='<div class="t">'+esc(t2<0?'Way out to the world map':'Door to '+roomLabel(t2))+'</div>'+(cond?'<div class="note">Open when '+esc(cond)+': <b class="'+(st==='open'?'ok':st==='shut'?'bad':'wr')+'">'+(st==='open'?'open now':st==='shut'?'shut now':'depends on a switch')+'</b></div>':'')+
   (t2>=0?'<div class="row"><button class="sm" data-go="'+t2+'">Go through</button><button class="sm" data-addpg="'+t2+'">Add as the next page</button></div>':'')});
  el.innerHTML=h+'<div class="note" style="margin-top:6px">x '+d.x+', z '+d.z+'</div>';el.hidden=false;var st=$('stage').getBoundingClientRect();
@@ -438,8 +439,8 @@ function sideStory(){var k=S.k,el=$('sStory');if(k==null){el.innerHTML='';return
    if(v.num)h+='<label>value <input type="number" data-num="'+v.v+'" value="'+(known?val:'')+'" style="width:70px"'+(known?'':' disabled')+'></label>';
    bits(v.mask).forEach(function(b){h+='<label title="bit '+b+'"><input type="checkbox" data-bit="'+v.v+','+b+'"'+(known&&(val>>b&1)?' checked':'')+(known?'':' disabled')+'>'+b+'</label>'});
    h+='<span class="note">'+esc(v.why.slice(0,3).join('; ')+(v.why.length>3?' +'+(v.why.length-3):''))+'</span>'+vidxText(v.v)+'</div>'});h+='</div>'}
- if(S.view!=null&&S.view>=0){var dl=(EXITS[S.view]||[]).map(function(e){return e[2]}).filter(function(v,j,a){return DOORIF[S.view+'>'+v]&&a.indexOf(v)===j});
-  if(dl.length){h+='<div class="lab">Doors with conditions in '+esc(roomName(S.view))+'</div><div class="card">';dl.forEach(function(d){var st=doorState(S.view,d);h+='<div class="chk"><span class="i '+(st==='open'?'ok':st==='shut'?'bad':'wr')+'">'+(st==='open'?'&#10003;':st==='shut'?'&#10005;':'?')+'</span><span>To '+esc(roomLabel(d))+': open when '+esc(condText(S.view,d))+'</span></div>'});h+='</div>'}}
+ if(S.view!=null&&S.view>=0){var dl=(EXITS[S.view]||[]).filter(function(e,j,a){return doorRule(S.view,e[2],e)&&(DOORIF[S.view+'>'+e[2]+'@'+e[0]+','+e[1]]||a.findIndex(function(o){return o[2]===e[2]})===j)});
+  if(dl.length){h+='<div class="lab">Doors with conditions in '+esc(roomName(S.view))+'</div><div class="card">';dl.forEach(function(d){var st=doorState(S.view,d[2],d);h+='<div class="chk"><span class="i '+(st==='open'?'ok':st==='shut'?'bad':'wr')+'">'+(st==='open'?'&#10003;':st==='shut'?'&#10005;':'?')+'</span><span>To '+esc(roomLabel(d[2]))+': open when '+esc(condText(S.view,d[2],d))+'</span></div>'});h+='</div>'}}
  el.innerHTML=h;
  el.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){S.from=null;enterView(+b.dataset.view,true)}});
  el.querySelectorAll('[data-usesp]').forEach(function(b){b.onclick=function(){var a=b.dataset.usesp.split(',').map(Number),r=a[0],P=pages(k),pi=-1;for(var j=0;j<P.length;j++)if(P[j][0]===r){pi=j;break}
@@ -454,7 +455,7 @@ function vidxText(v){var e=VIDX[v];if(!e)return '';var s=e.s?Object.keys(e.s):[]
 function switchesFor(k){var M={};function add(v,m,num,why){var e=M[v]||(M[v]={v:+v,mask:0,num:false,why:[]});e.mask|=m||0;if(num)e.num=true;if(e.why.indexOf(why)<0)e.why.push(why)}
  (HSPLIT[k]||[]).forEach(function(r,j){r[0].forEach(function(q){add(q[0],q[1],false,'part '+(j+2))})});
  var rooms={};pages(k).forEach(function(p,i){wayTo(k,i).rooms.forEach(function(r){rooms[r]=1})});if(S.view!=null)rooms[S.view]=1;
- Object.keys(rooms).forEach(function(r){(EXITS[r]||[]).forEach(function(e){var c=DOORIF[r+'>'+e[2]];if(!c)return;c.forEach(function(al){al.forEach(function(t){if(t[0]==='s')return;var bit=t[1]==='&'||t[1]==='!&';add(t[0],bit?t[2]:0,!bit,'door '+roomName(+r)+' to '+roomName(e[2]))})})})});
+ Object.keys(rooms).forEach(function(r){(EXITS[r]||[]).forEach(function(e){var c=doorRule(r,e[2],e);if(!c)return;c.forEach(function(al){al.forEach(function(t){if(t[0]==='s')return;var bit=t[1]==='&'||t[1]==='!&';add(t[0],bit?t[2]:0,!bit,'door '+roomName(+r)+' to '+roomName(e[2]))})})})});
  return Object.keys(M).map(function(v){return M[v]}).sort(function(a,b){return a.v-b.v})}
 function sideChecks(){var k=S.k,el=$('sChecks');if(k==null){el.innerHTML='';return}var P=pages(k),h='<h3>Checks</h3><div class="card">';
  P.forEach(function(p,i){var a=startRoom(k,i),c=wayTo(k,i),okw=!c.gap,cls=okw?'ok':i?'bad':'wr';h+='<div class="chk"><span class="i '+cls+'">'+(okw?'&#10003;':i?'&#10005;':'!')+'</span><span>Page '+(i+1)+', '+esc(roomName(p[0]))+': '+

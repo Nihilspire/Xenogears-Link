@@ -104,7 +104,7 @@ function walk(tag,k,vars,mv,set,from){
    c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck'),null;continue}
   if(to){const v=c.RTM.v,e=c.waysOf(f).find(e=>e[0]===to.x&&e[1]===to.z&&c.doorStep(f,e)===v);if(!e)return err(t+': the line in '+nm(f)+' ends at no door or spot'),null;
    onFloor(t,f,to,e[2]===f?'way on':'door to '+nm(e[2]));N.doors++;
-   if(e[2]!==f&&!c.doorOpen(f,e[2]))err(t+': the line in '+nm(f)+' leads to the door to '+nm(e[2])+', which is shut then (doorif.js)');
+   if(!c.doorOpen(f,e[2],e))err(t+': the line in '+nm(f)+' leads to the door to '+nm(e[2])+' at '+e[0]+','+e[1]+', which is shut then (doorif.js)');
    if(e[2]<0){go(-1);continue}if(e[2]===f){   /* a lift, a rope, a drop: out at its other end */
     const w=(WAYS[f]||[]).map(w=>w[0]===e[0]&&w[1]===e[1]?w.slice(3,6):w[3]===e[0]&&w[4]===e[1]?w.slice(0,3):null).find(Boolean);if(!w)err(t+': '+nm(f)+' has no way at '+e[0]+','+e[1]+' in ways_src.js');go(f,w||null,v>>10);continue}
    const P=c.MAPPART[e[2]]&&c.MAPPART[e[2]].p;go(e[2],lands(f,e,e[2],P?v>>10:null),P?v>>10:null);continue}

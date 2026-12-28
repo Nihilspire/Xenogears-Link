@@ -76,7 +76,7 @@
 "252":{"start":616,"why":"Fei wakes in the Nanoreactor room"},
 "258":{"scene":{"1":616,"2":618},"why":"scenes and fights"},
 "263":{"scene":{"1":622},"why":"the Soylent plant"},
-"280":{"scene":{"2":-1},"why":"after the Sufal Mass"},
+"280":{"scene":{"2":-1},"then":{"6":{"524":2},"7":{"524":4}},"why":"after the Sufal Mass; the A locks, then the B locks open"},
 "281":{"start":[632,0,-1282],"scene":{"3":618},"why":"the relic's talk; after the Gear fight"},
 "283":{"start":-1,"why":"after the scenes"},
 "285":{"scene":{"1":[650,480,-32],"2":515},"why":"the relic, then Hammer's ambush"},

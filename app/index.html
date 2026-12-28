@@ -2331,7 +2331,7 @@ function partOf(r,x,z,d){var P=window.MAPPART&&MAPPART[r],L=P&&P.d||[];for(var i
 /* the ways out of room r: its doors, and the lifts and jumps from one part of it to another (in MAPPART as doors to the room itself).
    Room 302's hatch has a door for each place the Yggdrasil can lie at. One that's shut now isn't a way at all: the ship isn't there, and
    the way to it is by the helm and the world map */
-function waysOf(r){var P=window.MAPPART&&MAPPART[r],E=window.EXITS&&EXITS[r]||[];if(r===302)E=E.filter(function(e){return doorOpen(r,e[2])});return P?E.concat(P.d.filter(function(q){return q[2]===r}).map(function(q){return [q[0],q[1],r]})):E}
+function waysOf(r){var P=window.MAPPART&&MAPPART[r],E=window.EXITS&&EXITS[r]||[];if(r===302)E=E.filter(function(e){return doorOpen(r,e[2],e)});return P?E.concat(P.d.filter(function(q){return q[2]===r}).map(function(q){return [q[0],q[1],r]})):E}
 /* the step door e of room r leads to, and whether e can be walked to from part k of the room (k null: not known, so any) */
 function doorStep(r,e){var q=e[2]<0?null:partOf(r,e[0],e[1],e[2]);return q?e[2]+1024*q[4]:e[2]}
 function doorIn(r,e,k){if(k==null||e[0]==null)return true;var q=partOf(r,e[0],e[1],e[2]);return (q?q[3]:0)===k}
@@ -2377,9 +2377,10 @@ function routeTo(f,p){hwStage('route');var E=waysOf(f);
    room scripts' own tests around each room change (tools/field/mkdoorif.py). The search (routeBest) takes the way through the fewest
    doors those tests keep shut now, then the fewest doors: with nothing shut it's the same walk as before, and a goal behind a shut
    door is still found, by the way that avoids the other shut ones. The step is read as the hints read it, switches from the same copy
-   of the script variables as the hint splits; a test that can't be read counts as open. */
+   of the script variables as the hint splits; a test that can't be read counts as open. e: the door, as some tests are for one of two
+   doors to the same room (Anima Relic 1's hallway: the way to the elevator is locked, the one to the walkway beside it isn't). */
 function doorBank(){return u32(A.SIG)===4?A.SVAR:A.STORY}
-function doorOpen(a,b){var c=window.DOORIF&&DOORIF[a+'>'+b];if(!c)return true;var s=u16(A.STORY),bk=doorBank();
+function doorOpen(a,b,e){var c=window.DOORIF&&(e&&DOORIF[a+'>'+b+'@'+e[0]+','+e[1]]||DOORIF[a+'>'+b]);if(!c)return true;var s=u16(A.STORY),bk=doorBank();
  return c.some(function(al){return al.every(function(t){var x=t[0]==='s'?s:u16(bk+t[0]),n=t[2];if(x==null)return true;
   switch(t[1]){case'>':return x>n;case'<':return x<n;case'>=':return x>=n;case'<=':return x<=n;case'==':return x===n;case'!=':return x!==n;case'&':return(x&n)!==0;case'!&':return(x&n)===0}return true})})}
 function doorVars(){if(doorVars.v)return doorVars.v;var o={};if(window.DOORIF)for(var k in DOORIF)DOORIF[k].forEach(function(al){al.forEach(function(t){if(t[0]!=='s')o[t[0]]=1})});return doorVars.v=Object.keys(o).map(Number)}
@@ -2394,7 +2395,7 @@ function doorSig(){if(!window.DOORIF)return'';var bk=doorBank();return u16(A.STO
 function routeBest(f,done,k,open){var D={},first={},s=k==null?f:f+1024*k,B=[[s]];D[s]=0;
  for(var w0=0;w0<B.length;w0++){var L=B[w0];if(!L)continue;for(var i=0;i<L.length;i++){var n=L[i],r=n&1023;if(D[n]!==w0)continue;if(n!==s&&done(r,n>>10))return first[n];
   waysOf(r).forEach(function(e){if(e[2]<0||!doorIn(r,e,n===s?k:n>>10))return;var t=doorStep(r,e);if(t===s||k==null&&e[2]===f)return;
-   var o=doorOpen(r,e[2]),w=w0+(o?1:1001);if(open&&!o||D[t]!=null&&D[t]<=w)return;D[t]=w;first[t]=n===s?t:first[n];(B[w]||(B[w]=[])).push(t)})}}
+   var o=doorOpen(r,e[2],e),w=w0+(o?1:1001);if(open&&!o||D[t]!=null&&D[t]<=w)return;D[t]=w;first[t]=n===s?t:first[n];(B[w]||(B[w]=[])).push(t)})}}
  return null}
 /* the first room to go to from f on the way to room g, or null (open: only by doors that aren't shut now) */
 function routeHop(f,g,open){var h=routeBest(f,function(r){return r===g},null,open);return h==null?null:h&1023}

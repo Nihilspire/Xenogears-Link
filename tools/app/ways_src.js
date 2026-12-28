@@ -48,7 +48,6 @@ module.exports={
   570:[[5,-595,0,50,-640,0]],
   571:[[595,-5,0,640,-48,0]],
   584:[[-60,250,0,-60,250,1],[205,-212,1,205,-212,2]],585:[[-60,250,0,-60,250,1],[205,-212,1,205,-212,2]],586:[[-60,250,0,-60,250,1],[205,-212,1,205,-212,2]],   // the ramp goes on
-  629:[[92,44,0,222,44,0]],
   634:[[-827,0,1,-827,0,0]],   // the lift by the door to 633, down to the round floor
   642:[[-50,170,1,0,170,1],[420,195,1,480,190,1]],
   647:[[0,0,1,155,0,2]],
@@ -65,6 +64,7 @@ module.exports={
   261:[[-290,1860,0,-290,2100,1,1],[290,1860,0,290,2100,1,1]],   // the lifts up to the conveyor belt
   406:[[-485,-315,2,-1147,-392,2]],   // the swing on the rope
   485:[[-5340,1863,0,-1226,3228,0],[-5326,-1893,0,-1226,-3228,0]],   // the two lifts (the game's own arrival spots for this room from itself)
+  629:[[92,44,0,222,44,0]],   // the door between the two halves of the Area A Control Room: shut until the A locks are open (mkdoorif.py)
   646:[[215,0,1,225,0,0,1]],   // the last pit of the trap hall: down to the corridor under it
  },
  /* cuts (MAPCUT): [x, z, x, z] is a line the party can't walk over though the floor goes on there (a drop). With a fifth number, a box from

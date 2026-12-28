@@ -30,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXITS_JS = os.path.join(HERE, '..', '..', 'app', 'www', 'exits.js')
 OUT_JS = os.path.join(HERE, '..', '..', 'app', 'www', 'doorif.js')
 
-# set by hand, over what the scripts give: a door the scripts don't show, or one that only a story step or a switch opens
+# set by hand, over what the scripts give: a door the scripts don't show, or one that only a story step or a switch opens.
+# 'A>B@x,z': only the door at (x, z), where another door leads to the same room
 BY_HAND = {
     # Bledavik before and after the festival has the same gates; so has the castle's forecourt
     '101>102': [[['s', '<', 75]]], '101>103': [[['s', '>=', 75]]], '101>132': [[['s', '>=', 75]]],
@@ -49,8 +50,11 @@ BY_HAND = {
     '438>437': [[['s', '!=', 179]]],
     # Solaris: the fall into the sewer
     '509>510': [[['s', '>=', 213], ['s', '<=', 215]]],
-    # Anima Relic 1: a B lock. Anima Relic 2: the lower door of the control room, under the switches: a way out only
-    '632>634': [[[524, '&', 4]]], '649>648': [[['s', '<', 0]]],
+    # Anima Relic 1: a B lock on the hallway's door to the elevator, not on the one to the walkway; the door between the two halves of the
+    # Area A Control Room, an A lock (ways_src.js has it as a way from the room to itself)
+    '632>634@0,-888': [[[524, '&', 4]]], '629>629@92,44': [[[524, '&', 2]]], '629>629@222,44': [[[524, '&', 2]]],
+    # Anima Relic 2: the lower door of the control room, under the switches: a way out only
+    '649>648': [[['s', '<', 0]]],
 }
 
 LINE = re.compile(r'^\s+(\w+)\s*(.*?)\s*;\s*([0-9A-F]+)')
@@ -187,8 +191,10 @@ def main():
             gl = kept
         if any(not gs for gs in gl): free += 1; continue
         out['%d>%d' % (a, b)] = simplify(gl)
-    given = {k: v for k, v in BY_HAND.items() if (int(k.split('>')[0]), int(k.split('>')[1])) in PA}
-    out.update(given); out = {k: out[k] for k in sorted((k for k in out if out[k]), key=lambda k: tuple(int(n) for n in k.split('>')))}
+    num = lambda k: tuple(int(n) for n in re.findall(r'-?\d+', k))          # 'A>B@x,z' -> (A, B, x, z)
+    at = {(int(a), e[2], e[0], e[1]) for a, L in E.items() for e in L}
+    given = {k: v for k, v in BY_HAND.items() if (num(k) in at if '@' in k and num(k)[0] != num(k)[1] else num(k)[:2] in PA or num(k)[0] == num(k)[1])}
+    out.update(given); out = {k: out[k] for k in sorted((k for k in out if out[k]), key=num)}
     print('set by hand: %d%s' % (len(given), '' if len(given) == len(BY_HAND) else '; no such way in exits.js: ' + ' '.join(k for k in BY_HAND if k not in given)))
     used = sorted({t[0] for v in out.values() for al in v for t in al if t[0] != 's'})
     print('exits.js ways %d: %d with conditions, %d always open in the scripts, %d not found as a literal change, %d with no door to their other version' % (len(pairs), len(out), free, none, len(missing)))
@@ -202,7 +208,7 @@ def main():
           '   "A>B": the way from room A to room B is open when one of its lists holds; a list holds when all its tests do.\n'
           '   A test is ["s", op, n] (the story step) or [v, op, n] (script variable v, a byte offset into the variables: the live copy\n'
           '   0x800C3A68 in a room, else the saved copy 0x8006EF64). op "&" = any of n\'s bits set, "!&" = none of them.\n'
-          '   A way with no entry is always open. */\n'
+          '   "A>B@x,z" is for the door at (x, z) only, where another one leads to the same room. A way with no entry is always open. */\n'
           'window.DOORIF={%s};\n' % body)
     if dry: print(js[:600]); return
     open(OUT_JS, 'w', encoding='utf-8', newline='\n').write(js)

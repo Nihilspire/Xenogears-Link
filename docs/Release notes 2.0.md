@@ -722,3 +722,17 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - Windows: a folder zip of 127,681,424 bytes, with page files the same as the APK's.
   - Every page file in both matches 1c19bf3. The page draws all 228 saved states as it did before the build, Xenogears Dual's 22 page
     tests and its 3D map test pass on it, and so do the hint, page turn and door checks. Not yet tried on a device or PC.
+
+## After 2.0.0.30 (in no build yet)
+
+- **Story hints: the two Anima Relics have the steps they left out** (28 Dec), read from the rooms' scripts on disc 1.
+  - **Anima Relic 1:** the fuse is only in its box once the blown one in the fusebox has been looked at. The dark Area A Control Room is
+    four pages now, each with a green spot: the fusebox, the south box in the east half, the fusebox again, the computer.
+  - **Anima Relic 2:** the boulder needs a Gear; how to drop each of the three stones, and which hole it goes in; round the first two
+    pits; the south sign in the spike room is a trap; how to get the pool from 10 to exactly 5; the rock in the tunnel after it.
+  - Every page fits the Thor's and the Pocket Duo's lower screens at all three sizes.
+- **Guide line in Anima Relic 1:** it went through the locked door between the control room's halves, and never by the walkway to the
+  fusebox. The hallway has two doors to the elevator room, one locked until the B locks open and one always open, and the line took both
+  for locked. A door's condition can now be for one of two doors (`doorif.js`, `"A>B@x,z"`), and the door between the halves counts as
+  shut until the A locks open.
+- Checked headless with the hint, page turn and door checks and Xenogears Dual's page tests. Not yet seen live.
