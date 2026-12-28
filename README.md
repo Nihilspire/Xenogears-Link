@@ -1,4 +1,4 @@
-# Xenogears Dual 0.59
+# Xenogears Dual 0.64
 
 *Xenogears* (PlayStation, USA) on two screens. The game runs on one, and the Link screen, read live from the game's memory,
 runs on the other. The Link screen shows a live map of the room you're in with its treasure and exits, the party's stats and
@@ -11,14 +11,26 @@ you want to know. Xenogears Link, the same screen as its own app, runs beside Re
 
 An unofficial fan project for Android. You need your own copy of the game: the discs don't come with the app.
 
-## What's new in 0.59
-- **Shop advisor:** Chu-Chu no longer shows up in Gear shop tips (her Gear has no engine, so nearly everything counted
+## What's new in 0.64
+- **Gear deathblows:** in a Gear fight, tap one in the deathblow list to see what opens it: a deathblow on foot, a
+  DeathBlower part or a character level. Each Gear's third infinity move is listed too. LOCKED DEATHBLOWS in the Link
+  screen's SETTINGS shows the ones you don't have yet.
+- 0.63: the message about a missing BIOS file is gone. One is built in, so nothing was missing.
+- 0.61: **discs on an SD card.** PICK DISCS opens Android's own file picker, which reaches SD cards and USB drives, and so do
+  BIOS and IMPORT CARD. The app finds both discs by itself, whatever the files are called, and FIND MY DISCS looks again.
+  Take the card out while you play and the game closes with your place kept: put it back and press CONTINUE.
+- 0.60: **story hints gone over from start to end**, with 97 more ways out known and a guide line that keeps to your floor and
+  takes the stairs, lifts and ladders. **SCREEN LOOK:** an LCD grid or a CRT look over the game, the Link screen and the
+  menus. **MENU MUSIC:** the sound of the opening film on the launcher, recorded from your own Disc 1. **LINK: AUTO** picks
+  the layout by the screens you have. **THE END** opens a signing field over the whole screen. Map, list and pop-up layout
+  fixes on the Link screen.
+- 0.59: **shop advisor.** Chu-Chu no longer shows up in Gear shop tips (her Gear has no engine, so nearly everything counted
   as an upgrade for her). Engines are compared by output, not fuel, so V80-2000, Z90-1500 and OMEGA100 get their tips.
   Where two Gear armours give the same armour, the one with more ether armour wins ("+100 ETH"). Shop rows fit the
   Pocket Duo's 4:3 screen.
 - 0.58: **SWAP SCREENS works with a second display** (the Pocket Duo, the Thor): the game moves to the second screen and
-  the Link screen comes to the main one. With LINK: THIS SCREEN the two halves trade places. The button shows only where
-  there are two places to swap.
+  the Link screen comes to the main one. On a spanned Duo the two halves trade places. The button shows only where there are
+  two places to swap.
 - 0.57: **THE END's DEATHBLOW tile** counts only real deathblows, so a finished game reads 76/76. It read 76/83, counting seven
   unused entries in the game's name lists.
 - 0.56: **boss tips** for the four Elements fought on foot (Kelvina had none, and Dominia showed her Gear's) and for the
@@ -63,6 +75,7 @@ The goal of these projects is to take the most common complaints of a game and s
   its EXP, gold and drops, element weaknesses, status immunities and status effects. Deathblows are listed with your
   progress toward each, their key inputs and AP, plus Gear attack levels and infinity moves. A countdown bar warns of
   random encounters, in rooms and on the world map.
+- **Screen looks (PICTURE > SCREEN LOOK):** LCD GRID, CRT CURVED or CRT FLAT. Off by default.
 - **Party (STATUS, EQUIP):** HP, EP, level, experience to the next level and stats, with portraits. Each pilot's
   equipment and their Gear's frame, engine, armor, parts, HP and fuel. ITEMS lists the inventory; tap an item for its
   description.
@@ -75,7 +88,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - **Cutscenes:** the Link screen dims during dialogue and story scenes, with fast forward always a tap away.
 - **Save states:** four slots, each with a picture, from the pause menu, the launcher and the Link screen's SETTINGS.
   Plus quick save and load hotkeys, and CONTINUE.
-- **Discs:** found by themselves on the first start. Swap discs from the pause menu when the game asks.
+- **Discs:** found by themselves, on the device or an SD card. Swap discs from the pause menu when the game asks.
 - **Fast forward:** FF on the Link screen, FAST FORWARD in the pause menu, or a hotkey.
 - **RetroAchievements (softcore):** log in with your RetroAchievements.org account; unlocks show as cards over the game.
   Off until you turn it on.
@@ -86,20 +99,19 @@ The goal of these projects is to take the most common complaints of a game and s
 ## What you need
 - **Android 6.0 or newer**, 64-bit (arm64-v8a).
 - **Two screens** for the full layout. Played on the Retroid Pocket Duo and the AYN Thor, and made for the Microsoft
-  Surface Duo (spanned) or a second display. On one screen, LINK: THIS SCREEN slides the Link screen in from the right
-  (see Screens).
+  Surface Duo (spanned) or a second display. On one screen the Link screen slides in from the right (see Screens).
 - **Your own *Xenogears* (USA) discs:** Disc 1 and Disc 2 as `.chd`, `.cue` with its `.bin`, `.pbp` or `.iso`.
   RetroAchievements knows the USA discs.
 - **No BIOS file:** one is built in. Your own can be used (SETTINGS > SYSTEM > BIOS).
 
 ## Install
-1. Download `Xenogears.Dual.0.59.apk` from the Assets of the latest release:
+1. Download `Xenogears.Dual.0.64.apk` from the Assets of the latest release:
    <https://github.com/Nihilspire/Xenogears-Link/releases/latest>
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your
    browser or file manager).
-3. Start **Xenogears Dual** and allow it to read your storage. On the first start it looks for the discs itself: in a
-   `Xenogears` folder, then the device's storage and SD card, for a file with "Xenogears" in its name ("Disc 2" in the
-   name makes it Disc 2). If it doesn't find them, choose **PICK DISCS** and pick each disc's file.
+3. Start **Xenogears Dual** and allow it to read your storage. On the first start it looks for the discs itself, on the
+   device and on every SD card. It reads each disc image's own number, so the file names don't matter. If it doesn't find
+   them, choose **PICK DISCS** and pick each disc's file.
 4. Choose **START GAME**. While the menu is up, the app copies the 3D maps' rooms from Disc 1 (about 122 MB, once).
 
 **Updating:** install the new APK over the old one. Your saves stay.
@@ -107,12 +119,13 @@ The goal of these projects is to take the most common complaints of a game and s
 The memory card and the save states are kept in the `Xenogears` folder on the device's storage (`saves`, `states`).
 
 ## Screens
-SETTINGS > LINK. SECOND SCREEN is the default.
+SETTINGS > LINK. AUTO is the default.
 
 | LINK | Main screen | Second screen |
 |---|---|---|
+| **AUTO** | With one screen, as SINGLE SCREEN. With a second display, or on a spanned Duo, as SECOND SCREEN | The Link screen, if there is one |
 | **SECOND SCREEN** | The game | The Link screen (the Duo's other half, or a second display) |
-| **THIS SCREEN** | The game, with the Link screen sliding in from the right over it: tap the arrow at the edge, use the Link panel hotkey, or LINK PANEL in the pause menu | Not used |
+| **SINGLE SCREEN** | The game, with the Link screen sliding in from the right over it: tap the arrow at the edge, use the Link panel hotkey, or LINK PANEL in the pause menu | Not used |
 | **OFF** | The game alone | Not used |
 
 **SWAP SCREENS** swaps the game and the Link screen: the two halves of a Duo, or the main screen and a second display.
@@ -147,7 +160,7 @@ one. The gear at the top right opens the Link screen's SETTINGS, where a lit swi
 
 ## Settings
 - **LINK** and **SWAP SCREENS** (see Screens).
-- **PICTURE:** WIDESCREEN, HIGH-RES 3D, SMOOTH PICTURE, INTEGER SCALING, BEZEL (your own bezels: PNGs with a
+- **PICTURE:** WIDESCREEN, SCREEN LOOK, HIGH-RES 3D, SMOOTH PICTURE, INTEGER SCALING, BEZEL (your own bezels: PNGs with a
   see-through middle, in `Xenogears/bezels`).
 - **CONTROLS:** CONTROLLER (DUALSHOCK), STICK MOVES D-PAD, STICK PUSH NEEDED, TOUCH CONTROLS, ON-SCREEN STICK, TOUCH
   OPACITY.
@@ -156,7 +169,8 @@ one. The gear at the top right opens the Link screen's SETTINGS, where a lit swi
 - **MEMORY CARD:** FORMAT, IMPORT CARD (`.srm`, `.mcr`, `.mcd`, `.gme`), EXPORT CARD. The old card is kept in
   `Xenogears/saves/backup`.
 - **RETROACHIEVEMENTS:** ON or OFF (OFF at first), LOG IN or LOG OUT, ACHIEVEMENTS once the set is loaded.
-- **SYSTEM:** SHOW LAUNCHER AT START, REMEMBER MY PLACE, BIOS, BUILT-IN BIOS ONLY, MUTE SOUND, KEEP 3D MAPS.
+- **SYSTEM:** SHOW LAUNCHER AT START, REMEMBER MY PLACE, BIOS, BUILT-IN BIOS ONLY, MUTE SOUND, MENU MUSIC, RECORD TITLE
+  MUSIC, KEEP 3D MAPS.
 
 ## Saves
 - **The memory card** (`Xenogears/saves/Xenogears.srm`) is shared by both discs. Save at save points as on a
@@ -166,7 +180,7 @@ one. The gear at the top right opens the Link screen's SETTINGS, where a lit swi
 - **SAVE STATES:** four slots, each with a picture and the date. Tap SAVE or LOAD, then again to confirm. The same four
   are in the pause menu, the launcher and the Link screen's SETTINGS.
 - **Quick save and load** (hotkeys) use a slot of their own.
-- **Pause menu:** RESUME, LINK PANEL (in THIS SCREEN), SAVE STATES, ACHIEVEMENTS, FAST FORWARD, INSERT DISC, SETTINGS,
+- **Pause menu:** RESUME, LINK PANEL (in SINGLE SCREEN), SAVE STATES, ACHIEVEMENTS, FAST FORWARD, INSERT DISC, SETTINGS,
   RESET, QUIT TO TITLE.
 
 ## RetroAchievements
@@ -196,12 +210,16 @@ Link has no analog controls patch.
 
 ## Xenogears Dual 3DS (alpha)
 The same emulator core on a New 3DS with Luma3DS: the game on the top screen and a version of the Link screen on the
-bottom one. `Xenogears.Dual.3DS.0.4.9-alpha.zip` is on the same release. Copy its `3ds` and `cias` folders to the SD
+bottom one. `Xenogears.Dual.3DS.0.4.9-alpha.zip` is on release v2.0.0.29 too. Copy its `3ds` and `cias` folders to the SD
 card's root, put your discs in `/3ds/xenogears-dual/`, and start it from the Homebrew Launcher or install the `.cia`.
 Sound needs the usual DSP firmware dump at `sdmc:/3ds/dspfirm.cdc`. When updating, copy the new `xenogears-link.pak`
 too: each version needs its own.
 
 ## Known issues
+- **Discs on an SD card** are new in 0.61. So far they've been tested on a PC with made-up cards, not with a real card in a
+  device. If a disc isn't found or a card gives trouble, please report it.
+- **IMPORT CARD without a BIOS file, rarely:** if another game's file on that card still holds the name of a deleted
+  Xenogears save, the good save can't be loaded or saved over. With your own BIOS file it works.
 - **Widescreen:** the title screen, the movies and rooms drawn as one still picture stay 4:3. Widescreen needs a game
   screen at least 3:2, so it isn't used on one half of a Duo.
 - **The Link screen inside Dual** is used by touch only; the controller always goes to the game.
@@ -212,7 +230,7 @@ Found a problem? Message on Discord or put a note on GitHub.
 
 ## Source and licence
 Xenogears Dual is built on the pcsx_rearmed core, which is free software under the GNU General Public License,
-version 2. The source for this version is `Xenogears.Dual.0.59.source.zip`, beside the APK; its `README.md` says how
+version 2. The source for this version is `Xenogears.Dual.0.64.source.zip`, beside the APK; its `README.md` says how
 to build it. Xenogears Link's source is this repository (`app/`, `android/`, `windows/`, `tools/`; see Source
 layout). `dual/` holds an older snapshot of Dual (0.25).
 
