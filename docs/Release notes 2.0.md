@@ -653,7 +653,11 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - Windows: a folder zip of 127,646,135 bytes, with page files the same as the APK's.
   - Every page file in both matches 39286e0. Not yet tried on a device or PC.
 
-## After 2.0.0.29 (not built yet)
+## 2.0.0.30 (28 Dec 2026)
+
+The new story hints with a guide line that takes the stairs, the layout fixes from the UI audit, tap to sign on THE END, and how
+each Gear deathblow unlocks. Signed with the second key: it installs over 2.0.0.28 and 2.0.0.29, but 2.0.0.27 or older must be
+uninstalled first (see 2.0.0.28). Each change below was checked headless when it was made; none has been seen live yet.
 
 - **THE END: tap to sign** (19 Dec), the standard all the Dual apps share.
   - The card's signature box is a button now: TAP TO SIGN. A tap on it, a stroke begun on it, or SIGN opens a signing field over the
@@ -674,7 +678,6 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   shutting the panel closes it. If a card is closed while the ending still plays, opening the panel again brings it back. A second
   screen and Link's own apps keep the full card.
 - **Story hint review** (Dec 24-25):
-
   - 72 of the 148 hints have new wording, and 66 go to different rooms or in a different order, so each page names the place that comes
     next. A stricter check had found 92 pages with no way to them; none are left.
   - Doors: 97 ways out added, 24 markers moved, 18 false doors dropped, story tests for 17 more doors. 83 ways out, nearly all
