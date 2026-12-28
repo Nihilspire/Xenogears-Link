@@ -712,3 +712,13 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - The rules are read from the game's code and agree with 232 saved states, every pilot and move. Not yet seen live.
 - The whole page was compared with the one before it on Link's 228 saved states, with the Android app's bridge: no page errors, and only
   ITEMS, STATUS, the map and the low fuel red in five Gear fights differ, as meant.
+- Build only: the page's comments, the tools and these documents say what a thing does and why, and nothing else (28 Dec). No code
+  changed with it.
+- Built from a clean copy of 1c19bf3 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
+  Dual, the same as 2.0.0.29's: 1756 page files. Changed since 2.0.0.29: `index.html`, `hints.js`, `hsplit.js`, `exits.js`,
+  `doorif.js`, `mapfix.js`, `map3d.js` and `deathblows.js`.
+  - Android: the second key (certificate SHA-256 0d5a…301e, the same as 2.0.0.29's), versionCode 2000030, 13,286,475 bytes. Its
+    app code (`classes.dex`) is 2.0.0.29's.
+  - Windows: a folder zip of 127,681,424 bytes, with page files the same as the APK's.
+  - Every page file in both matches 1c19bf3. The page draws all 228 saved states as it did before the build, Xenogears Dual's 22 page
+    tests and its 3D map test pass on it, and so do the hint, page turn and door checks. Not yet tried on a device or PC.
