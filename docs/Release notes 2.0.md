@@ -723,7 +723,11 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - Every page file in both matches 1c19bf3. The page draws all 228 saved states as it did before the build, Xenogears Dual's 22 page
     tests and its 3D map test pass on it, and so do the hint, page turn and door checks. Not yet tried on a device or PC.
 
-## After 2.0.0.30 (in no build yet)
+## 2.0.0.31 (29 Dec 2026)
+
+The story hints after a whole playthrough with nothing else as the guide: pages that wait for the game, better texts and green spots,
+the guide line mended in four places, and shop, door and item marks. Signed with the second key: it installs over 2.0.0.28 to
+2.0.0.30, but 2.0.0.27 or older must be uninstalled first (see 2.0.0.28). Played in the PC test version; not seen on a device yet.
 
 - **Story hints: the two Anima Relics have the steps they left out** (28 Dec), read from the rooms' scripts on disc 1.
   - **Anima Relic 1:** the fuse is only in its box once the blown one in the fusebox has been looked at. The dark Area A Control Room is
@@ -735,7 +739,7 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   fusebox. The hallway has two doors to the elevator room, one locked until the B locks open and one always open, and the line took both
   for locked. A door's condition can now be for one of two doors (`doorif.js`, `"A>B@x,z"`), and the door between the halves counts as
   shut until the A locks open.
-- These two: checked headless with the hint, page turn and door checks and Xenogears Dual's page tests. Not yet seen live.
+- These two: checked headless with the hint, page turn and door checks and Xenogears Dual's page tests. Played later in the PC test version (below).
 - **Story hints, after a playthrough with the page as the guide** (28 and 29 Dec: New Game to THE END in the PC test version. What to do
   next came from the hints; every place where they weren't enough was written down, and has been mended here).
   - **Pages wait for the game.** Where the game keeps a flag for what a page asks, the page turns when that flag is set, not at the first
@@ -765,5 +769,8 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
 - Checked headless: every hint walked page by page (148 hints, 487 pages), 336 page turns, the doors, every hint page and the treasure
   lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests. In its 3D map test
   every copied file is right; its checks of how long the menu pauses didn't all pass, on a PC busy with other tests. None of the files
-  those checks load has changed. The places that had failed were played again in the PC test version and work, but for the timed jumps
-  (not repeated) and the last changes to hints 129, 175 and 228 (not yet played). Not yet seen on a device. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.
+  those checks load has changed. The places that had failed were played again in the PC test version and work, the last
+  changes to hints 129, 175 and 228 too. Not repeated: places with timed jumps (parts of 129, 138, 207, 228 and 283) and the flight
+  in 350. Not yet seen on a device.
+- Known: a green spot has no height, so where floors lie over each other the line can run under or over the real way. Opened for the
+  first time in the middle of a hint, Link can start on a page that is already done; the page can be turned by hand.
