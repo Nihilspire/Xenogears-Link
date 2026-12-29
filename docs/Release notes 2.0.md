@@ -762,5 +762,6 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - About 30 items have a line that says what it takes to get them.
   - A taken chest no longer seems to come back for a moment after a fight.
 - Checked headless: every hint walked page by page (148 hints, 485 pages), 330 page turns, the doors, every hint page and the treasure
-  lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests and 3D map test.
-  Not yet seen live. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.
+  lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests. In its 3D map test
+  every copied file is right; its checks of how long the menu pauses didn't all pass, on a PC busy with other tests. None of the files
+  those checks load has changed. Not yet seen live. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.
