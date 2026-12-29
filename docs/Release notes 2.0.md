@@ -767,10 +767,16 @@ the guide line mended in four places, and shop, door and item marks. Signed with
   - About 30 items have a line that says what it takes to get them.
   - A taken chest no longer seems to come back for a moment after a fight.
 - Checked headless: every hint walked page by page (148 hints, 487 pages), 336 page turns, the doors, every hint page and the treasure
-  lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests. In its 3D map test
-  every copied file is right; its checks of how long the menu pauses didn't all pass, on a PC busy with other tests. None of the files
-  those checks load has changed. The places that had failed were played again in the PC test version and work, the last
+  lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests. The places that had failed were played again in the PC test version and work, the last
   changes to hints 129, 175 and 228 too. Not repeated: places with timed jumps (parts of 129, 138, 207, 228 and 283) and the flight
   in 350. Not yet seen on a device.
 - Known: a green spot has no height, so where floors lie over each other the line can run under or over the real way. Opened for the
   first time in the middle of a hint, Link can start on a page that is already done; the page can be turned by hand.
+- Built from a clean copy of 7fa0e22 (an uncommitted `treasure.js` stays out), with the built files (font, maps, art) from Xenogears
+  Dual, the same as 2.0.0.30's: 1756 page files. Changed since 2.0.0.30: `index.html`, `hints.js`, `hsplit.js`, `exits.js`,
+  `doorif.js`, `mapfix.js`, `marks.js`, `missables.js` and `treasure.js`.
+  - Android: the second key (certificate SHA-256 0d5a…301e, the same as 2.0.0.30's), versionCode 2000031, 13,294,667 bytes. Its
+    app code (`classes.dex`) is 2.0.0.30's.
+  - Windows: a folder zip of 127,687,748 bytes, with page files the same as the APK's.
+  - Every page file in both matches 7fa0e22. Xenogears Dual's 22 page tests pass on the built page. On Link's 228 saved states there is no page error, and it differs from 2.0.0.30 on the MAP tab only, in 92 states, each with a hint or room marks that changed.
+  - The 3D map test's pause checks, run on a quiet PC, pass: the menu's longest pause is 69 ms with a .chd and 83 ms with a .cdzs.
