@@ -2392,7 +2392,7 @@ function routeTo(f,p){hwStage('route');var E=waysOf(f);
 function doorBank(){return u32(A.SIG)===4&&u16(A.SVAR)?A.SVAR:A.STORY}
 function doorOpen(a,b,e){var c=window.DOORIF&&(e&&DOORIF[a+'>'+b+'@'+e[0]+','+e[1]]||DOORIF[a+'>'+b]);return !c||condOk(c,true)}
 function condOk(c,unk){var s=u16(A.STORY),bk=doorBank();
- return c.some(function(al){return al.every(function(t){var x=t[0]==='s'?s:t[0]==='r'?hintRoomNow():u16(bk+t[0]),n=t[2];if(x==null)return unk;
+ return c.some(function(al){return al.every(function(t){var x=t[0]==='s'?s:t[0]==='r'?hintRoomNow():t[0]>=0x400&&HF.put==null?null:u16(bk+t[0]),n=t[2];if(x==null)return unk;
   switch(t[1]){case'>':return x>n;case'<':return x<n;case'>=':return x>=n;case'<=':return x<=n;case'==':return x===n;case'!=':return x!==n;case'&':return(x&n)!==0;case'!&':return(x&n)===0}return true})})}
 function doorVars(){if(doorVars.v)return doorVars.v;var o={};if(window.DOORIF)for(var k in DOORIF)DOORIF[k].forEach(function(al){al.forEach(function(t){if(t[0]!=='s')o[t[0]]=1})});return doorVars.v=Object.keys(o).map(Number)}
 function doorWant(set){want(set,A.SVAR,2);var bk=doorBank();doorVars().forEach(function(v){want(set,bk+v,2)})}
@@ -2511,8 +2511,10 @@ function hintFlagWant(set){hintVars().forEach(function(v){want(set,A.STORY+v,2);
    done as soon as they do (once the talk is over); what the party does near its spot doesn't count, and no short cut leads past it. null: page i has no such flag;
    else is it done? A test that can't be read counts as not done. */
 function hintGot(hn,i){var c=hn.done&&hn.done[i];return c?condOk(c,false):null}
-/* must the party stay in page i's room for now? Not when what it waits for is another room */
-function hintHold(hn,i){return hintGot(hn,i)===false&&!hn.done[i].some(function(al){return al.some(function(t){return t[0]==='r'})})}
+/* must the party stay in page i's room for now? Not when what it waits for is another room. (A test for the page's own room stands beside one of
+   the room's own variables, 0x400 and up, which mean something else in every room: Babel's lift in 419. They are still the old room's until
+   the party stands in the new one (HF.put, see hintPut), so condOk doesn't read them before.) */
+function hintHold(hn,i){return hintGot(hn,i)===false&&!hn.done[i].some(function(al){return al.some(function(t){return t[0]==='r'&&t[2]!==hn.path[i][0]})})}
 /* the hint for step key i, with the parts already done taken out (HSPLIT): the sentences and path rooms a split names are dropped,
    or a split with its own text and rooms replaces them; when nothing is left the next step's hint is used (null) */
 function hintAt(i){var k=hintNext.k[i],nt=window.HNOTE&&HNOTE[k]||'',path=window.HPATH&&HPATH[k]||null,sp=window.HSPLIT&&HSPLIT[k],done=0,dn=window.HDONE&&HDONE[k]||{};

@@ -53,8 +53,8 @@ for(const k of K){data('hint '+k,c.HNOTE[k]||'',c.HPATH[k]);const n=(c.HPATH[k]|
 /* the flags pages wait for: on a page there is, not the hint's last, and tests the page's code knows */
 const OPS=['>','<','>=','<=','==','!=','&','!&'];
 for(const id in c.HDONE){const [k,j]=id.split('.').map(Number),P=j?((c.HSPLIT[k]||[])[j-1]||[])[4]:c.HPATH[k];if(!P||!K.includes(k)){err('HDONE '+id+': no such hint'+(j?' or split with its own text':''));continue}
- for(const i in c.HDONE[id]){const L=c.HDONE[id][i],tag='HDONE '+id+' page '+(+i+1);if(!(i>=0&&i<P.length-1))err(tag+': no such page, or the last one');
-  if(!Array.isArray(L)||!L.length||!L.every(al=>Array.isArray(al)&&al.length&&al.every(t=>t.length===3&&(t[0]==='s'||t[0]==='r'||t[0]>=0&&t[0]<0x400&&!(t[0]&1))&&OPS.includes(t[1])&&Number.isInteger(t[2]))))err(tag+': not a list of lists of tests on saved variables');
+ for(const i in c.HDONE[id]){const L=c.HDONE[id][i],tag='HDONE '+id+' page '+(+i+1),own=(P[i]||[])[0];if(!(i>=0&&i<P.length-1))err(tag+': no such page, or the last one');
+  if(!Array.isArray(L)||!L.length||!L.every(al=>Array.isArray(al)&&al.length&&al.every(t=>t.length===3&&(t[0]==='s'||t[0]==='r'||t[0]>=0&&t[0]<(al.some(q=>q[0]==='r'&&q[1]==='=='&&q[2]===own)?0x800:0x400)&&!(t[0]&1))&&OPS.includes(t[1])&&Number.isInteger(t[2]))))err(tag+': not a list of lists of tests on saved variables (or on a room\'s own, from 0x400 up, beside a test for that room)');
   else L.forEach(al=>al.forEach(t=>{if(t[0]==='r'&&t[1]==='=='&&t[2]>=0&&!c.PLAN[t[2]])err(tag+': there is no room '+t[2])}))}}
 const spots={};for(const k of K){const add=P=>(P||[]).forEach(r=>r[1].forEach(q=>(spots[r[0]]=spots[r[0]]||[]).push(q+'')));add(c.HPATH[k]);(c.HSPLIT[k]||[]).forEach(r=>add(r[4]))}
 for(const r in c.MAPPART)c.MAPPART[r].d.forEach(q=>{const ok=q[2]===+r||(q[2]==null?(spots[r]||[]).includes(q[0]+','+q[1]):(c.EXITS[r]||[]).some(e=>e[0]===q[0]&&e[1]===q[1]&&e[2]===q[2]));if(!ok)err('MAPPART '+nm(+r)+': no '+(q[2]==null?'hint spot':'door to '+nm(q[2]))+' at '+q[0]+','+q[1]+' any more: run tools/app/mkways.js')});
@@ -92,20 +92,20 @@ function walk(tag,k,vars,mv,set,from){
   if(P){if(part==null&&q&&MAPS)part=partOwn(r,{x:q[0],z:q[1]});if(part!=null&&q)c.S.lay=layer(r,q,part);c.S.part=part==null?null:part}
   if(MAPS&&q&&q.length>2)c.S.lay=q[2];else if(MAPS&&q&&c.S.lay==null&&r!==c.S.room){   /* out of a door whose walk layer mapfix.js knows */
    const B=(c.EXITS[r]||[]).filter(e=>e[2]===c.S.room&&e[0]!=null&&Math.hypot(e[0]-q[0],e[1]-q[1])<250).map(e=>c.partOf(r,e[0],e[1],e[2])),y=B.map(o=>o&&o[5]);if(y.length&&y[0]!=null&&y.every(v=>v===y[0]))c.S.lay=y[0]}
-  const p0=c.S.p,p1=q?{x:q[0],z:q[1]}:{x:1e5,z:1e5},moved=r!==c.lastField;c.S.room=r;
+  const p0=c.S.p,p1=q?{x:q[0],z:q[1]}:{x:1e5,z:1e5},moved=r!==c.lastField;c.S.room=r;if(moved)for(const v in c.S.vars)if(v>=0x400)delete c.S.vars[v];   /* a room's own variables start again with it */
   if(r>=0&&c.lastField>=0&&r!==c.lastField)for(const p of [p0,null,p1]){c.S.p=p;c.hintFollow()}   /* a new room's number is there a look or two before lastField says so, with the party's place of either room or none */
   c.lastField=r;if(moved&&r>=0){c.S.p=p0;c.hintFollow();c.S.load=1;c.hintFollow();c.S.load=0}   /* the old room shows on, with the party in it, then the new one loads */
   c.S.p=p1;if(P&&MAPS&&part!=null&&q){const o=partOwn(r,c.S.p);if(o!==part)err(tag+': '+nm(r)+' at '+q.slice(0,2)+' is part '+o+' by its floor, '+part+' by the door')}c.hintFollow();c.hintFollow();see()};   /* twice: Link looks several times a second, and a page it has just turned to counts as entered at the next look */
  const moved=x=>{if(x.to!==undefined){Object.assign(c.S.vars,x.vars);x=x.to}const a=place(x);go(a[0],a.length>2?[a[1],a[2]]:null,a[3])};
- /* the page's job done: its first list of tests that isn't about a room is made to hold. false: it waits for another room, so the party must go there */
- const job=p=>{const al=hn.done[p].find(al=>al.every(t=>t[0]!=='r'));if(!al)return false;
-  for(const [v,op,n] of al){const x=c.S.vars[v]||0;c.S.vars[v]=op==='&'?x|n:op==='!&'?x&~n:op==='=='||op==='>='||op==='<='?n:op==='>'?n+1:op==='<'?n-1:n+1}
+ /* the page's job done: its first list of tests that isn't about another room is made to hold. false: it waits for another room, so the party must go there */
+ const job=p=>{const own=t=>t[0]==='r'&&t[2]===hn.path[p][0],al=hn.done[p].find(al=>al.every(t=>t[0]!=='r'||own(t)));if(!al)return false;
+  for(const [v,op,n] of al.filter(t=>!own(t))){const x=c.S.vars[v]||0;c.S.vars[v]=op==='&'?x|n:op==='!&'?x&~n:op==='=='||op==='>='||op==='<='?n:op==='>'?n+1:op==='<'?n-1:n+1}
   if(c.hintGot(hn,p)!==true)err(tag+' page '+(p+1)+': its flag does not hold when set');return true};
  /* a flag may bring the hint's next part up (HSPLIT): on with that, its scenes by the pages they belong to. 2: nothing left of the hint, 1: another part, 0: as it was */
  const part=()=>{const h=c.hintNext();if(!h||h.step!==k)return 2;if(h.key===hn.key&&h.path.length===hn.path.length)return 0;const old=Object.assign({},sc);for(const n in sc)delete sc[n];
   for(const n in old){const i=h.path.indexOf(hn.path[n-1]);if(i>=0)sc[i+1]=old[n]}hn=h;R=c.hintRooms(hn);max=-1;c.hintFollow();c.hintFollow();see();return 1};
  /* ... or the room it waits for: by a scene, a door or a ride */
- const rooms=p=>hn.done[p].flatMap(al=>al.filter(t=>t[0]==='r'&&t[1]==='==').map(t=>t[2]));
+ const rooms=p=>hn.done[p].flatMap(al=>al.filter(t=>t[0]==='r'&&t[1]==='=='&&t[2]!==hn.path[p][0]).map(t=>t[2]));
  moved(set);if(from!==undefined)moved(from);const at=()=>[c.S.room,c.S.p.x,c.S.p.z];
  for(let n=0;n<300;n++){const p=c.hintSavedPage(hn),r=R[p],f=c.S.room,q=f===r[0]?p+1:p,nx=R[q],t=tag+' page '+(p+1);c.RTM.key='';
   if(p===R.length-1&&f===r[0]&&!r[1].length){N.nospot++;return {trail,at:at()}}

@@ -740,7 +740,8 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   next came from the hints; every place where they weren't enough was written down, and has been mended here).
   - **Pages wait for the game.** Where the game keeps a flag for what a page asks, the page turns when that flag is set, not at the first
     text box near the green spot or on walking out of the room again (`HDONE` in `hsplit.js`; more than twenty pages turned too early).
-    While such a page waits, there is no line on to the next room.
+    While such a page waits, there is no line on to the next room. Where only the room itself knows (the lift in Babel's second lift room),
+    the page reads that room's own variable, and only once the party stands in the room.
   - After a fight, a hint with several pages went back to page 1. For about a second the live copy of the script's variables is empty; the
     page reads the saved copy then.
   - The page stays on at the sound door's console (room 565) and in the spike room of Anima Relic 2 (647), where the game locks its menu
@@ -761,7 +762,8 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   - Ether Veiler, Mermaid Ring and Elly Jr.Doll are in it too. They are trades and prizes the game keeps no flag for: they show a "?".
   - About 30 items have a line that says what it takes to get them.
   - A taken chest no longer seems to come back for a moment after a fight.
-- Checked headless: every hint walked page by page (148 hints, 485 pages), 330 page turns, the doors, every hint page and the treasure
+- Checked headless: every hint walked page by page (148 hints, 487 pages), 336 page turns, the doors, every hint page and the treasure
   lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests. In its 3D map test
   every copied file is right; its checks of how long the menu pauses didn't all pass, on a PC busy with other tests. None of the files
-  those checks load has changed. Not yet seen live. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.
+  those checks load has changed. The places that had failed were played again in the PC test version and work, but for the timed jumps
+  (not repeated) and the last changes to hints 129, 175 and 228 (not yet played). Not yet seen on a device. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.
