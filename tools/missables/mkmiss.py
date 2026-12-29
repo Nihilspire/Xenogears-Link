@@ -48,6 +48,7 @@ note={
  '1:704:7':'From the farmer, on the 2nd or 3rd talk','1:704:6':'From the farmer, on the 2nd or 3rd talk',
  '1:712:8':'Jump into the well: what you get is chance','1:712:7':'Jump into the well: what you get is chance','1:712:6':'Jump into the well: what you get is chance',
  '8:706:7':'For the answer "I like it"',
+ '17:708:3':'In the flower bed, at the end by the stairs',
  '15:448:0':'Jump into the tree, then talk to it','15:-1:87':'Jump into the tree, then talk to it',
  '65:202:0':"A jump away from the second sensor's ledge",
  '195:586:3':'Pay Big Joe 5000 G before the raid is over, then come back after it',
