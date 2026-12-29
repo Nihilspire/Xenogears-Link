@@ -5,6 +5,7 @@
       door and spot in MAPPART is still there (the links and cuts in mapfix.js: mkways.js checks those).
    2. Walk: Link's own hint and door code (copied out of the page) with a pretend party that does what the line says: it starts where the
       hint finds it (hint_moves.json), walks to the spot, talks, takes the door the line points to and comes out where the game puts it.
+      A page that waits for a flag (HDONE) must still be up after the talk, and turn once the walk has set its flag there.
       Every page must come up once and in order, and every page must have a way to it: doors that are open then (doorif.js), the world map,
       or a scene of the game's that takes the party there (hint_moves.json says which, and why). -v lists the scenes; -w what each hint walks through.
    3. Floors, with --maps (app/www/maps, which Link's build makes from the disc, or that folder of a built app): each line is walked on
@@ -49,6 +50,12 @@ function data(tag,note,P){
 for(const k of K){data('hint '+k,c.HNOTE[k]||'',c.HPATH[k]);const n=(c.HPATH[k]||[]).length;
  (c.HSPLIT[k]||[]).forEach((r,j)=>{if(r[3])return data('hint '+k+' split '+(j+1),r[3],r[4]);
   if(r[1].some(x=>x>=n)||r[1].join()!==r[2].join())err('hint '+k+' split '+(j+1)+': drops sentences '+r[1]+' and rooms '+r[2]+' of '+n+' pages')})}
+/* the flags pages wait for: on a page there is, not the hint's last, and tests the page's code knows */
+const OPS=['>','<','>=','<=','==','!=','&','!&'];
+for(const id in c.HDONE){const [k,j]=id.split('.').map(Number),P=j?((c.HSPLIT[k]||[])[j-1]||[])[4]:c.HPATH[k];if(!P||!K.includes(k)){err('HDONE '+id+': no such hint'+(j?' or split with its own text':''));continue}
+ for(const i in c.HDONE[id]){const L=c.HDONE[id][i],tag='HDONE '+id+' page '+(+i+1);if(!(i>=0&&i<P.length-1))err(tag+': no such page, or the last one');
+  if(!Array.isArray(L)||!L.length||!L.every(al=>Array.isArray(al)&&al.length&&al.every(t=>t.length===3&&(t[0]==='s'||t[0]==='r'||t[0]>=0&&t[0]<0x400&&!(t[0]&1))&&OPS.includes(t[1])&&Number.isInteger(t[2]))))err(tag+': not a list of lists of tests on saved variables');
+  else L.forEach(al=>al.forEach(t=>{if(t[0]==='r'&&t[1]==='=='&&t[2]>=0&&!c.PLAN[t[2]])err(tag+': there is no room '+t[2])}))}}
 const spots={};for(const k of K){const add=P=>(P||[]).forEach(r=>r[1].forEach(q=>(spots[r[0]]=spots[r[0]]||[]).push(q+'')));add(c.HPATH[k]);(c.HSPLIT[k]||[]).forEach(r=>add(r[4]))}
 for(const r in c.MAPPART)c.MAPPART[r].d.forEach(q=>{const ok=q[2]===+r||(q[2]==null?(spots[r]||[]).includes(q[0]+','+q[1]):(c.EXITS[r]||[]).some(e=>e[0]===q[0]&&e[1]===q[1]&&e[2]===q[2]));if(!ok)err('MAPPART '+nm(+r)+': no '+(q[2]==null?'hint spot':'door to '+nm(q[2]))+' at '+q[0]+','+q[1]+' any more: run tools/app/mkways.js')});
 for(const k in MV)if(k!=='about'&&!K.includes(+k.split('.')[0]))err('hint_moves.json: there is no hint '+k);
@@ -74,11 +81,11 @@ function onFloor(tag,f,to,what){const m=map(f);if(!m||c.S.p.x===1e5)return;N.lin
    player moves, if that is somewhere else */
 function walk(tag,k,vars,mv,set,from){
  c.S.step=Math.min(350,K[K.indexOf(k)-1]||0);c.S.vars=vars;c.RTM.key='';c.HPG=null;Object.assign(c.HF,{key:null,pg:-1,near:false,talk:false,nearR:null,manual:null,room:set[0],part:null});
- const hn=c.hintNext();if(!hn||hn.step!==k)return null;   /* all of it done */
- const R=c.hintRooms(hn),trail=[],sc=Object.assign({},mv.scene);N.walks++;N.pages+=R.length;let max=-1;
+ let hn=c.hintNext();if(!hn||hn.step!==k)return null;   /* all of it done */
+ let R=c.hintRooms(hn);const trail=[],sc=Object.assign({},mv.scene);N.walks++;N.pages+=R.length;let max=-1;
  const see=()=>{const p=c.hintSavedPage(hn);if(p<max)err(tag+': went back from page '+(max+1)+' to '+(p+1));
-  /* a page may be passed over only when it was "go to this room" and the next one is a task in the same room */
-  for(let i=max+1;i<p;i++)if(R[i][1].length||R[i+1][0]!==R[i][0])err(tag+': page '+(i+1)+' ('+nm(R[i][0])+') never came up; rooms walked: '+trail.join(' '));max=Math.max(max,p);
+  /* a page may be passed over only when it was "go to this room" and the next one is a task in the same room, or when its flag was up already */
+  for(let i=max+1;i<p;i++)if((R[i][1].length||R[i+1][0]!==R[i][0])&&c.hintGot(hn,i)!==true)err(tag+': page '+(i+1)+' ('+nm(R[i][0])+') never came up; rooms walked: '+trail.join(' '));max=Math.max(max,p);
   const own=c.HPATH[k].indexOf(hn.path[p]);for(const n in mv.then||{})if(own>=+n)for(const v in mv.then[n])c.S.vars[v]=(c.S.vars[v]||0)|mv.then[n][v];   /* what the page before has switched on */
   const s=c.hintSpots(c.S.room);if(c.S.room>=0&&R[p][0]===c.S.room&&JSON.stringify(s)!==JSON.stringify(R[p][1]))err(tag+' page '+(p+1)+': the map shows spots '+JSON.stringify(s))};
  const go=(r,q,part)=>{trail.push(r);const P=c.MAPPART[r]&&c.MAPPART[r].p;if(r>=0&&!q)q=somewhere(r);c.S.lay=null;c.S.part=null;
@@ -90,18 +97,35 @@ function walk(tag,k,vars,mv,set,from){
   c.lastField=r;if(moved&&r>=0){c.S.p=p0;c.hintFollow();c.S.load=1;c.hintFollow();c.S.load=0}   /* the old room shows on, with the party in it, then the new one loads */
   c.S.p=p1;if(P&&MAPS&&part!=null&&q){const o=partOwn(r,c.S.p);if(o!==part)err(tag+': '+nm(r)+' at '+q.slice(0,2)+' is part '+o+' by its floor, '+part+' by the door')}c.hintFollow();c.hintFollow();see()};   /* twice: Link looks several times a second, and a page it has just turned to counts as entered at the next look */
  const moved=x=>{if(x.to!==undefined){Object.assign(c.S.vars,x.vars);x=x.to}const a=place(x);go(a[0],a.length>2?[a[1],a[2]]:null,a[3])};
+ /* the page's job done: its first list of tests that isn't about a room is made to hold. false: it waits for another room, so the party must go there */
+ const job=p=>{const al=hn.done[p].find(al=>al.every(t=>t[0]!=='r'));if(!al)return false;
+  for(const [v,op,n] of al){const x=c.S.vars[v]||0;c.S.vars[v]=op==='&'?x|n:op==='!&'?x&~n:op==='=='||op==='>='||op==='<='?n:op==='>'?n+1:op==='<'?n-1:n+1}
+  if(c.hintGot(hn,p)!==true)err(tag+' page '+(p+1)+': its flag does not hold when set');return true};
+ /* a flag may bring the hint's next part up (HSPLIT): on with that, its scenes by the pages they belong to. 2: nothing left of the hint, 1: another part, 0: as it was */
+ const part=()=>{const h=c.hintNext();if(!h||h.step!==k)return 2;if(h.key===hn.key&&h.path.length===hn.path.length)return 0;const old=Object.assign({},sc);for(const n in sc)delete sc[n];
+  for(const n in old){const i=h.path.indexOf(hn.path[n-1]);if(i>=0)sc[i+1]=old[n]}hn=h;R=c.hintRooms(hn);max=-1;c.hintFollow();c.hintFollow();see();return 1};
+ /* ... or the room it waits for: by a scene, a door or a ride */
+ const rooms=p=>hn.done[p].flatMap(al=>al.filter(t=>t[0]==='r'&&t[1]==='==').map(t=>t[2]));
  moved(set);if(from!==undefined)moved(from);const at=()=>[c.S.room,c.S.p.x,c.S.p.z];
  for(let n=0;n<300;n++){const p=c.hintSavedPage(hn),r=R[p],f=c.S.room,q=f===r[0]?p+1:p,nx=R[q],t=tag+' page '+(p+1);c.RTM.key='';
   if(p===R.length-1&&f===r[0]&&!r[1].length){N.nospot++;return {trail,at:at()}}
   const scene=()=>{N.scenes++;info(tag+' page '+(q+1)+': a scene takes the party from '+nm(f)+' to '+nm(place(sc[q+1].to||sc[q+1])[0])+(mv.why?' ('+mv.why+')':''));const x=sc[q+1];delete sc[q+1];moved(x)};   /* once: it may only take the party part of the way */
-  if(nx&&sc[q+1]!==undefined&&(f!==r[0]||!r[1].length)){scene();continue}
+  if(nx&&sc[q+1]!==undefined&&(f!==r[0]||!r[1].length&&!c.hintHold(hn,p))){scene();continue}
   if(f<0){if(!nx)return {trail,at:at()};if(sc[q+1]!==undefined){scene();continue}if(nx[0]<0)return err(t+': two pages on the world map'),null;const g=landing(nx[0]);if(g==null){err(tag+' page '+(q+1)+': no way in from the world map to '+nm(nx[0]));go(nx[0]);continue}
    N.world++;const e=(c.EXITS[g]||[]).find(e=>e[2]===-1&&e[0]!=null);go(g,e&&[e[0],e[1]]);continue}
+  if(f===r[0]&&!r[1].length&&c.hintHold(hn,p)){   /* a job in the room with no spot: nothing may turn the page before its flag is up */
+   if(c.routeTo(f,c.S.p))err(t+': a line on from '+nm(f)+' with the job there still to do');c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();c.hintFollow();
+   if(c.hintSavedPage(hn)!==p)err(t+': turned without its flag');job(p);const h=part();if(h===2)return {trail,at:at()};if(h)continue;c.hintFollow();c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck, with its flag up'),null;continue}
   const to=c.routeTo(f,c.S.p);
   if(to&&f===r[0]&&r[1].some(s=>s[0]===to.x&&s[1]===to.z)){const el=onFloor(t,f,to,'spot');   /* at the spot: talk, then if that was all, on */
    c.S.p={x:to.x,z:to.z};if(el!=null)c.S.lay=el;const o=c.MAPPART[f]&&c.MAPPART[f].p&&c.partOf(f,to.x,to.z,null);if(o){c.S.part=o[3];if(el==null)c.S.lay=layer(f,[to.x,to.z],o[3])}c.hintFollow();see();if(p===R.length-1)return {trail,at:at()};
-   if(sc[p+2]!==undefined&&nx[0]!==f){scene();continue}
-   c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck'),null;continue}
+   if(sc[p+2]!==undefined&&nx[0]!==f){if(c.hintGot(hn,p)===false)job(p);scene();continue}
+   c.S.talk=true;c.hintFollow();c.S.talk=false;c.hintFollow();c.hintFollow();see();
+   if(c.hintGot(hn,p)===false&&c.hintSavedPage(hn)!==p)err(t+': turned without its flag');
+   if(c.hintGot(hn,p)===false&&!job(p)){   /* it waits for a room: on to it */
+    if(sc[p+2]!==undefined){scene();continue}const g=rooms(p),e=(c.EXITS[f]||[]).find(e=>g.includes(e[2])&&c.doorOpen(f,e[2],e));if(!e)return err(t+': no way from '+nm(f)+' to '+g.map(nm).join(' or ')),null;
+    if(e[0]==null)N.rides++;else N.doors++;go(e[2],lands(f,e,e[2],null));continue}
+   {const h=part();if(h===2)return {trail,at:at()};if(h)continue}c.hintFollow();c.hintFollow();see();if(c.hintSavedPage(hn)===p)return err(t+': stuck'),null;continue}
   if(to){const v=c.RTM.v,e=c.waysOf(f).find(e=>e[0]===to.x&&e[1]===to.z&&c.doorStep(f,e)===v);if(!e)return err(t+': the line in '+nm(f)+' ends at no door or spot'),null;
    onFloor(t,f,to,e[2]===f?'way on':'door to '+nm(e[2]));N.doors++;
    if(!c.doorOpen(f,e[2],e))err(t+': the line in '+nm(f)+' leads to the door to '+nm(e[2])+' at '+e[0]+','+e[1]+', which is shut then (doorif.js)');

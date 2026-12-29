@@ -735,4 +735,32 @@ uninstalled first (see 2.0.0.28). Each change below was checked headless when it
   fusebox. The hallway has two doors to the elevator room, one locked until the B locks open and one always open, and the line took both
   for locked. A door's condition can now be for one of two doors (`doorif.js`, `"A>B@x,z"`), and the door between the halves counts as
   shut until the A locks open.
-- Checked headless with the hint, page turn and door checks and Xenogears Dual's page tests. Not yet seen live.
+- These two: checked headless with the hint, page turn and door checks and Xenogears Dual's page tests. Not yet seen live.
+- **Story hints, after a playthrough with the page as the guide** (28 and 29 Dec: New Game to THE END in the PC test version. What to do
+  next came from the hints; every place where they weren't enough was written down, and has been mended here).
+  - **Pages wait for the game.** Where the game keeps a flag for what a page asks, the page turns when that flag is set, not at the first
+    text box near the green spot or on walking out of the room again (`HDONE` in `hsplit.js`; more than twenty pages turned too early).
+    While such a page waits, there is no line on to the next room.
+  - After a fight, a hint with several pages went back to page 1. For about a second the live copy of the script's variables is empty; the
+    page reads the saved copy then.
+  - The page stays on at the sound door's console (room 565) and in the spike room of Anima Relic 2 (647), where the game locks its menu
+    while the player still has to act.
+  - **Texts and green spots** put right and missing steps added, among them: Dazil's workshop, the Stalactite Cave, the battle in the
+    desert, the arena days and the sewers, the Goliath Factory, Ethos HQ and the dig site, Babel Tower, Shevat's windmill, the Soylent
+    System, both Anima Relics and the last hall. L2 + R2 for boarding and leaving the Gears is named where it's needed.
+- **Guide line:**
+  - Blackmoon Forest: round by the ramp and over the two jumps, not straight up the rock shelf.
+  - Shevat's windmill: along the top and down the ladders, not through the floor to the platform under it.
+  - The drained lake of Anima Relic 2: round the ledge to the plateau, not down the wall.
+  - The District Main Hall's lift counts as a way up and down. Solaris' two checkpoints no longer lead to each other in a circle.
+- **Map marks:** ten rooms with a shop had no shop mark. The three doors of room 319 and one between Babel Tower's 418 and 419 were in the
+  wrong place.
+- **Items:**
+  - Midori's Ring has its right place and isn't missable any more: it can still be had on a later visit (played in the game).
+  - 18 presents and prizes have their place on the map, and three are new in the list.
+  - Ether Veiler, Mermaid Ring and Elly Jr.Doll are in it too. They are trades and prizes the game keeps no flag for: they show a "?".
+  - About 30 items have a line that says what it takes to get them.
+  - A taken chest no longer seems to come back for a moment after a fight.
+- Checked headless: every hint walked page by page (148 hints, 485 pages), 330 page turns, the doors, every hint page and the treasure
+  lists on the Thor's and the Pocket Duo's lower screens at all three sizes, and Xenogears Dual's page tests and 3D map test.
+  Not yet seen live. A green spot still has no height: where floors lie over each other, the line can run under or over the real way.

@@ -11,9 +11,11 @@ function cut(a,b){const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<0)throw 
 
 /* the hint: page 1 has its spot in 901 (500, 0), page 2 in 902 (300, 100), page 3 is room 903, page 4's spot is in 904 (200, 0), page 5 is room 905, page 6 room 902 again,
    page 7 the world map, page 8 room 907: from the world map by 908, or by 910, whose door on is shut. Page 9 is a sentence without a room. 906 and 909 are in no page.
-   Page 1's spot is on walk layer 1. ("two": another hint, with two spots in 901: (500, 0) and (600, 0), and then 903) */
-const PAGES=[[901,[[500,0]]],[902,[[300,100]]],[903,[]],[904,[[200,0]]],[905,[]],[902,[]],[-1,[[0,0]]],[907,[]]],TWO=[[901,[[500,0]]],[901,[[600,0]]],[903,[]]];
-const DOORS={900:[[1000,0,901],[0,500,-1],[500,500,902]],901:[[0,0,900],[1000,0,902],[500,500,903],[0,500,904],[0,800,905]],902:[[0,0,901],[900,0,903],[0,500,906],[0,800,900]],903:[[0,0,902],[9,9,904],[400,0,901]],904:[[0,0,903],[500,0,905],[220,0,906]],905:[[0,0,904]],
+   Page 1's spot is on walk layer 1. ("two": another hint, with two spots in 901: (500, 0) and (600, 0), and then 903)
+   ("flags": a hint whose pages wait for flags: page 1, at 901 (500, 0), for flag 1; page 2, room 902, for the party to be in 903; page 3, room 903,
+   for flag 2; page 4 is room 904, page 5 room 565, where the menu is off as long as the party is in it, with a spot at (500, 0); page 6 room 905) */
+const PAGES=[[901,[[500,0]]],[902,[[300,100]]],[903,[]],[904,[[200,0]]],[905,[]],[902,[]],[-1,[[0,0]]],[907,[]]],TWO=[[901,[[500,0]]],[901,[[600,0]]],[903,[]]],FLAGS=[[901,[[500,0]]],[902,[]],[903,[]],[904,[]],[565,[[500,0]]],[905,[]]],WAITS={0:[[[102,'&',1]]],1:[[['r','==',903]]],2:[[[102,'&',2]]]};
+const DOORS={900:[[1000,0,901],[0,500,-1],[500,500,902]],901:[[0,0,900],[1000,0,902],[500,500,903],[0,500,904],[0,800,905]],902:[[0,0,901],[900,0,903],[0,500,906],[0,800,900]],903:[[0,0,902],[9,9,904],[400,0,901]],904:[[0,0,903],[500,0,905],[220,0,906],[0,500,565]],905:[[0,0,904],[500,0,565]],565:[[0,0,904],[1000,0,905]],
  906:[[0,0,904],[500,0,905],[0,500,902]],907:[[0,0,908]],908:[[0,0,-1],[500,0,907],[0,500,909]],909:[[0,0,908]],910:[[0,0,-1],[500,0,907]]},SHUT={'910>907':[[['s','>=',7]]]},LAYERS={901:{d:[[500,0,null,0,0,1]]}};
 /* a chest in 901 at (350, 100), and one in 902 where page 2's spot is */
 const CHESTS={901:[[1,0,[],0,350,100]],902:[[2,0,[],0,300,100]]};
@@ -33,6 +35,7 @@ const CHESTS={901:[[1,0,[],0,350,100]],902:[[2,0,[],0,300,100]]};
    blink s [f]: it is off for s seconds, and nothing else changes (or there is a fight of f seconds, too). offsave room x z h [n]: a save is loaded while it is off (and page n picked by hand).
    intalk room x z s: Link is closed for a minute, and opened there in the middle of a talk, s seconds before that ends.
    closedsave room x z h: a save with this hint up is loaded while Link is closed. closedfight s: a fight, and Link is closed and opened again in it.
+   flag n: flag n (1, 2) goes up, for "flags".
    =n: page n must be up. */
 const CASES=`
 in by the door, a talk at the spot: start 900 900 0, walk 1000 0, door 901 30 0, =1, walk 480 0, =1, talk 2, =2
@@ -174,13 +177,23 @@ the world map's page comes up in the room by it: start 908 100 0 7, =7
 the same, on the way out to it: start 909 30 0 7, door 908 30 480, =7
 the same, out and in at the room by the next page's: start 909 30 0 7, world 5, =7, land 908 30 0, wait 2, =8
 the same, the door on from there is shut: start 909 30 0 7, world 5, =7, land 910 30 0, wait 2, =7
+a page that waits for a flag, and a talk at its spot without it: flags, start 901 100 0, walk 480 0, talk 2, =1, walk 1000 0, door 902 30 0, =1
+its flag goes up in the talk: flags, start 901 100 0, walk 480 0, scene 1, say 1, flag 1, =1, scene 1, =1, free 3, =2
+its flag goes up far from the spot, with no talk: flags, start 901 100 0, flag 1, wait 1, =2
+no short cut over it: flags, start 901 100 0, walk 500 250, door 903 30 0 1.5, =1
+its flag was up before the hint: flags, flag 1, start 900 300 0, =2
+the flag is up as a fight ends, and the live copy is still empty: flags, start 901 100 0, flag 1, wait 1, =2, fight 20, =2, free 3, =2
+a page that waits for a room, and its own room is left by another door: flags, flag 1, start 902 100 0, =2, walk 0 0, door 901 980 0, =2, door 902 30 0, =2, walk 900 0, door 903 30 0, =3
+a job in a room with no spot, and the party goes in and out: flags, flag 1, start 902 100 0, door 903 30 0, =3, talk 2, =3, walk 9 9, door 904 30 0, =3, door 903 30 0, flag 2, wait 1, =4
+turned back by hand to a page whose flag is up: flags, start 901 100 0, flag 1, wait 1, =2, pick 1, wait 2, =1, walk 1000 0, door 902 30 0, =2
+a room where the menu is off all the time, and the party only walks: flags, start 565 100 0 5, menu 1, walk 300 0, wait 8, =5, walk 480 0, =5, talk 2, =6
 `;
 
 const c={console},M={T:1e6,mem:{},ff:1};c.window=c;vm.createContext(c);let LAG=300;
 /* addresses of the pretend memory: anything will do, as long as they differ */
 const A={STORY:1,SIG:2,SVAR:1e6,FIELD:3,EVT:4,EVT2:5,CAMMODE:6,ROOMCHG:7,PTIME:8,ACTORS:9,PIDX:10};
 Object.assign(c,{A,MEM:M.mem,S:{step:0,room:900,sig:4,p:null,talk:false},CFG:{hint:true,follow:true,exits:true,route:true,cut:true},LS:{get:()=>'null',set(){}},document:{getElementById:()=>null},Date:{now:()=>M.T},
- AREC:92,ROOMS:{},PLAN:{},EXITS:DOORS,DOORIF:SHUT,MAPPART:LAYERS,MAPLINK:{},MAPCUT:{},HROOM:{},HPRE:{},TREASURE:CHESTS,HSPLIT:{5:[[[[100,1]],[],[]]]},HWAY:{},HINTS:{5:[[905,0]],9:[[905,0]],12:[[903,0]]},HPATH:{5:PAGES,9:[[905,[]]],12:TWO},HNOTE:{5:PAGES.map((p,i)=>'Page '+(i+1)+'.').join(' ')+' Page 9.',9:'Older.',12:'One. Two. Three.'},
+ AREC:92,HDONE:{15:WAITS},ROOMS:{},PLAN:{},EXITS:DOORS,DOORIF:SHUT,MAPPART:LAYERS,MAPLINK:{},MAPCUT:{},HROOM:{},HPRE:{},TREASURE:CHESTS,HSPLIT:{5:[[[[100,1]],[],[]]]},HWAY:{},HINTS:{5:[[905,0]],9:[[905,0]],12:[[903,0]],15:[[905,0]]},HPATH:{5:PAGES,9:[[905,[]]],12:TWO,15:FLAGS},HNOTE:{5:PAGES.map((p,i)=>'Page '+(i+1)+'.').join(' ')+' Page 9.',9:'Older.',12:'One. Two. Three.',15:'One. Two. Three. Four. Five. Six.'},
  ptr:x=>x,mapLoad:()=>null,playerPos:()=>c.S.p,playerData:()=>c.S.p?77:null,playerLayer:()=>c.S.lay==null?null:c.S.lay,boxOpen:()=>c.S.talk,rawDialogue:()=>c.S.talk,roomExits:()=>[],treGot:v=>c.S.got===v,exitTap:null,exitTapF:-1,lastField:-1,pollLog:[],
  entry:null,prevEntry:null,pendF:-1,pendN:0,mapLast:null,heading:null,visited:{},xlogMoved:0});
 for(const f of ['hwStage','want','xlogRoom','xlogUndo','statRoom','rlogIn','rlogTick','layerMark'])c[f]=()=>{};
@@ -204,12 +217,12 @@ const DO={
  say(s){c.S.talk=true;wait(s);c.S.talk=false},talk(s){lock(1);DO.say(s);lock(0);wait(1.5)},
  walk(x,z){const a=c.S.p,n=Math.max(1,Math.ceil(Math.hypot(x-a.x,z-a.z)/(LAG*M.ff*.4)));for(let i=1;i<=n;i++){put(a.x+(x-a.x)*i/n,a.z+(z-a.z)*i/n);LOOK()}},
  door(r,x,z,early){const was=M.mem[A.EVT];lock(1);if(early)wait(early);else LOOK();c.S.room=r;wait(2.8);if(!was)lock(0);load(x,z);wait(1)},
- dash(r,x,z){c.S.room=r;wait(2.8);put(x,z);LOOK()},take(r,x,z,s){c.S.room=r;LOOK();load(x,z);wait(s)},two(){c.S.step=10},
- fight(s,r,x,z,shut){const v=M.mem[A.SVAR+100];c.S.sig=6;for(let t=0;t<s*1000;t+=LAG*M.ff){on(LAG*M.ff/1000);poll();c.look(true,true);if(!t)M.mem[A.SVAR+100]=0;if(shut&&t<s*500&&t+LAG*M.ff>=s*500)DO.close()}
-  c.S.sig=4;if(r){c.S.step=0;c.S.room=r;put(x,z)}LOOK();M.mem[A.SVAR+100]=v},closedfight(s){DO.fight(s,0,0,0,1)},   /* nothing is followed in a fight, and the story flags' copy of the room is gone: it is back at the second look */
+ dash(r,x,z){c.S.room=r;wait(2.8);put(x,z);LOOK()},take(r,x,z,s){c.S.room=r;LOOK();load(x,z);wait(s)},two(){c.S.step=10},flags(){c.S.step=13},flag(n){M.mem[A.SVAR+102]=(M.mem[A.SVAR+102]||0)|n},
+ fight(s,r,x,z,shut){const V=[0,100,102],v=V.map(q=>M.mem[A.SVAR+q]);V.slice(1).forEach((q,i)=>M.mem[A.STORY+q]=v[i+1]);c.S.sig=6;for(let t=0;t<s*1000;t+=LAG*M.ff){on(LAG*M.ff/1000);poll();c.look(true,true);if(!t)V.forEach(q=>M.mem[A.SVAR+q]=0);if(shut&&t<s*500&&t+LAG*M.ff>=s*500)DO.close()}
+  c.S.sig=4;if(r){c.S.step=0;c.S.room=r;put(x,z)}LOOK();V.forEach((q,i)=>M.mem[A.SVAR+q]=v[i])},closedfight(s){DO.fight(s,0,0,0,1)},   /* nothing is followed in a fight. The room's copy of the story flags is empty then, step and all, and back at the second look; the saved copy was made as the fight began */
  close(){const s=JSON.stringify(c.HPG);open();reopen(s);c.hintNext.k=null},
  before(r,x,z,h){DO.save(r,x,z,h,6)},
- save(r,x,z,h,k){lock(0);c.S.step=k||0;c.S.room=r;put(x,z);M.mem[A.PTIME]=Math.max(0,(M.mem[A.PTIME]||0)+h*216000);LOOK()},world(s){c.S.room=-1;c.S.sig=5;c.S.p=null;LOOK();M.mem[A.STORY+100]=M.mem[A.SVAR+100];wait(s)},   /* the story flags' other copy is read from the second look on */
+ save(r,x,z,h,k){lock(0);c.S.step=k||0;c.S.room=r;put(x,z);M.mem[A.PTIME]=Math.max(0,(M.mem[A.PTIME]||0)+h*216000);LOOK()},world(s){c.S.room=-1;c.S.sig=5;c.S.p=null;LOOK();for(const q of [100,102])M.mem[A.STORY+q]=M.mem[A.SVAR+q];wait(s)},   /* the story flags' other copy is read from the second look on */
  cine(s){lock(1);M.mem[A.EVT]=0;M.mem[A.CAMMODE]=1;wait(s)},chat(){c.S.talk=true;LOOK()},go(r){c.S.room=r;LOOK()},in(x,z,shut){load(x,z,shut)},part(){M.mem[A.SVAR+100]=1;LOOK()},ff(n){M.ff=n},
  chest(n){lock(1);c.S.talk=true;for(;n--;)LOOK();c.S.got=CHESTS[c.S.room][0][0];wait(2);c.S.talk=false;lock(0);wait(1.5)},hide(s,x,z){lock(0);put(x,z);on(s)},land(r,x,z){c.S.sig=4;c.S.room=r;load(x,z);LOOK()},
  floor(l){c.S.lay=l;LOOK()},
@@ -224,9 +237,9 @@ for(const k of new Set(cut('function hintRoomNow()','/* the < 3/7 >').match(/\bA
 {const W=[];c.S.p={x:0,z:0,y:0};c.want=(s,a,n)=>W.push([a,n]);vm.runInContext(cut('function wantPlayer(','\n'),c);c.wantPlayer({});c.want=()=>{};if(!W.some(w=>w[0]<=77&&w[0]+w[1]>=81)){bad++;console.log('WRONG  wantPlayer does not ask for the first word of the block')}}
 /* whatever has got into the stored page, the page's code goes on */
 for(const s of ['{}','[]','7','"x"','{"key":"5.0"}',...['"pg":-1','"pg":1.5','"pg":99','"pg":1,"t":{}','"pg":1,"t":7','"pg":1,"log":{}','"pg":1,"log":[null]','"pg":1,"log":[{"key":"9.0","t":3}]','"pg":1,"rm":901,"st":[]','"pg":1,"rm":901,"st":[9,"[false,fal"]','"pg":1,"rm":901,"st":[9,"[1]"]'].map(x=>'{"key":"5.0",'+x+'}')])
- for(const step of [0,6]){n++;Object.assign(c.S,{step,room:901,sig:4,lay:null,talk:false,got:0});put(480,0);lock(0);open();c.hintNext.k=null;try{reopen(s);LAG=300;wait(2);const hn=c.hintNext(),p=c.hintSavedPage(hn);if(p>=c.hintPages(hn))throw new Error('page '+(p+1)+' of '+c.hintPages(hn));DO.talk(2);DO.door(902,30,0);c.S.step=0;wait(3)}catch(e){bad++;console.log('WRONG  stored as '+s+': '+e.message)}}
+ for(const step of [0,6]){n++;Object.assign(c.S,{step,room:901,sig:4,lay:null,talk:false,got:0});M.mem[A.SVAR]=1;put(480,0);lock(0);open();c.hintNext.k=null;try{reopen(s);LAG=300;wait(2);const hn=c.hintNext(),p=c.hintSavedPage(hn);if(p>=c.hintPages(hn))throw new Error('page '+(p+1)+' of '+c.hintPages(hn));DO.talk(2);DO.door(902,30,0);c.S.step=0;wait(3)}catch(e){bad++;console.log('WRONG  stored as '+s+': '+e.message)}}
 for(LAG of [100,300])for(const line of CASES.trim().split('\n')){const [name,what]=line.split(': '),log=[];n++;
- Object.assign(c.S,{step:0,room:900,sig:4,p:null,lay:null,talk:false,got:0});Object.assign(M.mem,{[A.EVT]:0,[A.EVT2]:0,[A.CAMMODE]:0,[A.ROOMCHG]:0,[A.SVAR+100]:0,[A.STORY+100]:0,77:0x4000});M.ff=1;c.HPG=null;c.hintNext.k=null;open();let ok=true;
+ Object.assign(c.S,{step:0,room:900,sig:4,p:null,lay:null,talk:false,got:0});Object.assign(M.mem,{[A.EVT]:0,[A.EVT2]:0,[A.CAMMODE]:0,[A.ROOMCHG]:0,[A.SVAR]:1,[A.SVAR+100]:0,[A.STORY+100]:0,[A.SVAR+102]:0,[A.STORY+102]:0,77:0x4000});M.ff=1;c.HPG=null;c.hintNext.k=null;open();let ok=true;
  for(const s of what.split(', ')){const [verb,...a]=s.split(' ');if(verb[0]!=='='){if(!DO[verb])throw new Error('no such step: '+s);DO[verb](...a.map(Number));continue}
   const g=c.HPG.pg+1;log.push((verb==='='+g?'':'WRONG: ')+'page '+g+(verb==='='+g?'':', not '+verb.slice(1)));if(verb!=='='+g){ok=false;break}}
  if(!ok)bad++;if(!ok||V)console.log((ok?'  ':'WRONG  ')+name+' (a look every '+LAG+' ms): '+(ok?log.join(', '):what+'\n       '+log.join(', ')))}
