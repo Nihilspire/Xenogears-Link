@@ -780,3 +780,23 @@ the guide line mended in four places, and shop, door and item marks. Signed with
   - Windows: a folder zip of 127,687,748 bytes, with page files the same as the APK's.
   - Every page file in both matches 7fa0e22. Xenogears Dual's 22 page tests pass on the built page. On Link's 228 saved states there is no page error, and it differs from 2.0.0.30 on the MAP tab only, in 92 states, each with a hint or room marks that changed.
   - The 3D map test's pause checks, run on a quiet PC, pass: the menu's longest pause is 69 ms with a .chd and 83 ms with a .cdzs.
+
+## 2.0.0.32 (30 Dec 2026, not built yet)
+
+What the playthrough of 28 and 29 Dec had left open: names and tips in fights, room names, and marks beside their doors.
+Played in the PC test version; not seen on a device yet.
+
+- **Fights:**
+  - Against Dora, two of Bart's pilots fight beside Fei. The game gives both the number of grown-up Emeralda, and Link showed them as
+    Emeralda. They are "Guest" now: no picture, no deathblow list, and their final blows aren't counted for Emeralda.
+  - The red Gear Bart meets alone in the desert has a tip: the fight can't be won and ends by itself. Its name stays hidden, as before.
+  - Alpha Weltall has a tip: 99,984 HP, losing is fine, a win can bring a Slayer Robe (a 30% drop, so hint 295 says "can" too).
+- **Battle arena:** the names come from the two fighters themselves, not from the Gears picked for the match. In the tutorial the opponent
+  showed as VIERGE and is TIN ROBO. Checked in the tutorial, three bouts of the story and Bonus Battling with another Gear picked.
+- **Room names:** Desert Assault West (181), Train Roof (197), Air Duct Entrance (251), Engine Room #2 (286) and Rico's Gear Dock (296).
+- **Story hints 352 and 353** (the tunnels before Deus) say where the G-GodsonAmmo and the Pilot Shield are.
+- **Room 316:** the first win brings one certain item, and the list no longer names the two that only a later win can bring.
+- **Door marks** on the doors themselves, not on the place the party comes out: Bledavik's outskirts (101), Aphel Aura (424, with its hidden
+  lift) and three more Shevat rooms (444, 445, 447). Each was walked into in the game, but for the hidden lift, read from the room's script.
+- **Door conditions** written again from the rooms' scripts, with the doors of 29 Dec: three ways changed (318 to 310, 312 to 317, 361 to 362).
+- No tip for the two Eagle Gunners: there is no sound advice for them yet.
