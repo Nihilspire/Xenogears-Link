@@ -1,5 +1,3 @@
-![Xenogears Dual, for Xenogears on PlayStation. A mod by Nihilspire](social-preview.png)
-
 # Xenogears Dual 0.64
 
 *Xenogears* (PlayStation, USA) on two screens: the game on the main screen, and a companion page (the Link screen) on the
@@ -7,8 +5,9 @@ other. The Link screen shows a live map of the room you're in with its treasure 
 weaknesses, your deathblows, what a shop's stock would add, the party's stats and gear, and where the story goes next, if you
 want to know. Made for dual-screen handhelds first, but it works on a single screen too: there Link slides in over the game.
 
-It's one application: the PlayStation emulator core pcsx_rearmed with the Link screen built in. Xenogears Link, the same screen
-as its own app, runs beside RetroArch on Android or Windows.
+It's one application: the PlayStation emulator core pcsx_rearmed with the Link screen built in. 
+
+![Xenogears Dual, for Xenogears on PlayStation. A mod by Nihilspire](social-preview.png)
 
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of
