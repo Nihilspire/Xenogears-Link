@@ -1,3 +1,5 @@
+![Xenogears Dual, for Xenogears on PlayStation. A mod by Nihilspire](social-preview.png)
+
 # Xenogears Dual 0.64
 
 *Xenogears* (PlayStation, USA) on two screens: the game on the main screen, and a companion page (the Link screen) on the
@@ -7,8 +9,6 @@ want to know. Made for dual-screen handhelds first, but it works on a single scr
 
 It's one application: the PlayStation emulator core pcsx_rearmed with the Link screen built in. Xenogears Link, the same screen
 as its own app, runs beside RetroArch on Android or Windows.
-
-![Xenogears Dual, for Xenogears on PlayStation. A mod by Nihilspire](social-preview.png)
 
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of
@@ -24,7 +24,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - **Widescreen (WIDESCREEN):** the field, the world map and battles drawn at 16:9, with more of the world at each side and
   nothing stretched. Text, menus and the HUD keep their shape. Off by default.
 
-  <!-- GIF 01 goes here: 01 Widescreen with Proper Rendering.gif -->
+  ![The same fight in 4:3 and then in widescreen](gifs/01-widescreen-with-proper-rendering.gif)
 
 - **Screen looks (SCREEN LOOK):** LCD GRID, CRT CURVED or CRT FLAT over the game, the Link screen and the menus. Off by default.
 
@@ -32,27 +32,27 @@ The goal of these projects is to take the most common complaints of a game and s
 - **Waypoints (GREEN SPOTS, GUIDE LINE):** a green spot on the map marks where the story goes next, and a line leads there. It
   keeps to your floor and takes the stairs, lifts and ladders. Turn either one off for less direction.
 
-  <!-- GIF 02 goes here: 02 Waypoints to Your Next Goal.gif -->
+  ![A green spot and a line on the map lead to the next goal](gifs/02-waypoints-to-your-next-goal.gif)
 
 - **Story hints (STORY HINT):** a few words on what to do next, with a picture of the rooms to visit, in order, and "you are
   here". The hint moves on to its next page as you go, or step through it with its arrows.
 
-  <!-- GIF 03 goes here: 03 Story Hints That Keep Up.gif -->
+  ![The story hint moves on to its next page in the next room](gifs/03-story-hints-that-keep-up.gif)
 
 - **Live maps in 2D and 3D (MAP):** each room drawn from the game's own 3D geometry, with the walkable area outlined. It turns
   with the camera or stays fixed, and follows you from floor to floor. A 3D map with an EYE view shows the room's people as
   their own sprites (Experimental, off by default).
 
-  <!-- GIF 04 goes here: 04 Live Maps in 2D and 3D.gif -->
+  ![A room's map in 2D and in 3D, turning with the camera](gifs/04-live-maps-in-2d-and-3d.gif)
 
 - **Where each door leads (EXITS):** tap a door on the map for its name and the line to it. An arrow marks the way you came in.
 
-  <!-- GIF 05 goes here: 05 Tap a Door to Find the Way.gif -->
+  ![Tapping a door shows its name and the way to it](gifs/05-tap-a-door-to-find-the-way.gif)
 
 - **Treasure you could miss (TREASURE, GIFTS):** chests and gifts are marked, and greyed out once you have them, with an
   "x / y found" count. The list says what's left in the room, and when something can be missed for good.
 
-  <!-- GIF 06 goes here: 06 Treasure You Could Miss.gif -->
+  ![The list of a room's treasure and gifts, and what can be missed](gifs/06-treasure-you-could-miss.gif)
 
 - **Shops, memory cubes and enemies (PLACES, ENEMIES):** the ones in the room, listed beside the map.
 
@@ -60,21 +60,21 @@ The goal of these projects is to take the most common complaints of a game and s
 - **Every enemy's HP and drops:** enemies by name with HP bars, beside the party's HP, EP or Gear fuel and a turn-order
   timeline. Tap an enemy for its EXP, gold and drops, element weaknesses, status immunities and status effects.
 
-  <!-- GIF 07 goes here: 07 Every Enemy's HP and Drops.gif -->
+  ![Enemies' HP during a fight, and one enemy's rewards and drops](gifs/07-every-enemys-hp-and-drops.gif)
 
 - **Boss tips (BOSS CARDS):** tap a boss for how to beat it.
 
-  <!-- GIF 08 goes here: 08 Boss Tips at a Tap.gif -->
+  ![A tap on the boss shows how to beat it](gifs/08-boss-tips-at-a-tap.gif)
 
 - **Deathblows (COMBO KEYS):** each one with its buttons and AP, and your progress toward the ones you're still learning.
 
-  <!-- GIF 09 goes here: 09 Deathblows in the Fight.gif -->
+  ![A deathblow's buttons and what it takes to learn it](gifs/09-deathblows-in-the-fight.gif)
 
 - **Gear deathblows (LOCKED DEATHBLOWS):** in a Gear fight, tap one to see what opens it: a deathblow on foot, a DeathBlower
   part or a character level. Attack levels and infinity moves are listed too. LOCKED DEATHBLOWS adds the ones you don't have
   yet; it's off at first.
 
-  <!-- GIF 10 goes here: 10 How to Unlock Gear Deathblows.gif -->
+  ![What opens a Gear's locked deathblow](gifs/10-how-to-unlock-gear-deathblows.gif)
 
 - **Random encounters (COUNTDOWN):** a bar warns before the next one, in rooms and on the world map.
 
@@ -82,7 +82,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - **What is worth buying (SHOP ADVISOR):** a shop's stock on the Link screen while you shop, with what each piece would add over
   what the party has on, and what you already own.
 
-  <!-- GIF 11 goes here: 11 Know What Is Worth Buying.gif -->
+  ![A Gear shop's stock on the Link screen, with what each piece adds](gifs/11-know-what-is-worth-buying.gif)
 
 - **The party (STATUS, EQUIP):** HP, EP, level, experience to the next level and stats, with portraits. Each pilot's equipment
   and their Gear's frame, engine, armor, parts, HP and fuel. ITEMS lists the inventory; tap an item for its description.
@@ -91,12 +91,12 @@ The goal of these projects is to take the most common complaints of a game and s
 - **One screen:** the game fills the screen, and Link slides in over it when you tap the arrow at the right edge or press the
   hotkey you chose.
 
-  <!-- GIF 12 goes here: 12 One Screen Link Slides In.gif -->
+  ![Link sliding in over the game on one screen](gifs/12-one-screen-link-slides-in.gif)
 
 - **End card (THE END):** at the ending, a card shows your play time, treasure, bestiary, deathblows and party, with a field to
   sign with a finger. Signed cards are kept in SIGNED RUNS.
 
-  <!-- GIF 13 goes here: 13 Sign Your Ending.gif -->
+  ![Signing the end card during the credits](gifs/13-sign-your-ending.gif)
 
 - **Your journey (LOG):** PROGRESS, RECAP (each chapter you've reached, retold up to where you are; later ones stay ?????),
   BESTIARY (every enemy you've fought, with its picture, numbers, drops and the boss tip for its fight) and STATS (fights,
@@ -271,7 +271,7 @@ layout). `dual/` holds an older snapshot of Dual (0.25).
 - `tools/`: Python scripts that read the game disc (room scripts, maps, sprites, shops, treasure, hints) and generate the data tables in `app/www`.
 - `docs/RAM_map.md`: the full RAM map the app reads. `docs/save-editor.html` is the testing save editor, and `docs/Xenogears (USA) Link testing.cht` the RetroArch testing cheats (fast text, no encounters, party and Gear invincibility, fuel, level ups).
 
-No game data is in this repository. Link builds the room maps and pictures on the device from your own copy of the disc (`discbuild.js`). The game's graphics, font and portraits (`img/`, `spr/`, `world/`, `font.js`) are also left out of the repository and come from the disc with the tools.
+No game data is in this repository; the only pictures of the game are the short recordings of the app on this page (`gifs/`). Link builds the room maps and pictures on the device from your own copy of the disc (`discbuild.js`). The game's graphics, font and portraits (`img/`, `spr/`, `world/`, `font.js`) are also left out of the repository and come from the disc with the tools.
 
 ## Credits
 - **Emulation:** pcsx_rearmed (GPL-2.0, <https://github.com/libretro/pcsx_rearmed>), with this project's widescreen
