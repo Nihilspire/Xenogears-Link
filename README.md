@@ -1,100 +1,116 @@
 # Xenogears Dual 0.64
 
-*Xenogears* (PlayStation, USA) on two screens. The game runs on one, and the Link screen, read live from the game's memory,
-runs on the other. The Link screen shows a live map of the room you're in with its treasure and exits, the party's stats and
-gear, every enemy in a fight with its HP, drops and weaknesses, your deathblows, shop stock, and where the story goes next, if
-you want to know. Xenogears Link, the same screen as its own app, runs beside RetroArch on Android or Windows.
+*Xenogears* (PlayStation, USA) on two screens: the game on the main screen, and a companion page (the Link screen) on the
+other. The Link screen shows a live map of the room you're in with its treasure and exits, every enemy's HP, drops and
+weaknesses, your deathblows, what a shop's stock would add, the party's stats and gear, and where the story goes next, if you
+want to know. Made for dual-screen handhelds first, but it works on a single screen too: there Link slides in over the game.
+
+It's one application: the PlayStation emulator core pcsx_rearmed with the Link screen built in. Xenogears Link, the same screen
+as its own app, runs beside RetroArch on Android or Windows.
+
+<!-- SOCIAL CARD goes here (1280 x 640) -->
 
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of
-  Claude's `Opus 5.5` model. Code is open source so feel free to human it up if you want to.
+  Claude's `Opus 5.5` and `Opus 5.6` models. Code is open source so feel free to human it up if you want to.
 
 An unofficial fan project for Android. You need your own copy of the game: the discs don't come with the app.
 
-## What's new in 0.64
-- **Gear deathblows:** in a Gear fight, tap one in the deathblow list to see what opens it: a deathblow on foot, a
-  DeathBlower part or a character level. Each Gear's third infinity move is listed too. LOCKED DEATHBLOWS in the Link
-  screen's SETTINGS shows the ones you don't have yet.
-- 0.63: the message about a missing BIOS file is gone. One is built in, so nothing was missing.
-- 0.61: **discs on an SD card.** PICK DISCS opens Android's own file picker, which reaches SD cards and USB drives, and so do
-  BIOS and IMPORT CARD. The app finds both discs by itself, whatever the files are called, and FIND MY DISCS looks again.
-  Take the card out while you play and the game closes with your place kept: put it back and press CONTINUE.
-- 0.60: **story hints gone over from start to end**, with 97 more ways out known and a guide line that keeps to your floor and
-  takes the stairs, lifts and ladders. **SCREEN LOOK:** an LCD grid or a CRT look over the game, the Link screen and the
-  menus. **MENU MUSIC:** the sound of the opening film on the launcher, recorded from your own Disc 1. **LINK: AUTO** picks
-  the layout by the screens you have. **THE END** opens a signing field over the whole screen. Map, list and pop-up layout
-  fixes on the Link screen.
-- 0.59: **shop advisor.** Chu-Chu no longer shows up in Gear shop tips (her Gear has no engine, so nearly everything counted
-  as an upgrade for her). Engines are compared by output, not fuel, so V80-2000, Z90-1500 and OMEGA100 get their tips.
-  Where two Gear armours give the same armour, the one with more ether armour wins ("+100 ETH"). Shop rows fit the
-  Pocket Duo's 4:3 screen.
-- 0.58: **SWAP SCREENS works with a second display** (the Pocket Duo, the Thor): the game moves to the second screen and
-  the Link screen comes to the main one. On a spanned Duo the two halves trade places. The button shows only where there are
-  two places to swap.
-- 0.57: **THE END's DEATHBLOW tile** counts only real deathblows, so a finished game reads 76/76. It read 76/83, counting seven
-  unused entries in the game's name lists.
-- 0.56: **boss tips** for the four Elements fought on foot (Kelvina had none, and Dominia showed her Gear's) and for the
-  G Elements. **The encounter bar** stays full and grey in rooms whose script resets the encounter timer every frame
-  (Relic 2's Waterway Corridor among them), instead of flickering. **Story hints in Deus:** after the story's last step,
-  three hints lead through the lift room's two lights and the gate.
-- 0.55: **Widescreen reaches the edges in more scenes.** The still pictures set in the 3D (the Bledavik overlook, the
-  sepia story pictures, the Solaris broadcast) stretch to both edges, and the world map's sky at sea has no black
-  corners. The Solaris Guard and Littlefoot tips show only in the generator battles they're for.
-- 0.54: **a new menu backdrop:** Babel Tower at sunset, in Super Nintendo-style pixels, behind the launcher, the settings and
-  the pause menu. Birds circle the tower and its lamps flicker.
-- 0.53: **the menu in the same layout as the other Dual apps.** One column of buttons, and each setting is a single
-  NAME: VALUE button that changes with a press. Settings groups have their own pages. New: EXIT on the launcher, LINK PANEL
-  in the pause menu, LINK: SECOND SCREEN / THIS SCREEN / OFF, and CONTROLLER BUTTONS with all 16 buttons and the four
-  hotkeys. Also, `.chd` discs made with chdman's newer Zstandard (cdzs) setting now work for RetroAchievements and the 3D
-  maps (the game itself always played them).
-- 0.52: every enemy a fight uses has a picture on the Link screen (the Elements' Tolone and Seraphita, Grahf, Bloody,
-  Bloody Bros, Achtzehn, Opiomorph and Dora among them), and the Gear pictures have their whole textures. On the Pocket
-  Duo's lower screen, the top bar no longer says GEAR and the party pick cards fit.
-- 0.51: nine Link screen fixes. The welcome-back and STORY HINT lines wrap, a boss card's HP follows the fight, there are
-  no HP 0/0 rows while a fight loads, and the door label is in the game font. TIP moves to the HP row when it won't fit, a
-  splash covers room changes, and opening a chest isn't taken for a cutscene.
-- 0.50: the battle panel lists only enemies the game has put on the field (no waiting Acid Frogs, no hidden Lucre Bug form).
-- 0.49: RetroAchievements (softcore). The touch pad shows only while no controller is connected, and its small buttons
-  are bigger. The app tour has 13 cards, and the Link screen has SIZE: NORMAL / LARGER / LARGEST.
-
 ## Design Philosophy
-The goal of these projects is to take the most common complaints of a game and see if they can be mitigated through more information. Old reviews, internet forums, and videos are researched beforehand to see where extra information can help.
+The goal of these projects is to take the most common complaints of a game and see if they can be mitigated through more information. Old reviews, internet forums, and videos are researched beforehand to see where extra information can help. We want something that feels less like it's tacked on and more like the actual game's systems expanded.
 
 ## What it does
-- **One app, two screens:** the game and the Link screen together, with no RetroArch or network setup.
-- **Widescreen (PICTURE > WIDESCREEN):** the field, the world map and battles drawn at 16:9, with more of the world at
-  each side and nothing stretched. Text, menus and the HUD keep their shape. Off by default.
-- **Analog controls (MODS, on by default):** the game takes the DualShock's sticks; the right stick turns the camera.
-  On the touch screen, drag on the picture to turn the camera and double-tap it to reset it.
-- **Live map (MAP):** each room drawn from the game's own 3D geometry, with the walkable area outlined. It turns with the
-  camera or stays fixed, and rooms with several floors switch as you change floors. Chests and gifts are marked and
-  greyed out once you have them, with an "x / y found" count and a list of what's left. Exits show where they lead, with
-  an arrow for the way you came in, and memory cubes, shops and the room's enemies are listed. A 3D map with an EYE
-  view shows the room's people as their own sprites (Experimental, off by default).
-- **Battle:** enemies by name with HP bars, the party's HP, EP or Gear fuel, and a turn-order timeline. Tap an enemy for
-  its EXP, gold and drops, element weaknesses, status immunities and status effects. Deathblows are listed with your
-  progress toward each, their key inputs and AP, plus Gear attack levels and infinity moves. A countdown bar warns of
-  random encounters, in rooms and on the world map.
-- **Screen looks (PICTURE > SCREEN LOOK):** LCD GRID, CRT CURVED or CRT FLAT. Off by default.
-- **Party (STATUS, EQUIP):** HP, EP, level, experience to the next level and stats, with portraits. Each pilot's
-  equipment and their Gear's frame, engine, armor, parts, HP and fuel. ITEMS lists the inventory; tap an item for its
-  description.
-- **Story hints:** a picture of the rooms to visit, in order, with green spots and "you are here", and a guide line on
-  the map. Step through the hint with its arrows; the green waypoints can be turned off for less direction.
-- **LOG:** PROGRESS, RECAP (each chapter you've reached, retold up to where you are; later ones stay ?????), BESTIARY
-  (every enemy you've fought, with its picture, numbers, drops and the boss tip for its fight) and STATS (fights,
+**The game's picture**
+- **Widescreen (WIDESCREEN):** the field, the world map and battles drawn at 16:9, with more of the world at each side and
+  nothing stretched. Text, menus and the HUD keep their shape. Off by default.
+
+  <!-- GIF 01 goes here: 01 Widescreen with Proper Rendering.gif -->
+
+- **Screen looks (SCREEN LOOK):** LCD GRID, CRT CURVED or CRT FLAT over the game, the Link screen and the menus. Off by default.
+
+**Finding your way**
+- **Waypoints (GREEN SPOTS, GUIDE LINE):** a green spot on the map marks where the story goes next, and a line leads there. It
+  keeps to your floor and takes the stairs, lifts and ladders. Turn either one off for less direction.
+
+  <!-- GIF 02 goes here: 02 Waypoints to Your Next Goal.gif -->
+
+- **Story hints (STORY HINT):** a few words on what to do next, with a picture of the rooms to visit, in order, and "you are
+  here". The hint moves on to its next page as you go, or step through it with its arrows.
+
+  <!-- GIF 03 goes here: 03 Story Hints That Keep Up.gif -->
+
+- **Live maps in 2D and 3D (MAP):** each room drawn from the game's own 3D geometry, with the walkable area outlined. It turns
+  with the camera or stays fixed, and follows you from floor to floor. A 3D map with an EYE view shows the room's people as
+  their own sprites (Experimental, off by default).
+
+  <!-- GIF 04 goes here: 04 Live Maps in 2D and 3D.gif -->
+
+- **Where each door leads (EXITS):** tap a door on the map for its name and the line to it. An arrow marks the way you came in.
+
+  <!-- GIF 05 goes here: 05 Tap a Door to Find the Way.gif -->
+
+- **Treasure you could miss (TREASURE, GIFTS):** chests and gifts are marked, and greyed out once you have them, with an
+  "x / y found" count. The list says what's left in the room, and when something can be missed for good.
+
+  <!-- GIF 06 goes here: 06 Treasure You Could Miss.gif -->
+
+- **Shops, memory cubes and enemies (PLACES, ENEMIES):** the ones in the room, listed beside the map.
+
+**In a fight**
+- **Every enemy's HP and drops:** enemies by name with HP bars, beside the party's HP, EP or Gear fuel and a turn-order
+  timeline. Tap an enemy for its EXP, gold and drops, element weaknesses, status immunities and status effects.
+
+  <!-- GIF 07 goes here: 07 Every Enemy's HP and Drops.gif -->
+
+- **Boss tips (BOSS CARDS):** tap a boss for how to beat it.
+
+  <!-- GIF 08 goes here: 08 Boss Tips at a Tap.gif -->
+
+- **Deathblows (COMBO KEYS):** each one with its buttons and AP, and your progress toward the ones you're still learning.
+
+  <!-- GIF 09 goes here: 09 Deathblows in the Fight.gif -->
+
+- **Gear deathblows (LOCKED DEATHBLOWS):** in a Gear fight, tap one to see what opens it: a deathblow on foot, a DeathBlower
+  part or a character level. Attack levels and infinity moves are listed too. LOCKED DEATHBLOWS adds the ones you don't have
+  yet; it's off at first.
+
+  <!-- GIF 10 goes here: 10 How to Unlock Gear Deathblows.gif -->
+
+- **Random encounters (COUNTDOWN):** a bar warns before the next one, in rooms and on the world map.
+
+**The party and shops**
+- **What is worth buying (SHOP ADVISOR):** a shop's stock on the Link screen while you shop, with what each piece would add over
+  what the party has on, and what you already own.
+
+  <!-- GIF 11 goes here: 11 Know What Is Worth Buying.gif -->
+
+- **The party (STATUS, EQUIP):** HP, EP, level, experience to the next level and stats, with portraits. Each pilot's equipment
+  and their Gear's frame, engine, armor, parts, HP and fuel. ITEMS lists the inventory; tap an item for its description.
+
+**Anywhere**
+- **One screen:** the game fills the screen, and Link slides in over it when you tap the arrow at the right edge or press the
+  hotkey you chose.
+
+  <!-- GIF 12 goes here: 12 One Screen Link Slides In.gif -->
+
+- **End card (THE END):** at the ending, a card shows your play time, treasure, bestiary, deathblows and party, with a field to
+  sign with a finger. Signed cards are kept in SIGNED RUNS.
+
+  <!-- GIF 13 goes here: 13 Sign Your Ending.gif -->
+
+- **Your journey (LOG):** PROGRESS, RECAP (each chapter you've reached, retold up to where you are; later ones stay ?????),
+  BESTIARY (every enemy you've fought, with its picture, numbers, drops and the boss tip for its fight) and STATS (fights,
   kills, damage, best turn, quickest win, longest fight, gold, level ups, rooms).
-- **Shops:** item and Gear shop stock while you shop, with what you already own highlighted.
+- **Analog controls (ANALOG CONTROLS, on by default):** the game takes the DualShock's sticks; the right stick turns the camera.
+  On the touch screen, drag on the picture to turn the camera and double-tap it to reset it.
 - **Cutscenes:** the Link screen dims during dialogue and story scenes, with fast forward always a tap away.
-- **Save states:** four slots, each with a picture, from the pause menu, the launcher and the Link screen's SETTINGS.
-  Plus quick save and load hotkeys, and CONTINUE.
-- **Discs:** found by themselves, on the device or an SD card. Swap discs from the pause menu when the game asks.
 - **Fast forward:** FF on the Link screen, FAST FORWARD in the pause menu, or a hotkey.
-- **RetroAchievements (softcore):** log in with your RetroAchievements.org account; unlocks show as cards over the game.
-  Off until you turn it on.
-- **Minigame helpers:** for the RPS and Speed minigames, each shown only while its minigame is on (the Link screen's
-  SETTINGS > MINIGAMES).
+- **Save states:** four slots, each with a picture, plus quick save and load hotkeys, and CONTINUE.
+- **Discs:** found by themselves, on the device or an SD card. Swap discs from the pause menu when the game asks.
+- **RetroAchievements (softcore):** unlocks show as cards over the game. Off until you turn it on.
+- **Minigame helpers (RPS HELPER, SPEED HELPER):** each shows only while its minigame is on.
 - **Mods:** add your own GameShark codes (MODS).
+- **App tour:** a few cards show you round the Link screen the first time. APP TOUR shows them again.
 
 ## What you need
 - **Android 6.0 or newer**, 64-bit (arm64-v8a).
@@ -114,9 +130,12 @@ The goal of these projects is to take the most common complaints of a game and s
    them, choose **PICK DISCS** and pick each disc's file.
 4. Choose **START GAME**. While the menu is up, the app copies the 3D maps' rooms from Disc 1 (about 122 MB, once).
 
-**Updating:** install the new APK over the old one. Your saves stay.
+**Updating:** install the new APK over the old one. Your saves stay. What's new in each version is on the
+[releases page](https://github.com/Nihilspire/Xenogears-Link/releases).
 
-The memory card and the save states are kept in the `Xenogears` folder on the device's storage (`saves`, `states`).
+**Uninstalling** leaves the `Xenogears` folder on the device's storage, with your memory card and save states. The Link screen's
+own records (bestiary, stats, signed runs) and your settings go with the app. If you never allowed it to use your storage, the
+memory card and save states are inside the app and go too.
 
 ## Screens
 SETTINGS > LINK. AUTO is the default.
@@ -149,9 +168,9 @@ CONTROLS: AUTO, ON or OFF). The Link screen is used by touch.
 ## The Link screen
 Tap a tab at the bottom to switch: **STATUS**, **EQUIP** (with EQUIP / ITEMS at its top), **MAP**, **LOG** and **FF**
 (fast forward on or off). The top bar shows the chapter, play time and gold, plus WORLD MAP or BATTLE when you're in
-one. The gear at the top right opens the Link screen's SETTINGS, where a lit switch is on:
+one. Tap the chapter for the story hint. The gear at the top right opens the Link screen's SETTINGS, where a lit switch is on:
 - **SAVE STATES:** the four slots (Dual only).
-- **GENERAL:** SIZE (NORMAL, LARGER, LARGEST), APP TOUR, RESET ALL.
+- **GENERAL:** SIZE (NORMAL, LARGER, LARGEST), APP TOUR, RESET ALL, and SIGNED RUNS once you've signed one (the last 20).
 - **BATTLE:** COUNTDOWN, BOSS CARDS, TURN ORDER, COMBO KEYS, LOCKED DEATHBLOWS, SHOP ADVISOR.
 - **MAP:** TURN WITH CAMERA, ROOM ART, TREASURE, GIFTS, PLACES, ENEMIES, EXITS.
 - **HINTS:** STORY HINT, GREEN SPOTS, GUIDE LINE, FOLLOW PATH.
@@ -177,8 +196,8 @@ one. The gear at the top right opens the Link screen's SETTINGS, where a lit swi
   PlayStation.
 - **CONTINUE** starts where you left off: the app saves your place when it goes to the background, and quietly every 5
   minutes while you play (SYSTEM > REMEMBER MY PLACE).
-- **SAVE STATES:** four slots, each with a picture and the date. Tap SAVE or LOAD, then again to confirm. The same four
-  are in the pause menu, the launcher and the Link screen's SETTINGS.
+- **SAVE STATES:** four slots, each with a picture and the date, kept in `Xenogears/states`. Tap SAVE or LOAD, then again to
+  confirm. The same four are in the pause menu, the launcher and the Link screen's SETTINGS.
 - **Quick save and load** (hotkeys) use a slot of their own.
 - **Pause menu:** RESUME, LINK PANEL (in SINGLE SCREEN), SAVE STATES, ACHIEVEMENTS, FAST FORWARD, INSERT DISC, SETTINGS,
   RESET, QUIT TO TITLE.
@@ -188,10 +207,16 @@ SETTINGS > RETROACHIEVEMENTS: turn it ON, then LOG IN with your RetroAchievement
 - **Softcore only.** Save states, fast forward and mods all stay usable; hardcore isn't offered.
 - **Your password** is typed into the app's own box and sent once to retroachievements.org. The app keeps only the
   login token it gets back. LOG OUT forgets it.
-- **What's sent:** your user name, the game you play (found by the disc's fingerprint, not the disc) and each
-  achievement you unlock. Nothing is sent while RETROACHIEVEMENTS is OFF.
 - **ACHIEVEMENTS** (launcher, pause menu, the RETROACHIEVEMENTS page): the whole set with badges, what you have and
   when you got it, and how far along the counted ones are. Progress is saved with each save state.
+
+## What the app touches
+- **Your game:** the Link screen reads the running game's memory. What changes the game is in your hands: ANALOG CONTROLS (on at
+  first), WIDESCREEN and your own GameShark codes. Your disc files are only read.
+- **Your storage:** the `Xenogears` folder holds the memory card, the save states and your bezels. The rooms for the 3D maps and
+  the menu music, both made from your Disc 1, are kept inside the app.
+- **Internet:** only for RetroAchievements, and nothing is sent while it's OFF. With it on, retroachievements.org gets your user
+  name, the game you play (found by the disc's fingerprint, not the disc) and each achievement you unlock.
 
 ## Xenogears Link (with RetroArch)
 The Link screen as its own app, for playing in RetroArch: Android (`Xenogears.Link.2.0.0.29.apk`) or Windows
@@ -215,9 +240,13 @@ card's root, put your discs in `/3ds/xenogears-dual/`, and start it from the Hom
 Sound needs the usual DSP firmware dump at `sdmc:/3ds/dspfirm.cdc`. When updating, copy the new `xenogears-link.pak`
 too: each version needs its own.
 
-## Known issues
+## Not tested
 - **Discs on an SD card** are new in 0.61. So far they've been tested on a PC with made-up cards, not with a real card in a
   device. If a disc isn't found or a card gives trouble, please report it.
+- **The newest story hints and the Gear deathblow list** were checked on a PC, in the running game and against saved games. They
+  haven't been played from start to end on a handheld.
+
+## Known issues
 - **IMPORT CARD without a BIOS file, rarely:** if another game's file on that card still holds the name of a deleted
   Xenogears save, the good save can't be loaded or saved over. With your own BIOS file it works.
 - **Widescreen:** the title screen, the movies and rooms drawn as one still picture stay 4:3. Widescreen needs a game
@@ -226,7 +255,8 @@ too: each version needs its own.
 - **At 4:3**, the launcher's bottom line (version and core) is cut at both ends. The Pocket Duo and the Thor aren't
   4:3.
 
-Found a problem? Message on Discord or put a note on GitHub.
+Found a problem? Message me on [Discord](https://discord.com/users/195702334087626752) or put a note on the github, with your
+device, its Android version and what you were doing.
 
 ## Source and licence
 Xenogears Dual is built on the pcsx_rearmed core, which is free software under the GNU General Public License,
